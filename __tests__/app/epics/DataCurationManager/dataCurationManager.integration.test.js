@@ -307,8 +307,9 @@ describe('main fetch with optional filters — surveyingUser and communityname',
 // ─── Date-range filter ────────────────────────────────────────────────────────
 // DataCurationManager/index.js:
 //
-//   if (filters.from) q.greaterThanOrEqualTo('createdAt', filters.from)
-//   if (filters.to)   q.lessThanOrEqualTo('createdAt', filters.to)
+//   const { start, end } = createdAtRange(filters)   // DR days, see ./dateRange
+//   if (start) q.greaterThanOrEqualTo('createdAt', start)
+//   if (end)   q.lessThan('createdAt', end)              // next day's start, exclusive
 
 describe('date-range filter — greaterThanOrEqualTo / lessThanOrEqualTo on createdAt', () => {
   afterEach(() => destroyAll('SurveyData'));

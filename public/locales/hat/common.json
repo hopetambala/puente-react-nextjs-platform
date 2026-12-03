@@ -206,6 +206,8 @@
   "data_curation_search_placeholder": "Chèche dosye…",
   "data_curation_all_surveyors": "Tout ankètè",
   "data_curation_all_communities": "Tout kominote",
+  "data_curation_date_from": "Depi",
+  "data_curation_date_to": "Jiska",
   "data_curation_status_all": "Tout",
   "data_curation_status_duplicates": "Doub",
   "data_curation_status_anomalies": "Anomali",

@@ -80,3 +80,14 @@
   border-color: var(--tk-dlite-semantic-color-action-primary);
   box-shadow: var(--focus-glow);
 }
+
+.dateField {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-dlite-semantic-spacing-xs);
+}
+
+.dateLabel {
+  font-size: 13px;
+  color: var(--tk-dlite-semantic-color-text-secondary);
+}
