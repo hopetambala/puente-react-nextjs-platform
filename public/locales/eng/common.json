@@ -206,6 +206,8 @@
   "data_curation_search_placeholder": "Search records…",
   "data_curation_all_surveyors": "All surveyors",
   "data_curation_all_communities": "All communities",
+  "data_curation_date_from": "From",
+  "data_curation_date_to": "To",
   "data_curation_status_all": "All",
   "data_curation_status_duplicates": "Duplicates",
   "data_curation_status_anomalies": "Anomalies",

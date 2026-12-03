@@ -206,6 +206,8 @@
   "data_curation_search_placeholder": "Buscar registros…",
   "data_curation_all_surveyors": "Todos los encuestadores",
   "data_curation_all_communities": "Todas las comunidades",
+  "data_curation_date_from": "Desde",
+  "data_curation_date_to": "Hasta",
   "data_curation_status_all": "Todos",
   "data_curation_status_duplicates": "Duplicados",
   "data_curation_status_anomalies": "Anomalías",
