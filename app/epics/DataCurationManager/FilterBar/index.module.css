@@ -22,6 +22,10 @@
   /* fit-content, not 0: at 0 the group shrinks below its own controls and the
      last select is truncated. This makes the row wrap instead. */
   min-width: fit-content;
+  /* With the two date fields the group is wider than the strip on a laptop
+     screen, and the "To" field ran off its right edge. Wrapping inside the
+     group keeps every control in view. */
+  flex-wrap: wrap;
 }
 
 .filterRight {
