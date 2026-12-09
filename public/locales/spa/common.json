@@ -242,7 +242,7 @@
   "export_button": "Exportar",
   "export_loading": "Cargando…",
   "form_manager_create": "Crear formulario",
-  "data_curation_search_placeholder": "Buscar registros…",
+  "data_curation_search_placeholder": "Nombre, ID u hogar",
   "data_curation_all_surveyors": "Todos los encuestadores",
   "data_curation_all_communities": "Todas las comunidades",
   "data_curation_filters_label": "Filtrar registros",

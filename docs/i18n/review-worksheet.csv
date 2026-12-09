@@ -242,7 +242,7 @@ common,export_failed,The export could not be completed. Please try again.,"No se
 common,export_button,Export,Exportar,Ekspòte,,
 common,export_loading,Loading…,Cargando…,Ap chaje…,,
 common,form_manager_create,Create form,Crear formulario,Kreye fòm,,"""+"" removed; it is an icon now."
-common,data_curation_search_placeholder,Search records…,Buscar registros…,Chèche dosye…,,
+common,data_curation_search_placeholder,"Name, ID or household","Nombre, ID u hogar","Non, ID oswa kay",,"Says what the search matches: names, the record id or cédula, household. Needs native review."
 common,data_curation_all_surveyors,All surveyors,Todos los encuestadores,Tout ankètè,,
 common,data_curation_all_communities,All communities,Todas las comunidades,Tout kominote,,
 common,data_curation_filters_label,Filter records,Filtrar registros,Filtre dosye yo,,Names the filter landmark for screen readers. Needs native review.

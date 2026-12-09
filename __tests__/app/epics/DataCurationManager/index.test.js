@@ -28,6 +28,14 @@ jest.mock('next/router', () => ({ useRouter: () => mockRouter }));
 // A load that never answers must end as an error. The real timeout is 25s;
 // tests that exercise it shorten it here rather than faking timers, which
 // waitFor in this Testing Library version doesn't advance.
+// The search predicate has its own tests (recordSearch.test.js); here the
+// question is only whether the page asks for it and uses what comes back.
+const mockSearchQuery = { search: true };
+const mockRecordSearch = jest.fn(() => null);
+jest.mock('app/modules/data-quality/recordSearch', () => ({
+  recordSearchQuery: (...args) => mockRecordSearch(...args),
+}));
+
 const mockTimeout = { ms: null };
 jest.mock('app/modules/async/settleWithin', () => {
   const actual = jest.requireActual('app/modules/async/settleWithin');
@@ -112,6 +120,7 @@ jest.mock('app/epics/DataCurationManager/FilterBar', () => ({ onFilterChange }) 
   <div data-testid="filter-bar">
     <button type="button" onClick={() => onFilterChange({ community: 'Nsanje' })}>set community filter</button>
     <button type="button" onClick={() => onFilterChange({ completeness: 'high' })}>filter to high completeness</button>
+    <button type="button" onClick={() => onFilterChange({ search: 'Ana HH01' })}>search</button>
   </div>
 ));
 jest.mock('app/epics/DataCurationManager/RecordsTable', () => ({ records, hasFilters, onClearFilters }) => (
@@ -703,5 +712,42 @@ describe('DataCurationManager — view tabs', () => {
     render(<DataCurationManager />);
     expect(await screen.findByText('data_curation_tab_records')).toBeInTheDocument();
     expect(screen.getByText('data_curation_tab_community_audit')).toBeInTheDocument();
+  });
+});
+
+// The search box set filters.search and the query never read it, so search
+// did nothing. It now narrows the query itself, so the count and every page
+// describe the matches, not just the 50 rows on screen.
+describe('record search', () => {
+  beforeEach(() => {
+    MockParse.Query.and = jest.fn(() => mockQueryChain);
+    mockRecordSearch.mockImplementation(({ search }) => (search ? mockSearchQuery : null));
+  });
+
+  it('narrows the records query by what was typed', async () => {
+    render(<DataCurationManager />);
+    await waitFor(() => screen.getByTestId('filter-bar'));
+    MockParse.Query.and.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'search' }));
+    await waitFor(() => expect(mockRecordSearch).toHaveBeenCalledWith(expect.objectContaining({
+      source: 'survey-data', search: 'Ana HH01', orgValues: ['TestOrg'],
+    })));
+    await waitFor(() => expect(MockParse.Query.and).toHaveBeenCalledWith(mockQueryChain, mockSearchQuery));
+  });
+
+  it('leaves the query alone when there is nothing to search for', async () => {
+    render(<DataCurationManager />);
+    await waitFor(() => expect(mockFind).toHaveBeenCalled());
+    expect(MockParse.Query.and).not.toHaveBeenCalled();
+  });
+
+  it('searches the source being viewed', async () => {
+    render(<DataCurationManager />);
+    await waitFor(() => screen.getByTestId('filter-bar'));
+    fireEvent.click(screen.getByRole('button', { name: 'source:vitals' }));
+    fireEvent.click(screen.getByRole('button', { name: 'search' }));
+    await waitFor(() => expect(mockRecordSearch).toHaveBeenCalledWith(expect.objectContaining({
+      source: 'vitals', search: 'Ana HH01',
+    })));
   });
 });

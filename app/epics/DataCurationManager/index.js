@@ -9,6 +9,7 @@ import {
   sourceHasClientPointer,
   unresolvedParentQuery,
 } from 'app/modules/data-quality';
+import { recordSearchQuery } from 'app/modules/data-quality/recordSearch';
 import { loadOrganizationScope } from 'app/modules/organization';
 import { retrieveCurrentUserAsyncFunction } from 'app/modules/user';
 import { useRouter } from 'next/router';
@@ -201,9 +202,17 @@ export default function DataCurationManager() {
     // too — and it adds no round trip, since find() and count() still run as the
     // one concurrent pair.
     const signalQuery = SIGNAL_QUERIES[activeSignal];
-    const q = signalQuery
+    let q = signalQuery
       ? signalQuery({ Parse, orgValues })
       : new Parse.Query(parseClass).containedIn('surveyingOrganization', orgValues);
+    // Search narrows the query itself (names, IDs, household), so count() and
+    // every page describe the matches. It was set by the search box and never
+    // read: typing did nothing. ANDed before include/limit, which a compound
+    // query does not inherit.
+    const searchQuery = recordSearchQuery({
+      Parse, source, search: filters.search, orgValues,
+    });
+    if (searchQuery) q = Parse.Query.and(q, searchQuery);
     // Every class except SurveyData holds no person or community fields of its
     // own and points at the SurveyData record via `client`. include() resolves
     // that pointer in the same round-trip; without it the pointer arrives
