@@ -23,6 +23,12 @@
 .body {
   display: grid;
   grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  /* The band takes the page's slack height (above), but its rows must not:
+     stacked on a phone, the grid split that height between the queue and the
+     rail and opened a screen of empty space under each. The slack sits below
+     the content instead, keeping the context strip at the bottom. */
+  align-content: start;
+  align-items: start;
   gap: var(--tk-dlite-semantic-spacing-lg);
   padding: var(--tk-dlite-semantic-spacing-md);
 }
@@ -35,6 +41,12 @@
 @container (max-width: 45rem) {
   .body {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On a phone the bottom-anchored frame is just a gap: the context strip
+     follows the content instead of waiting a screen below it. */
+  .frame > .body {
+    flex: none;
   }
 }
 

@@ -1,16 +1,23 @@
 /* A queue is a list, not a stack of cards — rules between rows, no elevation
    per row. Regular 48px density: this is a scan target, not a dense table. */
 .list {
+  /* The rows lay out by the queue's own width, not the window's. */
+  container-type: inline-size;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+/* Count, label, tags in columns. As a wrapping flex line the tags fell to the
+   start of a second line on a phone, under the count's empty reserved width
+   rather than under the words they qualify. */
 .row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'count label tags';
   align-items: center;
-  gap: var(--tk-dlite-semantic-spacing-sm);
+  gap: var(--tk-dlite-semantic-spacing-xs) var(--tk-dlite-semantic-spacing-sm);
+  padding-block: var(--tk-dlite-semantic-spacing-xs);
   min-height: 48px;
   padding-inline: var(--tk-dlite-semantic-spacing-sm);
   border-block-end: 1px solid var(--tk-dlite-semantic-color-border);
@@ -49,9 +56,9 @@
    lines up exactly and the counts land right-aligned just left of it. In a
    records tool a ragged numeric column reads as sloppy data, not sloppy CSS. */
 .count {
-  /* min(), so a narrow row gives the label room instead of the reserved
-     column: on a phone the tags then wrap under the label. */
-  min-width: min(12ch, 30%);
+  grid-area: count;
+  /* Reserved so counts line up row to row. */
+  min-width: 12ch;
   text-align: end;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -59,16 +66,38 @@
 }
 
 .label {
-  flex: 1 1 12rem;
+  grid-area: label;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .tags {
+  grid-area: tags;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--tk-dlite-semantic-spacing-xxs);
-  flex-shrink: 0;
+}
+
+/* Narrow queue (a phone, Spanish or Creole labels): the tags go under the
+   label they qualify, and the count gives up its reserved width so the label
+   isn't pushed against the right edge. */
+@container (max-width: 32rem) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'count label'
+      '. tags';
+    align-items: baseline;
+  }
+
+  .count {
+    min-width: 0;
+  }
+
+  .tags {
+    justify-self: start;
+  }
 }
 
 .estimated {
