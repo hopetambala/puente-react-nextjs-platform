@@ -1,6 +1,6 @@
 # Puente Manage · brand brief
 
-**Current direction: [Brand vision](BRAND_VISION.md)** (one ink, one arch, the row first). It is the starting point for rebuilding Manage, and it sits on top of the [design direction](../design-direction.md), which argues the product's thesis. A private copy of the vision is published as a claude.ai artifact for Hope's review; its source is [vision/index.html](vision/index.html).
+**Current direction: [Brand vision](BRAND_VISION.md)** (one ink, one arch, the row first). It is the starting point for rebuilding Manage, and it sits on top of the [design direction](../design-direction.md), which argues the product's thesis. A private copy of the vision is published at https://claude.ai/artifact/LwVnsAZ3jy4uxGGUWrdBPH for Hope's review; its source is [vision/index.html](vision/index.html).
 
 **Fixed by Hope, December 9, 2026:** partner organizations are the first audience; the mark is Puente's bridge in one ink; Puente blue, the name *Puente Manage* and dlite as the token source stay (the tokens change to fit the direction); Spanish uses usted. Type is open.
 
