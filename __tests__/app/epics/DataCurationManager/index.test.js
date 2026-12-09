@@ -58,6 +58,8 @@ const mockQueryChain = {
   descending: jest.fn().mockReturnThis(),
   greaterThanOrEqualTo: jest.fn().mockReturnThis(),
   lessThanOrEqualTo: jest.fn().mockReturnThis(),
+  lessThan: jest.fn().mockReturnThis(),
+  greaterThan: jest.fn().mockReturnThis(),
   include: jest.fn().mockReturnThis(),
   find: mockFind,
   count: mockCount,
@@ -121,6 +123,9 @@ jest.mock('app/epics/DataCurationManager/FilterBar', () => ({ onFilterChange }) 
     <button type="button" onClick={() => onFilterChange({ community: 'Nsanje' })}>set community filter</button>
     <button type="button" onClick={() => onFilterChange({ completeness: 'high' })}>filter to high completeness</button>
     <button type="button" onClick={() => onFilterChange({ search: 'Ana HH01' })}>search</button>
+    {/* The real bar sends the days exactly as <input type="date"> gives them. */}
+    <button type="button" onClick={() => onFilterChange({ from: '2026-10-01' })}>pick from Oct 1</button>
+    <button type="button" onClick={() => onFilterChange({ to: '2026-10-31' })}>pick to Oct 31</button>
   </div>
 ));
 jest.mock('app/epics/DataCurationManager/RecordsTable', () => ({ records, hasFilters, onClearFilters }) => (
@@ -749,5 +754,73 @@ describe('record search', () => {
     await waitFor(() => expect(mockRecordSearch).toHaveBeenCalledWith(expect.objectContaining({
       source: 'vitals', search: 'Ana HH01',
     })));
+  });
+});
+
+// ─── Date range: the picked days, as a coordinator in the DR means them ──────
+// Each case picks a day, then asks whether a record created at a given instant
+// passes every createdAt bound the screen handed to Parse. The bounds are read
+// back off the query mock, so the test holds whichever Parse operators the
+// screen chooses. A bound arriving as a string is read the way new Date() reads
+// it (that string's UTC midnight); the last case insists on real Dates anyway.
+
+const CREATED_AT_OPS = {
+  greaterThanOrEqualTo: (t, b) => t >= b,
+  greaterThan: (t, b) => t > b,
+  lessThanOrEqualTo: (t, b) => t <= b,
+  lessThan: (t, b) => t < b,
+};
+
+function createdAtBounds() {
+  return Object.entries(CREATED_AT_OPS).flatMap(([op]) => mockQueryChain[op].mock.calls
+    .filter(([field]) => field === 'createdAt')
+    .map(([, bound]) => ({ op, bound })));
+}
+
+function passesCreatedAtBounds(iso) {
+  const t = new Date(iso).getTime();
+  return createdAtBounds().every(({ op, bound }) => CREATED_AT_OPS[op](t, new Date(bound).getTime()));
+}
+
+async function pickDay(buttonText) {
+  render(<DataCurationManager />);
+  await waitFor(() => expect(mockFind).toHaveBeenCalled());
+  Object.keys(CREATED_AT_OPS).forEach((op) => mockQueryChain[op].mockClear());
+  mockFind.mockClear();
+  fireEvent.click(screen.getByText(buttonText));
+  await waitFor(() => expect(mockFind).toHaveBeenCalled());
+}
+
+describe('date range covers whole Dominican Republic days', () => {
+  it('keeps a record created late on the "to" day', async () => {
+    await pickDay('pick to Oct 31');
+    expect(passesCreatedAtBounds('2026-10-31T23:30:00-04:00')).toBe(true);
+  });
+
+  it('keeps a record created in the last second of the "to" day', async () => {
+    await pickDay('pick to Oct 31');
+    expect(passesCreatedAtBounds('2026-10-31T23:59:59.999-04:00')).toBe(true);
+  });
+
+  it('drops a record created at midnight starting the day after "to"', async () => {
+    await pickDay('pick to Oct 31');
+    expect(passesCreatedAtBounds('2026-11-01T00:00:00-04:00')).toBe(false);
+  });
+
+  it('keeps a record created at midnight starting the "from" day', async () => {
+    await pickDay('pick from Oct 1');
+    expect(passesCreatedAtBounds('2026-10-01T00:00:00-04:00')).toBe(true);
+  });
+
+  it('drops a record created late on the day before "from"', async () => {
+    await pickDay('pick from Oct 1');
+    expect(passesCreatedAtBounds('2026-09-30T23:30:00-04:00')).toBe(false);
+  });
+
+  it('hands Parse Date bounds, never the picked strings', async () => {
+    await pickDay('pick to Oct 31');
+    const bounds = createdAtBounds();
+    expect(bounds.length).toBeGreaterThan(0);
+    bounds.forEach(({ bound }) => expect(bound).toBeInstanceOf(Date));
   });
 });

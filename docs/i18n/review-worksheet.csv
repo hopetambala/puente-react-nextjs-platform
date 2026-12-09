@@ -245,6 +245,8 @@ common,form_manager_create,Create form,Crear formulario,Kreye fòm,,"""+"" remov
 common,data_curation_search_placeholder,"Name, ID or household","Nombre, ID u hogar","Non, ID oswa kay",,"Says what the search matches: names, the record id or cédula, household. Needs native review."
 common,data_curation_all_surveyors,All surveyors,Todos los encuestadores,Tout ankètè,,
 common,data_curation_all_communities,All communities,Todas las comunidades,Tout kominote,,
+common,data_curation_date_from,From,Desde,Depi,,
+common,data_curation_date_to,To,Hasta,Jiska,,
 common,data_curation_filters_label,Filter records,Filtrar registros,Filtre dosye yo,,Names the filter landmark for screen readers. Needs native review.
 common,data_curation_search_label,Search,Buscar,Chèche,,Visible label over the record search. Needs native review.
 common,data_curation_filter_status,Status,Estado,Estati,,Names the status filter group. Needs native review.

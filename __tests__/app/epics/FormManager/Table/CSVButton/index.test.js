@@ -4,6 +4,17 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 const calls = [];
 let nextResponse = 'csv';
 const rec = (name) => (...args) => { calls.push([name, ...args]); return Promise.resolve(nextResponse); };
+const mockFindOrganizations = jest.fn();
+
+jest.mock('parse', () => ({
+  Parse: {
+    Query: jest.fn(() => ({
+      select: jest.fn(),
+      limit: jest.fn(),
+      find: mockFindOrganizations,
+    })),
+  },
+}));
 
 jest.mock('app/modules/data-export/puente', () => ({
   SurveyData: {
@@ -15,7 +26,11 @@ jest.mock('app/modules/data-export/puente', () => ({
     getSpecificRecordsByShortCode: (...a) => rec('Custom.byShortCode')(...a),
     getResearchRecordsByShortCode: (...a) => rec('Custom.research')(...a),
   },
-  EnvironmentalHealth: {}, EvaluationMedical: {}, Vitals: {},
+  Vitals: {
+    getRecordByOrganization: (...a) => rec('Vitals.byOrganization')(...a),
+    getRecordByShortCode: (...a) => rec('Vitals.byShortCode')(...a),
+  },
+  EnvironmentalHealth: {}, EvaluationMedical: {},
 }));
 
 jest.mock('app/impacto-design-system/button', () => ({
@@ -31,7 +46,49 @@ jest.mock('next-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }
 const CSVButton = require('app/epics/FormManager/Table/CSVButton/index').default;
 
 describe('CSVButton export path', () => {
-  beforeEach(() => { calls.length = 0; nextResponse = 'csv'; });
+  const wof = {
+    id: 'wof-id',
+    get: (key) => ({ name: 'WOF', shortCode: 'wof', aliases: ['HOF'] })[key],
+  };
+
+  function clickHofVitalsExport() {
+    render(<CSVButton
+      form={{ name: 'Vitals', objectId: 'vitals' }}
+      surveyingOrganization="HOF"
+      shortCode={null}
+    />);
+    fireEvent.click(screen.getByRole('button'));
+  }
+
+  beforeEach(() => {
+    calls.length = 0;
+    toastCalls.length = 0;
+    nextResponse = 'csv';
+    mockFindOrganizations.mockReset().mockResolvedValue([]);
+  });
+
+  it('waits for the alias lookup before exporting HOF vitals', async () => {
+    let resolveLookup;
+    mockFindOrganizations.mockReturnValue(new Promise((resolve) => { resolveLookup = resolve; }));
+
+    clickHofVitalsExport();
+    expect(calls).toEqual([]);
+
+    resolveLookup([wof]);
+    await waitFor(() => expect(calls).toEqual([['Vitals.byShortCode', 'wof']]));
+  });
+
+  it('shows a retryable failure when the alias lookup fails and succeeds on retry', async () => {
+    mockFindOrganizations.mockRejectedValueOnce(new Error('Connection unavailable'))
+      .mockResolvedValueOnce([wof]);
+
+    clickHofVitalsExport();
+    await waitFor(() => expect(toastCalls[0]?.text).toBe('export_failed'));
+    expect(calls).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button'));
+    await waitFor(() => expect(calls).toEqual([['Vitals.byShortCode', 'wof']]));
+  });
 
   it('exports by shortCode when the organization is known', async () => {
     // The single-organization path returned 12 CSV lines for DR Missions where
@@ -337,5 +394,60 @@ describe('research file name date', () => {
     expect(clicked[0]).toBe('Vision exam - research - 2026-11-10.csv');
     document.createElement.mockRestore();
     jest.useRealTimers();
+  });
+});
+
+// Windows Excel decides a CSV's encoding from its first bytes. Without the
+// UTF-8 byte-order mark it reads UTF-8 as Windows-1252, so every accent is
+// garbled: the coordinator's own spreadsheets (Aug 2026) had 246 and 269 cells
+// like "jimÃ©nez" and "el rÃ­o", and not one correct accent.
+describe('CSVButton file encoding for Excel', () => {
+  let blobs;
+
+  const bytesOf = (blob) => new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(new Uint8Array(reader.result));
+    reader.readAsArrayBuffer(blob);
+  });
+
+  beforeEach(() => {
+    calls.length = 0;
+    toastCalls.length = 0;
+    blobs = [];
+    window.URL.createObjectURL = jest.fn((blob) => { blobs.push(blob); return 'blob:x'; });
+    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  });
+
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  const csv = 'fname,lname,communityname\nLía,Jiménez,El Río\nMaría,Muñoz,Peña\n';
+
+  async function downloaded(button) {
+    nextResponse = csv;
+    fireEvent.click(button);
+    await waitFor(() => expect(blobs).toHaveLength(1));
+    return { blob: blobs[0], bytes: await bytesOf(blobs[0]) };
+  }
+
+  it('starts the file with the UTF-8 byte-order mark and keeps the CSV unchanged after it', async () => {
+    render(<CSVButton form={{ name: 'Seguimiento', objectId: 'form-1', customForm: true }}
+      surveyingOrganization="Constanza Medical Mission" shortCode="constanza-medical-mission" />);
+
+    const { blob, bytes } = await downloaded(screen.getByRole('button'));
+
+    expect([...bytes.slice(0, 3)]).toEqual([0xEF, 0xBB, 0xBF]);
+    // jsdom has no TextDecoder; Node's is the same API.
+    const { TextDecoder: Decoder } = require('util');
+    expect(new Decoder('utf-8', { ignoreBOM: true }).decode(bytes.slice(3))).toBe(csv);
+    expect(blob.type).toBe('text/csv;charset=utf-8');
+  });
+
+  it('does the same for the research file', async () => {
+    render(<CSVButton form={{ name: 'Vision exam', objectId: 'form-r', customForm: true, allowResearchExport: true }}
+      surveyingOrganization="McMaster" shortCode="mcmaster" />);
+
+    const { bytes } = await downloaded(screen.getAllByRole('button')[0]);
+
+    expect([...bytes.slice(0, 3)]).toEqual([0xEF, 0xBB, 0xBF]);
   });
 });

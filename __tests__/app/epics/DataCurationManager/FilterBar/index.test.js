@@ -157,3 +157,58 @@ describe('FilterBar — names', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+// A coordinator picks calendar days, not instants. The bar hands the picked
+// days on exactly as the date inputs give them (YYYY-MM-DD); turning a day into
+// a time range is the query's job, in one place (see ../dateRange.test.js).
+describe('FilterBar — date range', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('renders a "from" and a "to" date input, each labelled through t()', () => {
+    render(<FilterBar {...defaultProps} />);
+    const from = screen.getByLabelText('data_curation_date_from');
+    const to = screen.getByLabelText('data_curation_date_to');
+    expect(from).toHaveAttribute('type', 'date');
+    expect(to).toHaveAttribute('type', 'date');
+  });
+
+  it('sends the picked "from" day to onFilterChange', () => {
+    render(<FilterBar {...defaultProps} />);
+    fireEvent.change(screen.getByLabelText('data_curation_date_from'), { target: { value: '2026-10-01' } });
+    expect(mockOnFilterChange).toHaveBeenCalledWith(expect.objectContaining({ from: '2026-10-01' }));
+  });
+
+  it('sends the picked "to" day to onFilterChange, keeping the "from" day', () => {
+    render(<FilterBar {...defaultProps} />);
+    fireEvent.change(screen.getByLabelText('data_curation_date_from'), { target: { value: '2026-10-01' } });
+    fireEvent.change(screen.getByLabelText('data_curation_date_to'), { target: { value: '2026-10-31' } });
+    expect(mockOnFilterChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ from: '2026-10-01', to: '2026-10-31' }),
+    );
+  });
+
+  it('sends null when a date is cleared, so the bound is dropped', () => {
+    render(<FilterBar {...defaultProps} />);
+    const to = screen.getByLabelText('data_curation_date_to');
+    fireEvent.change(to, { target: { value: '2026-10-31' } });
+    fireEvent.change(to, { target: { value: '' } });
+    expect(mockOnFilterChange).toHaveBeenLastCalledWith(expect.objectContaining({ to: null }));
+  });
+
+  it('keeps the picked dates when another filter changes', () => {
+    render(<FilterBar {...defaultProps} />);
+    fireEvent.change(screen.getByLabelText('data_curation_date_to'), { target: { value: '2026-10-31' } });
+    fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: 'alice' } });
+    expect(mockOnFilterChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ surveyor: 'alice', to: '2026-10-31' }),
+    );
+  });
+
+  it('stops either end from being picked past the other', () => {
+    render(<FilterBar {...defaultProps} />);
+    fireEvent.change(screen.getByLabelText('data_curation_date_from'), { target: { value: '2026-10-01' } });
+    fireEvent.change(screen.getByLabelText('data_curation_date_to'), { target: { value: '2026-10-31' } });
+    expect(screen.getByLabelText('data_curation_date_from')).toHaveAttribute('max', '2026-10-31');
+    expect(screen.getByLabelText('data_curation_date_to')).toHaveAttribute('min', '2026-10-01');
+  });
+});

@@ -18,6 +18,7 @@ import { Parse } from 'parse';
 import { useEffect, useMemo, useState } from 'react';
 
 import CommunityAudit from './CommunityAudit';
+import { createdAtRange } from './dateRange';
 import DuplicateResolver from './DuplicateResolver';
 import FilterBar from './FilterBar';
 import styles from './index.module.css';
@@ -223,8 +224,11 @@ export default function DataCurationManager() {
     }
     if (filters.surveyor) q.equalTo('surveyingUser', filters.surveyor);
     if (filters.community) q.equalTo('communityname', filters.community);
-    if (filters.from) q.greaterThanOrEqualTo('createdAt', filters.from);
-    if (filters.to) q.lessThanOrEqualTo('createdAt', filters.to);
+    // Picked days are Dominican Republic days, and "to" includes its whole
+    // day: the end bound is the next day's start, exclusive. See ./dateRange.
+    const { start, end } = createdAtRange(filters);
+    if (start) q.greaterThanOrEqualTo('createdAt', start);
+    if (end) q.lessThan('createdAt', end);
     q.descending('createdAt').limit(PAGE_SIZE).skip(page * PAGE_SIZE);
 
     setLoadFailed(false);

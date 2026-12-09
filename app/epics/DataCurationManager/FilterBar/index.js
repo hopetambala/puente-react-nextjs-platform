@@ -30,7 +30,13 @@ let idCounter = 0;
 function fieldIds() {
   idCounter += 1;
   const base = `curation-filter-${idCounter}`;
-  return { search: `${base}-search`, surveyor: `${base}-surveyor`, community: `${base}-community` };
+  return {
+    search: `${base}-search`,
+    surveyor: `${base}-surveyor`,
+    community: `${base}-community`,
+    from: `${base}-from`,
+    to: `${base}-to`,
+  };
 }
 
 export default function FilterBar({ surveyors, communities, onFilterChange, loading }) {
@@ -40,6 +46,10 @@ export default function FilterBar({ surveyors, communities, onFilterChange, load
   const [community, setCommunity] = useState('');
   const [status, setStatus] = useState('all');
   const [completeness, setCompleteness] = useState('all');
+  // Calendar days as the date inputs give them (YYYY-MM-DD), '' when unset.
+  // Which instants a day covers is decided where the query is built, not here.
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const debounceRef = useRef(null);
   // React 17 has no useId. One bar per page, so fixed ids would do today, but
   // a second instance (a saved-filter preview, a story) would collide.
@@ -55,7 +65,9 @@ export default function FilterBar({ surveyors, communities, onFilterChange, load
   );
 
   function notify(patch) {
-    onFilterChange({ search, surveyor, community, status, completeness, ...patch });
+    onFilterChange({
+      search, surveyor, community, status, completeness, from: from || null, to: to || null, ...patch,
+    });
   }
 
   function handleSearch(e) {
@@ -75,6 +87,18 @@ export default function FilterBar({ surveyors, communities, onFilterChange, load
     const val = e.target.value;
     setCommunity(val);
     notify({ community: val });
+  }
+
+  function handleFrom(e) {
+    const val = e.target.value;
+    setFrom(val);
+    notify({ from: val || null });
+  }
+
+  function handleTo(e) {
+    const val = e.target.value;
+    setTo(val);
+    notify({ to: val || null });
   }
 
   function handleStatus(val) {
@@ -125,6 +149,32 @@ export default function FilterBar({ surveyors, communities, onFilterChange, load
             <option value="">{t('data_curation_all_communities')}</option>
             {communities.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor={ids.from}>{t('data_curation_date_from')}</label>
+          <input
+            id={ids.from}
+            type="date"
+            className={styles.filterSelect}
+            value={from}
+            max={to || undefined}
+            onChange={handleFrom}
+            disabled={loading}
+          />
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor={ids.to}>{t('data_curation_date_to')}</label>
+          <input
+            id={ids.to}
+            type="date"
+            className={styles.filterSelect}
+            value={to}
+            min={from || undefined}
+            onChange={handleTo}
+            disabled={loading}
+          />
         </div>
       </div>
 
