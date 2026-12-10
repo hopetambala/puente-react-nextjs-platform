@@ -1,131 +1,139 @@
-.dragging {
-  font-size: 16px;
-  color: var(--tk-dlite-semantic-color-action-primary);
-  transform: scale(.99);
-}
+// Form Creator: settings and the form being built, with the block palette and
+// the Inspector beside it from xl. Below xl one column, palette after the
+// canvas (Add appends to the end, just above it); the Inspector opens as a
+// sheet from each question's Settings button (index.js).
 
 .canvasGrid {
   display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: var(--spacer-l);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tk-dlite-semantic-spacing-lg);
   align-items: start;
-  padding: var(--spacer-l) var(--spacer-l) var(--spacer-xl);
+  padding: var(--tk-dlite-semantic-spacing-lg) 0 var(--tk-dlite-semantic-spacing-xl);
 }
 
-.canvasMain {
+@media (--tk-dlite-bp-xl-up) {
+  .canvasGrid {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+
+  // Docked beside the canvas, the palette stays in view while scrolling a
+  // long form; its own scroll takes over when it is taller than the window.
+  .blocksSidebar {
+    position: sticky;
+    top: var(--tk-dlite-semantic-spacing-lg);
+    max-height: calc(100dvh - 2 * var(--tk-dlite-semantic-spacing-lg));
+    overflow-y: auto;
+  }
+}
+
+.canvasMain,
+.blocksSidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-dlite-semantic-spacing-lg);
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacer-l);
 }
 
-/* settings card — type, name, description */
+.dragging {
+  color: var(--tk-dlite-semantic-color-action-primary);
+  transform: scale(0.99);
+}
+
+// Type, name, description: side by side while each has room, else stacked.
 .settingsCard {
-  background: var(--tk-dlite-semantic-color-surface-base);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--tk-dlite-semantic-spacing-md);
+  padding: var(--tk-dlite-semantic-spacing-lg);
   border: 1px solid var(--tk-dlite-semantic-color-border);
-  border-radius: var(--border-radius-m);
-  padding: var(--spacer-l);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacer-m);
+  border-radius: var(--tk-dlite-semantic-border-radius-md);
+  background: var(--tk-dlite-semantic-color-surface-base);
 }
 
 .fieldGroup {
   display: flex;
   flex-direction: column;
-  gap: var(--spacer-xs);
+  gap: var(--tk-dlite-semantic-spacing-xs);
+  min-width: 0;
+}
+
+.fieldLabel,
+.builderLabel {
+  font-family: var(--font-family-heading);
+  font-size: var(--tk-dlite-semantic-typography-size-200);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--tk-dlite-semantic-color-text-secondary);
+}
+
+// Font size from the global input rule (16px on touch); focus ring global.
+.input,
+.select {
+  width: 100%;
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+  padding: 0 var(--tk-dlite-semantic-spacing-sm);
+  border: 1px solid var(--tk-dlite-semantic-color-border-control);
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
+  background: var(--tk-dlite-semantic-color-surface-base);
+  font-family: var(--font-family);
+  color: var(--tk-dlite-semantic-color-text-primary);
+}
+
+.input::placeholder {
+  color: var(--tk-dlite-semantic-color-text-tertiary);
 }
 
 .checkboxGroup {
   display: flex;
   flex-direction: column;
-  gap: var(--spacer-xs);
+  gap: var(--tk-dlite-semantic-spacing-xs);
   grid-column: 1 / -1;
 }
 
 .checkboxLabel {
   display: flex;
   align-items: center;
-  gap: var(--spacer-xs);
+  gap: var(--tk-dlite-semantic-spacing-sm);
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
   color: var(--tk-dlite-semantic-color-text-primary);
   cursor: pointer;
 }
 
+// The box itself reaches the 24px minimum (WCAG 2.5.8); it was 13px.
+.checkboxLabel input {
+  flex-shrink: 0;
+  width: var(--tk-dlite-semantic-sizing-target-min);
+  height: var(--tk-dlite-semantic-sizing-target-min);
+  margin: 0;
+  accent-color: var(--tk-dlite-semantic-color-action-primary);
+}
+
 .checkboxHint {
-  color: var(--tk-dlite-semantic-color-text-secondary);
   max-width: 70ch;
-}
-
-.fieldLabel {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: var(--tk-dlite-semantic-color-text-secondary);
-  font-family: var(--font-family-heading);
 }
 
-.input {
-  width: 100%;
-  background: var(--color-input-bg);
-  border-radius: var(--border-radius-m);
-  height: var(--input-height);
-  border: 1px solid var(--color-border);
-  padding: 0 var(--spacer-s);
-  font-family: var(--font-family);
-  font-size: 13px;
-  color: var(--color-text);
-  transition: border-color 0.15s ease;
-
-  &::placeholder {
-    color: var(--tk-dlite-semantic-color-text-secondary);
-  }
-
-  &:focus-visible {
-    border-color: var(--tk-dlite-semantic-color-action-primary);
-  }
-}
-
-.select {
-  width: 100%;
-  height: var(--input-height);
-  background: var(--color-input-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius-m);
-  padding: 0 var(--spacer-s);
-  font-family: var(--font-family);
-  font-size: 13px;
-  color: var(--color-text);
-}
-
-/* builder section */
 .builderSection {
   display: flex;
   flex-direction: column;
-  gap: var(--spacer-m);
+  gap: var(--tk-dlite-semantic-spacing-md);
 }
 
-.builderLabel {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--tk-dlite-semantic-color-text-secondary);
-  font-family: var(--font-family-heading);
-}
-
+// Reset, Preview, Publish wrap rather than push Publish past the edge, as
+// they did in Spanish at 1440 (design review C8).
 .headerActions {
   display: flex;
-  gap: var(--tk-dlite-semantic-spacing-sm);
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--tk-dlite-semantic-spacing-sm);
 }
 
-.blocksSidebar {
-  position: sticky;
-  top: var(--spacer-l);
-  max-height: calc(100vh - var(--header-height) - (2 * var(--spacer-l)));
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacer-m);
+// Stays until the next attempt.
+.publishFailed {
+  margin: var(--tk-dlite-semantic-spacing-md) 0 0;
+  padding: var(--tk-dlite-semantic-spacing-sm) var(--tk-dlite-semantic-spacing-md);
+  border-radius: var(--tk-dlite-semantic-border-radius-md);
+  background: var(--tk-dlite-semantic-color-feedback-danger-bg);
+  color: var(--tk-dlite-semantic-color-feedback-danger-active);
 }

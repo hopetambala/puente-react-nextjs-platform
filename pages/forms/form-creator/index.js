@@ -14,7 +14,7 @@ export default function Forms() {
   const user = useCurrentUser();
   const { t } = useTranslation('common');
   return (
-    <AppShell breadcrumb={[t('breadcrumb_forms'), t('form_creator_title')]} fullBleed>
+    <AppShell breadcrumb={[t('breadcrumb_forms'), t('form_creator_title')]}>
       <FormCreator
         context={contextManagment}
         user={user}

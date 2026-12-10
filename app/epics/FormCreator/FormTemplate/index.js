@@ -5,7 +5,7 @@ import InputPicker from './InputPicker';
 
 const FormTemplate = (props) => {
   const {
-    formItems, setFormItems, removeValue, onSelectBlock, keyFrozen,
+    formItems, setFormItems, removeValue, onSelectBlock, keyFrozen, onMove, onOpenDetails,
   } = props;
   return (
     <Droppable droppableId="DROP-AREA" className={styles.formTemplate}>
@@ -23,6 +23,10 @@ const FormTemplate = (props) => {
                   innerRef={providedDrag.innerRef}
                   onSelectBlock={onSelectBlock}
                   keyFrozen={keyFrozen}
+                  index={index}
+                  total={formItems.length}
+                  onMove={onMove}
+                  onOpenDetails={onOpenDetails}
                 />
               )}
             </Draggable>

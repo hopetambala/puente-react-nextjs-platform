@@ -107,3 +107,26 @@ describe('keyFrozen prop', () => {
     );
   });
 });
+
+describe('moving without dragging', () => {
+  it('tells each block where it stands and how to move it', () => {
+    const InputPicker = require('app/epics/FormCreator/FormTemplate/InputPicker');
+    const onMove = jest.fn();
+    const onOpenDetails = jest.fn();
+    render(
+      <FormTemplate
+        formItems={[makeItem({ id: 'a' }), makeItem({ id: 'b' })]}
+        setFormItems={jest.fn()}
+        removeValue={jest.fn()}
+        onMove={onMove}
+        onOpenDetails={onOpenDetails}
+      />,
+    );
+    expect(InputPicker).toHaveBeenCalledWith(
+      expect.objectContaining({
+        item: expect.objectContaining({ id: 'b' }), index: 1, total: 2, onMove, onOpenDetails,
+      }),
+      expect.anything(),
+    );
+  });
+});

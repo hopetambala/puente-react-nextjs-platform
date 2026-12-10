@@ -1,12 +1,77 @@
+// The block palette: handle, name and description, Add.
 
-.copy ~ div {
-  transform: none !important;
+.palette {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-dlite-semantic-spacing-xs);
 }
-.noDragging {
-  border-left-color: black;
+
+.block {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--tk-dlite-semantic-spacing-sm);
+  padding: var(--tk-dlite-semantic-spacing-xs) var(--tk-dlite-semantic-spacing-sm);
+  border: 1px solid var(--tk-dlite-semantic-color-border);
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
+  background: var(--tk-dlite-semantic-color-surface-base);
 }
 
+.dragging {
+  box-shadow: var(--tk-dlite-semantic-elevation-high);
+}
 
-.infoIcon:hover {
-  color: var(--color-puente-blue);
+.handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tk-dlite-semantic-sizing-target-min);
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
+  color: var(--tk-dlite-semantic-color-text-secondary);
+  cursor: grab;
+}
+
+.text {
+  display: grid;
+  gap: var(--tk-dlite-semantic-spacing-xxs);
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  color: var(--tk-dlite-semantic-color-text-primary);
+}
+
+// Always visible: it was a hover-only tooltip that touch and keyboard users
+// never saw.
+.hint {
+  font-size: var(--tk-dlite-semantic-typography-size-200);
+  color: var(--tk-dlite-semantic-color-text-secondary);
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-dlite-semantic-spacing-xxs);
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+  padding: 0 var(--tk-dlite-semantic-spacing-sm);
+  border: 1px solid var(--tk-dlite-semantic-color-border-control);
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
+  background: var(--tk-dlite-semantic-color-surface-base);
+  font: inherit;
+  font-weight: 600;
+  color: var(--tk-dlite-semantic-color-text-primary);
+  cursor: pointer;
+}
+
+.add:hover {
+  background: var(--tk-dlite-semantic-color-background);
+}
+
+// Where a block being dragged out stood.
+.copy {
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+  border: 1px dashed var(--tk-dlite-semantic-color-border);
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
 }

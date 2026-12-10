@@ -28,9 +28,9 @@ const Loop = (props) => {
   }, [formItems]);
 
   const setValue = async (event) => {
-    const { value, id } = event.target;
+    const { value } = event.target;
 
-    const elementsIndex = formItems.findIndex((element) => element.id === id);
+    const elementsIndex = formItems.findIndex((element) => element.id === item.id);
     const newArray = [...formItems];
     const current = newArray[elementsIndex];
     newArray[elementsIndex] = {
@@ -45,7 +45,8 @@ const Loop = (props) => {
   const setQuestionsToRepeatValue = async (event) => {
     setRepeatQuestionsExcceeded(false);
     setDoubleLoop(false);
-    const { value, id } = event.target;
+    const { value } = event.target;
+    const { id } = item;
 
     setNumberQuestionsToRepeat(Number(value));
 
@@ -56,13 +57,14 @@ const Loop = (props) => {
         for (let i = index - value; i < index; i += 1) {
           if (i >= 0) {
             // geolocation is only feildtype that does not have a label
-            if (copiedFormItems[i].fieldType === 'geolocation') {
-              repeatItems = repeatItems.concat('geolocation');
+            const repeated = copiedFormItems[i];
+            if (repeated.fieldType === 'geolocation') {
+              repeatItems = repeatItems.concat({ id: repeated.id, label: 'geolocation' });
             } else {
-              if (copiedFormItems[i].fieldType === 'loop') {
+              if (repeated.fieldType === 'loop') {
                 setDoubleLoop(true);
               }
-              repeatItems = repeatItems.concat(copiedFormItems[i].label);
+              repeatItems = repeatItems.concat({ id: repeated.id, label: repeated.label });
             }
           } else {
             setRepeatQuestionsExcceeded(true);
@@ -88,46 +90,39 @@ const Loop = (props) => {
     <div className={styles.element}>
       {(item.fieldType === 'loop' || item.fieldType === 'loopSameForm') && (
         <div key={item.id}>
-          <h3>{t('form_creator_loop_title')}</h3>
-          <input className={styles.input} type="text" value={item.label || ''} id={item.id} onChange={setValue} placeholder={t('form_creator_untitled_loop')} />
-          <h4>{t('form_creator_loop_repeat_count')}</h4>
-          <input className={styles.input} type="text" value={item.numberQuestionsToRepeat || ''} id={item.id} onChange={setQuestionsToRepeatValue} placeholder={t('form_creator_loop_count_example')} />
+          <h3 className={styles.title}>{t('form_creator_loop_title')}</h3>
+          <label className={styles.fieldLabel} htmlFor={`${item.id}-question`}>{t('form_creator_loop_name')}</label>
+          <input className={styles.input} type="text" value={item.label || ''} id={`${item.id}-question`} onChange={setValue} placeholder={t('form_creator_untitled_loop')} />
+          <label className={styles.fieldLabel} htmlFor={`${item.id}-repeat-count`}>{t('form_creator_loop_repeat_count')}</label>
+          <input className={styles.input} type="text" inputMode="numeric" value={item.numberQuestionsToRepeat || ''} id={`${item.id}-repeat-count`} onChange={setQuestionsToRepeatValue} placeholder={t('form_creator_loop_count_example')} />
           <Button text={t('form_creator_remove_question')} intent="danger" className={styles.remove} onClick={() => removeValue(item.id)} />
 
+          {/* Said, in the reader's language. They were English h5 headings,
+              and the one-per-form warning named geolocation, not loops. */}
           {doubleLoop === true && (
-            <h5 className={styles.error}>
-              ERROR! Your repeat group contains another repeat group, your form will break!
-            </h5>
+            <p className={styles.error} role="alert">{t('form_creator_loop_nested')}</p>
           )}
           {Number.isNaN(numberQuestionsToRepeat) && (
-            <h5 className={styles.error}>
-              ERROR! Number of Previous Questions to Repeat must be a Number!
-            </h5>
+            <p className={styles.error} role="alert">{t('form_creator_loop_not_a_number')}</p>
           )}
           {repeatQuestionsExceeded === true && (
-            <h5 className={styles.error}>
-              ERROR! You have repeated more questions than exist prior to
-              the loop! Change value now!
-            </h5>
+            <p className={styles.error} role="alert">{t('form_creator_loop_too_many')}</p>
           )}
           {loopCount > 1 && (
-            <h5 className={styles.error}>
-              ERROR! There should be only one geolocation field per form.
-              Remove one before submission.
-            </h5>
+            <p className={styles.error} role="alert">{t('form_creator_one_loop')}</p>
           )}
           {questionsToRepeat.length > 0 && (
           <div>
-            <h4>
-              Questions in Repeat Group (Values only reflect questions created
-              prior to entering value. Re-enter number to see updated group)
-            </h4>
-            {questionsToRepeat.map((question) => (
-              <h5>{question}</h5>
-            ))}
+            <p className={styles.fieldLabel}>{t('form_creator_loop_group')}</p>
+            <ul className={styles.repeatList}>
+              {questionsToRepeat.map((question) => (
+                <li key={question.id}>{question.label}</li>
+              ))}
+            </ul>
           </div>
           )}
           <ActiveInput
+            id={item.id}
             activeInput={activeInput}
             setActiveInput={setActiveInput}
           />

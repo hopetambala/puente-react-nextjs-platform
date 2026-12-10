@@ -67,4 +67,21 @@ const copy = (source, destination, droppableSource, droppableDestination) => {
   return destination;
 };
 
-export { copy, getRenderItem, nextFormikKey, reorder, toFormikKey };
+// The tap and keyboard paths for building a form (WCAG 2.5.7): Add on a
+// palette block, Move up / down on a placed question. Pure, unlike the drag
+// helpers above, which mutate the list they are given.
+const addBlock = (list, paletteItem) => [...list, { ...paletteItem, id: uuid() }];
+
+const moveBlock = (list, id, delta) => {
+  const from = list.findIndex((item) => item.id === id);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= list.length) return list;
+  const next = [...list];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
+};
+
+export {
+  addBlock, copy, getRenderItem, moveBlock, nextFormikKey, reorder, toFormikKey,
+};

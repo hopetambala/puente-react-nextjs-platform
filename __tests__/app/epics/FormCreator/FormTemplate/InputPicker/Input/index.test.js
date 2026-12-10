@@ -135,8 +135,9 @@ describe('Input block — copy', () => {
     },
   );
 
-  it('routes the side-label placeholder through t()', () => {
+  // A visible label now, not a placeholder that vanishes as you type.
+  it('labels the side-label field through t()', () => {
     renderType('inputSideLabel');
-    expect(screen.getByPlaceholderText('form_creator_side_label')).toBeInTheDocument();
+    expect(screen.getByLabelText('form_creator_side_label')).toBeInTheDocument();
   });
 });
