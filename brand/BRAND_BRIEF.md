@@ -2,9 +2,9 @@
 
 **The web half of Puente's field-data platform. Forms go out to phones. Records come back here to be checked, corrected and exported.**
 
-The product is **Puente Manage**. Its phone companion is **Puente Collect**. Both belong to Puente Desarrollo Internacional, a nonprofit whose name means *bridge* in Spanish. Hope fixed these on December 9, 2026: the name, Puente blue, partner organizations as the first audience, dlite as the token source (the tokens bend to the direction, not the other way round), and staying close to the org's own brand at [puente-dr.org](https://www.puente-dr.org/). The rest of this brief is a proposal for review.
+The product is **Puente Manage**. Its phone companion is **Puente Collect**. Both belong to Puente Desarrollo Internacional, a nonprofit whose name means *bridge* in Spanish. Hope fixed these on December 9, 2026: the name, Puente blue, partner organizations as the first audience, dlite as the token source (the tokens bend to the direction, not the other way round), and staying close to the org's own brand at [puente-dr.org](https://www.puente-dr.org/). In a follow-up the same day: primary buttons stay blue, and new illustrations are drawn in the website's style. The rest of this brief is a proposal for review.
 
-This brief is the starting point for rebuilding Manage. It sits on top of the [design direction](../design-direction.md), which argues the product's thesis, and of the November 2026 design review and accessibility overhaul, which measured where the product is today. See [sources](REFERENCES/sources.md).
+This brief is the starting point for rebuilding Manage. It sits on top of the [design direction](../docs/design-direction.md), which argues the product's thesis, and of the November 2026 design review and accessibility overhaul, which measured where the product is today. See [sources](references/sources.md).
 
 ## The product
 
@@ -41,11 +41,11 @@ The positioning frame, for confirmation:
 
 The real competitor is that shadow spreadsheet, not another survey tool. Position against *uncertainty about your own data*, never against a named peer.
 
-The recommended line for outward surfaces is **Know what came back from the field.** It names the job Manage does that Collect doesn't. The landing page keeps **Less software. More fieldwork.** as its closing line. Alternatives are in [marketing ideas](CREATIVE_DIRECTION/marketing-ideas.md). Lines like these live on the landing page and puente-dr.org only. The app never sells.
+The recommended line for outward surfaces is **Know what came back from the field.** It names the job Manage does that Collect doesn't. The landing page keeps **Less software. More fieldwork.** as its closing line. Alternatives are in [marketing ideas](marketing-ideas.md). Lines like these live on the landing page and puente-dr.org only. The app never sells.
 
 ## Voice
 
-**A careful colleague at the next desk.** Say what is known, say what isn't, say what to do, then stop. The model already exists in the product: the dashboard's "estimated", "Blocks exports / Needs repair / Fixable" and "Nothing found, but not everything could be checked". The full guide, with the Yes/No table and the glossary in three languages, is in [voice](CREATIVE_DIRECTION/voice.md).
+**A careful colleague at the next desk.** Say what is known, say what isn't, say what to do, then stop. The model already exists in the product: the dashboard's "estimated", "Blocks exports / Needs repair / Fixable" and "Nothing found, but not everything could be checked". The full guide, with the Yes/No table and the glossary in three languages, is in [voice](voice.md).
 
 - Spanish uses **usted** (Hope, December 9). Today's catalog mixes tú and usted, mostly tú, so this is a rewrite, not a tidy-up.
 - No idiom, no wordplay, no bridge puns. The name makes the bridge point once; the copy never makes it again.
@@ -60,10 +60,10 @@ Start from what Puente already owns, not from what the sector does. **Yellow at 
 - **The desk is paper.** Dashboard, records, curation, the inspector, the form builder: white and light grey, black text, colour only on a record's state, always with a word.
 - **Puente blue is for acting.** Buttons, links, the current nav item and the focus ring, on both sides. It does a job; it doesn't carry the identity.
 - **The mark is the bridge,** in black, the way the org prints it. At small sizes, the arch alone; as the app icon, a black arch on a yellow square.
-- **Type built for reading under bad conditions.** The proposal is Atkinson Hyperlegible Next with its companion Mono, both OFL. Plus Jakarta Sans, today's face, is the fallback. See [the font shortlist](REFERENCES/free-font-shortlist.md).
+- **Type built for reading under bad conditions.** The proposal is Atkinson Hyperlegible Next with its companion Mono, both OFL. Plus Jakarta Sans, today's face, is the fallback. See [the font shortlist](references/free-font-shortlist.md).
 - **The signature is the provenance strip**, from the design direction: one line, always the same order, *Collected 12 Aug · Synced 15 Aug · account · community · Key fields 7/8 · edited*.
 
-The neighbourhood is crowded with blue. Five of six peer tools lead with it, and DHIS2's blue is nearly Puente's hue. Nobody uses yellow or black ([peer check](REFERENCES/peer-tools.md)). So Puente is recognized by its yellow, its black bridge, the strip and the voice. Blue does the work of action.
+The neighbourhood is crowded with blue. Five of six peer tools lead with it, and DHIS2's blue is nearly Puente's hue. Nobody uses yellow or black ([peer check](references/peer-tools.md)). So Puente is recognized by its yellow, its black bridge, the strip and the voice. Blue does the work of action.
 
 ## Applications
 
@@ -80,11 +80,11 @@ Later: the favicon and installed-app icon, Collect's app icon and splash (it nee
 
 ## Creative handoff
 
-This round covers: the brand vision (the system, the neighbourhood check, a ledger of what to keep, change and retire), the mark concepts, the colour and type proposals, and the voice guide. It does not cover finished artwork. The mark must be redrawn from Puente's master vector, not traced from the PNG in [REFERENCES](REFERENCES/), and the type choice needs a proof on real screens before tokens change.
+This round covers: the brand vision (the system, the neighbourhood check, a ledger of what to keep, change and retire), the mark concepts, the colour and type proposals, and the voice guide. It does not cover finished artwork. The mark must be redrawn from Puente's master vector, not traced from the PNG in [references](references/), and the type choice needs a proof on real screens before tokens change.
 
 ## Before adopting a final identity
 
-- Get the bridge logo's **master vector** from whoever holds it, and confirm Puente's terms for using it in a product. Ask whether there are rules already, such as clear space or a minimum size. Confirm Puente owns the **website illustrations** before reusing them in Manage.
+- Get the bridge logo's **master vector** from whoever holds it, and confirm Puente's terms for using it in a product. Ask whether there are rules already, such as clear space or a minimum size. Puente owns the website illustrations; Manage draws new ones in the same style rather than reusing them ([illustration](illustration.md)).
 - **Proof the app icon** (black arch on a yellow square) at 16, 24, 32 and 48 px on a low-end Android phone and an old laptop screen.
 - **Proof the type** in all three languages on the same devices, outdoors, before changing `font-heading`/`font-body` in dlite.
 - **Get the usted rewrite and every new Creole string natively reviewed.** The review worksheet at `docs/i18n/review-worksheet.csv` has an empty `reviewed_by` column.

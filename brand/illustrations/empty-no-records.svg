@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 30 320 170" role="img" aria-labelledby="t">
+  <title id="t">A house on the dunes with an empty map pin above it, waiting for its first record.</title>
+  <!-- Puente Manage empty-state illustration, drawn in the puente-dr.org style. See brand/illustration.md. -->
+  <path fill="#ffe6c1" d="M30 52c5-12 24-15 34-7 10-10 34-8 40 4 14-2 24 6 22 14H32c-10 0-11-7-2-11z"/>
+  <path fill="#ffeed4" d="M210 70c4-9 18-11 26-5 8-6 24-4 28 5 9 0 14 5 12 10H212c-8 0-8-6-2-10z"/>
+  <circle cx="200" cy="140" r="34" fill="#fff" stroke="#000" stroke-width="1.5"/>
+  <path fill="#ffdd80" d="M0 138c50-12 100-6 150-2s110-14 170-4v68H0z"/>
+  <path fill="#eabc2d" d="M0 160c60-12 120-4 180 2s100-8 140-4v42H0z"/>
+  <path fill="#c49132" d="M0 182h320v18H0z"/>
+  <path fill="#fff" stroke="#000" stroke-width="1.5" d="M70 130h74v52H70z"/>
+  <path fill="#0041a1" stroke="#000" stroke-width="1.5" stroke-linejoin="round" d="M62 132l45-28 45 28z"/>
+  <path fill="#6390ff" d="M80 144h20v16H80z"/>
+  <path fill="#3d80ff" d="M118 150h18v32h-18z"/>
+  <path fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="4 3" d="M107 88c-9-10-15-17-15-25a15 15 0 1 1 30 0c0 8-6 15-15 25z"/>
+</svg>

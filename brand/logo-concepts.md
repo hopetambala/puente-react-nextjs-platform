@@ -1,6 +1,6 @@
 # Mark concepts
 
-Hope chose the bridge, in one ink, and asked to stay close to puente-dr.org (December 9, 2026). On the website the bridge is black. This page records the options and how the bridge should be used. Nothing here is finished artwork: every lockup is redrawn from Puente's master vector, not traced from [the PNG](../REFERENCES/puente-logo-black.png).
+Hope chose the bridge, in one ink, and asked to stay close to puente-dr.org (December 9, 2026). On the website the bridge is black. This page records the options and how the bridge should be used. Nothing here is finished artwork: every lockup is redrawn from Puente's master vector, not traced from [the PNG](references/puente-logo-black.png).
 
 ## The options
 
@@ -12,7 +12,7 @@ Hope chose the bridge, in one ink, and asked to stay close to puente-dr.org (Dec
 
 ### B · The bridge, black, on yellow or white (chosen)
 - Puente's own logo: PUENTE in heavy geometric capitals, DESARROLLO INTERNACIONAL in spaced caps, over an arch of six piers. Black, as on puente-dr.org.
-- The arch is the crossing a record makes from a phone in the field to this screen, and the crossing a person makes from Puente's world into the work (see [brand vision](../BRAND_VISION.md)).
+- The arch is the crossing a record makes from a phone in the field to this screen, and the crossing a person makes from Puente's world into the work (see [brand vision](BRAND_VISION.md)).
 - No peer tool uses an arch, yellow or black.
 - **Keep.**
 

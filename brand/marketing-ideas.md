@@ -29,7 +29,7 @@ It names the job Manage does that Collect doesn't, and it is about the reader's 
 
 - **"One workflow, three people."** The landing page's way of explaining two apps: the program manager designs the form, the surveyor collects it on a phone, the data steward checks it here. Keep it, and use the same three people in onboarding guides.
 - **The crossing, as an illustration.** One record drawn as it travels, in Puente's flat yellow-and-black style: collected on a phone at a house, synced, checked in Manage, exported. Generic drawn figures, synthetic data, no picture of anyone real.
-- **The landing page as a page of puente-dr.org.** Yellow bands, the black lockup, bold capital headings, Puente's illustrations, then Manage's screenshots on paper. A visitor who came from the org's site should not feel they changed websites.
+- **The landing page as a page of puente-dr.org.** Yellow bands, the black lockup, bold capital headings, new scenes in Puente's illustration style, then Manage's screenshots on paper. A visitor who came from the org's site should not feel they changed websites.
 - **Release notes** in the voice: what changed, who it's for, what to do. No "exciting".
 
 ## Claims we can make, and ones we can't yet

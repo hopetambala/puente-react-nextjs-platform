@@ -1,17 +1,17 @@
 # First-round guidelines
 
-**Recommended for the rebuild:** yellow at the door, paper at the desk. Puente's yellow, the black bridge, bold capitals and illustrations where people arrive; neutral paper where they work; Puente blue for every action; Atkinson Hyperlegible Next (Plus Jakarta Sans as the fallback); the provenance strip on every record. None of it is final until the proofs in [the vision's Next list](../BRAND_VISION.md#next) are done. The rules below sit on top of the [design direction](../../design-direction.md) and the WCAG 2.2 AA gate from the overhaul, never in place of them.
+**Recommended for the rebuild:** yellow at the door, paper at the desk. Puente's yellow, the black bridge, bold capitals and illustrations where people arrive; neutral paper where they work; Puente blue for every action; Atkinson Hyperlegible Next (Plus Jakarta Sans as the fallback); the provenance strip on every record. None of it is final until the proofs in [the vision's Next list](BRAND_VISION.md#next) are done. The rules below sit on top of the [design direction](../docs/design-direction.md) and the WCAG 2.2 AA gate from the overhaul, never in place of them.
 
 | Application | Treatment | Use |
 | --- | --- | --- |
-| Sign-in, register, verify, reset | **Door.** Yellow column with the black full lockup, a capital heading and one illustration at `md` and up; a yellow 56 px header with the black arch below `md`; the form on white | First contact. Phone number or email first. Language switcher on the page. No testimonial attribution |
+| Sign-in, register, verify, reset | **Door.** Yellow column with the black full lockup, a capital heading and one illustration in its own white frame ([door-sign-in.svg](illustrations/door-sign-in.svg)) at `md` and up; a yellow 56 px header with the black arch below `md`; the form on white | First contact. Phone number or email first. Language switcher on the page. No testimonial attribution |
 | App shell | Black arch on a yellow square, "Puente Manage", the organization's name. Nav as a drawer below `lg` | The one place yellow appears at the desk |
-| Empty states, 404, onboarding | **Door inside the app.** A pale panel with one illustration, a capital heading of a few words, a plain sentence, one blue action | "NO RECORDS YET. Records appear here when field staff sync from the mobile app." |
+| Empty states, 404, onboarding | **Door inside the app.** A pale panel with one illustration ([empty-no-records.svg](illustrations/empty-no-records.svg)), a capital heading of a few words, a plain sentence, one blue action | "NO RECORDS YET. Records appear here when field staff sync from the mobile app." |
 | Dashboard | Sync ribbon at the top, needs-attention queue as the focal point, coverage beside it, totals in a footer | Opens on the work. No greeting, no chart, no KPI tiles |
 | Records (curation, Form Manager) | Provenance strip on each row; three densities (40, 48 and 56 px); needs-attention sort first | The row is the atom |
 | Record inspector | Strip expanded; edits show who and when | Correcting field data should feel deliberate |
 | Export | File name `puente-{organization}-{form}-{from}-{to}.csv` | The only place Puente signs outside the app. A proposal: it changes the export path, so check the aggregator and its consumers first |
-| Landing page `/` | **Door.** Yellow bands, the black lockup, capital headings, Puente's illustrations, screenshots with synthetic data | Manage's front door. It should feel like a page of puente-dr.org. The only place in this repo that may sell |
+| Landing page `/` | **Door.** Yellow bands, the black lockup, capital headings, new scenes in Puente's illustration style, screenshots with synthetic data | Manage's front door. It should feel like a page of puente-dr.org. The only place in this repo that may sell |
 
 ## Type
 
