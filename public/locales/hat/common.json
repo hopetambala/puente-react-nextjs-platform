@@ -175,6 +175,7 @@
   "auth_error_email_taken": "Gen yon kont ki deja sèvi ak adrès imèl sa a. Konekte pito, oswa reyinisyalize modpas ou.",
   "auth_error_email_not_found": "Pa gen okenn kont ki sèvi ak adrès imèl sa a. Verifye l, oswa kreye yon kont.",
   "auth_error_session": "Ou te dekonekte. Konekte ankò pou kontinye.",
+  "auth_error_deactivated": "Kont sa a te dezaktive. Mande administratè òganizasyon ou a pou l reaktive l.",
   "auth_error_generic": "Yon bagay pa mache bò kote pa nou. Eseye ankò nan yon ti moman.",
   "org_admin_breadcrumb": "Òganizasyon",
   "org_admin_loading": "Ap chaje…",

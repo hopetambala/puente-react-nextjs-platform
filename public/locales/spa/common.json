@@ -175,6 +175,7 @@
   "auth_error_email_taken": "Ya existe una cuenta con ese correo electrónico. Inicia sesión o restablece tu contraseña.",
   "auth_error_email_not_found": "Ninguna cuenta usa ese correo electrónico. Revísalo o crea una cuenta.",
   "auth_error_session": "Se cerró tu sesión. Inicia sesión de nuevo para continuar.",
+  "auth_error_deactivated": "Esta cuenta fue desactivada. Pida al administrador de su organización que la reactive.",
   "auth_error_generic": "Algo salió mal de nuestro lado. Inténtalo de nuevo en un momento.",
   "org_admin_breadcrumb": "Organizaciones",
   "org_admin_loading": "Cargando…",

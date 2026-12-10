@@ -29,7 +29,14 @@ const retrieveSignInFunction = async (username, password) => {
 
   return new Promise((resolve, reject) => {
   // sign in with either phonenumber (username) or email handled with logIn
-    Parse.User.logIn(String(username), String(password)).then((user) => {
+    Parse.User.logIn(String(username), String(password)).then(async (user) => {
+      // An organization admin's Deactivate. The server's `signin` function
+      // refuses these, but logIn doesn't run it, so refuse here as well.
+      if (user.get('deactivated') === true) {
+        await Parse.User.logOut().catch(() => {});
+        reject(Object.assign(new Error('Account deactivated'), { code: 'ACCOUNT_DEACTIVATED' }));
+        return;
+      }
     console.log(`User logged in successful with username: ${user.get('username')}`); // eslint-disable-line
       const userJSON = user.toJSON();
       userSubject.next(userJSON);

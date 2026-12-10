@@ -3,13 +3,9 @@ import { settleWithin } from 'app/modules/async/settleWithin';
 import {
   detectDuplicates,
   flagAnomalies,
-  missingKeyFieldsQuery,
   resolveParseClass,
   scoreRecord,
-  sourceHasClientPointer,
-  unresolvedParentQuery,
 } from 'app/modules/data-quality';
-import { recordSearchQuery } from 'app/modules/data-quality/recordSearch';
 import { loadOrganizationScope } from 'app/modules/organization';
 import { retrieveCurrentUserAsyncFunction } from 'app/modules/user';
 import { useRouter } from 'next/router';
@@ -18,11 +14,11 @@ import { Parse } from 'parse';
 import { useEffect, useMemo, useState } from 'react';
 
 import CommunityAudit from './CommunityAudit';
-import { createdAtRange } from './dateRange';
 import DuplicateResolver from './DuplicateResolver';
 import FilterBar from './FilterBar';
 import styles from './index.module.css';
 import RecordInspector from './RecordInspector';
+import { buildRecordsQuery } from './recordsQuery';
 import RecordsTable from './RecordsTable';
 import SourceSelector from './SourceSelector';
 
@@ -50,22 +46,6 @@ export {
 
 // ─── Query configuration ─────────────────────────────────────────────────────
 
-const PAGE_SIZE = 50;
-
-// The dashboard's needs-attention queue deep-links here with the signal name it
-// counted; each one resolves to the shared predicate that produced that count,
-// so the number the user clicked and the rows they land on stay the same set.
-//
-// Null-prototype, because the key comes straight off a user-supplied URL: on a
-// plain object literal, ?signal=constructor (or toString, valueOf,
-// hasOwnProperty) inherits a truthy non-predicate from Object.prototype and gets
-// called as though it were a query builder. With no prototype, only genuinely
-// registered signals resolve and everything else falls through to the ordinary
-// org-scoped query.
-const SIGNAL_QUERIES = Object.assign(Object.create(null), {
-  'unresolved-parent': unresolvedParentQuery,
-  'missing-key-fields': missingKeyFieldsQuery,
-});
 
 // A filtered view must not present itself as unfiltered: the figures in the
 // summary bar are computed off the narrowed page, so each signal names its own
@@ -196,40 +176,9 @@ export default function DataCurationManager() {
       return undefined;
     }
     setLoading(true);
-    const parseClass = resolveParseClass(source);
-    // Signal-scoped queues build off the shared predicates in
-    // app/modules/data-quality, never off a copy. Constraining the QUERY (rather
-    // than filtering the 50 fetched rows) is what lets count() honour the signal
-    // too — and it adds no round trip, since find() and count() still run as the
-    // one concurrent pair.
-    const signalQuery = SIGNAL_QUERIES[activeSignal];
-    let q = signalQuery
-      ? signalQuery({ Parse, orgValues })
-      : new Parse.Query(parseClass).containedIn('surveyingOrganization', orgValues);
-    // Search narrows the query itself (names, IDs, household), so count() and
-    // every page describe the matches. It was set by the search box and never
-    // read: typing did nothing. ANDed before include/limit, which a compound
-    // query does not inherit.
-    const searchQuery = recordSearchQuery({
-      Parse, source, search: filters.search, orgValues,
+    const q = buildRecordsQuery({
+      Parse, source, filters, page, orgValues, signal: activeSignal,
     });
-    if (searchQuery) q = Parse.Query.and(q, searchQuery);
-    // Every class except SurveyData holds no person or community fields of its
-    // own and points at the SurveyData record via `client`. include() resolves
-    // that pointer in the same round-trip; without it the pointer arrives
-    // unfetched and every read through it is undefined.
-    if (sourceHasClientPointer(source)) q.include('client');
-    if (source.startsWith('form-results:')) {
-      q.equalTo('formSpecificationsId', source.replace('form-results:', ''));
-    }
-    if (filters.surveyor) q.equalTo('surveyingUser', filters.surveyor);
-    if (filters.community) q.equalTo('communityname', filters.community);
-    // Picked days are Dominican Republic days, and "to" includes its whole
-    // day: the end bound is the next day's start, exclusive. See ./dateRange.
-    const { start, end } = createdAtRange(filters);
-    if (start) q.greaterThanOrEqualTo('createdAt', start);
-    if (end) q.lessThan('createdAt', end);
-    q.descending('createdAt').limit(PAGE_SIZE).skip(page * PAGE_SIZE);
 
     setLoadFailed(false);
     let ignore = false;

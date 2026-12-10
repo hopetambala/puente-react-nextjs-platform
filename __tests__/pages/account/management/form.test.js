@@ -46,7 +46,11 @@ const STORED = {
 beforeEach(() => {
   jest.clearAllMocks();
   retrieveUserByObjectId.mockResolvedValue({ attributes: STORED });
-  updateUser.mockResolvedValue({ username: 'ada@example.org', password: 'secret' });
+  // As cloudcode's updateUser answers: the user's JSON, which carries a
+  // password only when the request set one.
+  updateUser.mockImplementation((id, fields) => Promise.resolve({
+    username: 'ada@example.org', ...(fields.password ? { password: fields.password } : {}),
+  }));
 });
 
 const ready = () => screen.findByDisplayValue('Ada');
@@ -90,12 +94,28 @@ describe('Account settings — validation in the reader\'s language', () => {
 });
 
 describe('Account settings — saving (the updateUser contract)', () => {
-  it('keeps the stored organization, leaves the password out when blank, re-signs in and goes home', async () => {
+  // The session is still good when the password didn't change. Signing in
+  // again with the echo's password (there is none) failed as "invalid
+  // credentials" after a save that had worked.
+  it('keeps the stored organization, leaves the password out when blank, and goes home still signed in', async () => {
     render(<Management />);
     await ready();
     await userEvent.click(screen.getByRole('button', { name: 'Update user' }));
     await waitFor(() => expect(updateUser).toHaveBeenCalledWith('USR1', STORED));
-    await waitFor(() => expect(retrieveSignInFunction).toHaveBeenCalledWith('ada@example.org', 'secret'));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/quick-start'));
+    expect(retrieveSignInFunction).not.toHaveBeenCalled();
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  // A new password ends the old session: sign in again with the password the
+  // person typed, not whatever the server echoes back.
+  it('signs in again with the typed password after changing it', async () => {
+    updateUser.mockResolvedValueOnce({ username: 'ada@example.org' });
+    render(<Management />);
+    await ready();
+    await userEvent.type(screen.getByLabelText(/^Password/), 'new-secret');
+    await userEvent.click(screen.getByRole('button', { name: 'Update user' }));
+    await waitFor(() => expect(retrieveSignInFunction).toHaveBeenCalledWith('ada@example.org', 'new-secret'));
     expect(mockPush).toHaveBeenCalledWith('/quick-start');
   });
 

@@ -76,8 +76,12 @@ function Management() {
     const updated = accountFrom(data);
     if (data.password) updated.password = data.password;
     try {
-      const { username, password } = await updateUser(userId, updated);
-      await retrieveSignInFunction(username, password);
+      const { username } = await updateUser(userId, updated);
+      // A new password ends the session, so sign in again with the one just
+      // typed. Without one the session is still good: signing in again with
+      // the server's echo (which has no password then) failed as "invalid
+      // credentials" after a save that had worked.
+      if (data.password) await retrieveSignInFunction(username, data.password);
       router.push('/quick-start');
     } catch (e) {
       toast({ text: t(authErrorKey(e)), isError: true });

@@ -175,6 +175,7 @@
   "auth_error_email_taken": "An account already uses that email address. Sign in instead, or reset your password.",
   "auth_error_email_not_found": "No account uses that email address. Check it, or create an account.",
   "auth_error_session": "You were signed out. Sign in again to continue.",
+  "auth_error_deactivated": "This account has been deactivated. Ask your organization's administrator to reactivate it.",
   "auth_error_generic": "Something went wrong on our side. Try again in a moment.",
   "org_admin_breadcrumb": "Organizations",
   "org_admin_loading": "Loading…",

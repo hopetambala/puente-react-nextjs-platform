@@ -61,3 +61,33 @@ describe('retrieveSignUpFunction — user normalization', () => {
     expect(parseUserValue().organization).toBe('TestOrg');
   });
 });
+
+// An organization admin's Deactivate sets `deactivated` on the account. The
+// server refuses such an account in its `signin` function, but Manage signs in
+// through Parse.User.logIn, which doesn't run it. Sign-in refuses here too, so
+// a deactivated member gets the right message instead of a working session.
+describe('retrieveSignInFunction — deactivated accounts', () => {
+  const deactivatedUser = {
+    get: (k) => ({ username: 'ana@example.org', deactivated: true }[k]),
+    toJSON: () => ({ username: 'ana@example.org', deactivated: true }),
+  };
+
+  it('signs straight back out and rejects with ACCOUNT_DEACTIVATED', async () => {
+    const { Parse } = require('parse');
+    Parse.User.logIn.mockResolvedValue(deactivatedUser);
+    Parse.User.logOut.mockResolvedValue(undefined);
+    localStorage.removeItem('user');
+
+    const { retrieveSignInFunction, parseUserValue } = require('app/modules/user');
+    await expect(retrieveSignInFunction('ana@example.org', 'pw')).rejects.toMatchObject({ code: 'ACCOUNT_DEACTIVATED' });
+    expect(Parse.User.logOut).toHaveBeenCalled();
+    expect(localStorage.getItem('user')).toBeNull();
+    expect(parseUserValue()?.username).not.toBe('ana@example.org');
+  });
+
+  it('says so in the catalog', () => {
+    const { authErrorKey, AUTH_ERROR_KEYS } = require('app/modules/user/authErrors');
+    expect(authErrorKey({ code: 'ACCOUNT_DEACTIVATED' })).toBe('auth_error_deactivated');
+    expect(AUTH_ERROR_KEYS).toContain('auth_error_deactivated');
+  });
+});

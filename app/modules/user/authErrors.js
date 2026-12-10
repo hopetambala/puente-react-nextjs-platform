@@ -19,13 +19,17 @@ const BY_CODE = {
 
 const GENERIC = 'auth_error_generic';
 
-export const AUTH_ERROR_KEYS = [...new Set([...Object.values(BY_CODE), GENERIC])];
+/** Manage's own code, from retrieveSignInFunction: not a Parse.Error. */
+const DEACTIVATED = 'auth_error_deactivated';
+
+export const AUTH_ERROR_KEYS = [...new Set([...Object.values(BY_CODE), DEACTIVATED, GENERIC])];
 
 /**
  * @param {unknown} error  whatever the Parse call rejected with
  * @returns {string} a key in the `common` catalog
  */
 export function authErrorKey(error) {
+  if (error && error.code === 'ACCOUNT_DEACTIVATED') return DEACTIVATED;
   if (error && typeof error.code === 'number' && BY_CODE[error.code]) return BY_CODE[error.code];
   // fetch() rejects with a TypeError and no code when there's no connection:
   // the field's usual failure, and not the person's fault.

@@ -8,12 +8,26 @@ import styles from './index.module.css';
 // it follows the reader's locale rather than being frozen at import time.
 // Each value names the Parse class the source reads from: `survey-data` is
 // SurveyData, which holds people despite its name.
-const FIXED_SOURCES = [
+export const FIXED_SOURCES = [
   { value: 'survey-data',  key: 'data_curation_source_survey_data' },
   { value: 'env-health',   key: 'data_curation_source_env_health' },
   { value: 'eval-medical', key: 'data_curation_source_eval_medical' },
   { value: 'vitals',       key: 'data_curation_source_vitals' },
 ];
+
+/**
+ * The organization's custom forms as sources, `form-results:<form id>`: the
+ * value buildRecordsQuery reads. Removed forms (active 'false') aren't offered.
+ * The name is field data, so it is shown as collected; only the fallback for a
+ * form that has none is ours to translate.
+ */
+export async function loadFormSources({ Parse: parse, orgValues }) {
+  const q = new parse.Query('FormSpecificationsV2');
+  q.containedIn('organizations', orgValues);
+  q.notEqualTo('active', 'false');
+  const forms = await q.find();
+  return forms.map((f) => ({ value: `form-results:${f.id}`, name: f.get('name') }));
+}
 
 export default function SourceSelector({ source, orgValues, onChange }) {
   const { t } = useTranslation('common');
@@ -21,16 +35,8 @@ export default function SourceSelector({ source, orgValues, onChange }) {
 
   useEffect(() => {
     if (!orgValues || !orgValues.length) return;
-    const q = new Parse.Query('FormSpecificationsV2');
-    q.containedIn('organizations', orgValues);
-    q.notEqualTo('active', 'false');
-    q.find()
-      // The name is field data, so it is shown as collected. Only the fallback
-      // for a form that has none is ours to translate.
-      .then((forms) => setCustomForms(forms.map((f) => ({
-        value: `form-results:${f.id}`,
-        name: f.get('name'),
-      }))))
+    loadFormSources({ Parse, orgValues })
+      .then(setCustomForms)
       .catch(() => setCustomForms([]));
   }, [orgValues]);
 

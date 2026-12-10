@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
 import { Parse } from 'parse';
 import { useEffect, useMemo, useState } from 'react';
-import { isArray } from 'underscore';
 
 import { PUENTE_FORM_CLASSES } from './_utils/formRecordsQuery';
+import groupFormsByWorkflow from './groupForms';
 import styles from './index.module.scss';
 import RecordsTable from './RecordsTable';
 import Table from './Table';
@@ -95,32 +95,14 @@ function FormManager({ context, router, user }) {
   const hasCustomForms = Object.keys(filteredWorkflowData).length > 0
     || filteredNoWorkflowData.length > 0;
 
-  const appendToCategory = (map, key, record) => {
-    // eslint-disable-next-line no-param-reassign
-    map[key] = key in map ? map[key].concat([record]) : [record];
-  };
-
   const refreshWorkflowData = async ({ isRetry = false } = {}) => {
     if (isRetry) setIsRetrying(true);
     else setLoading(true);
     try {
       const records = await retrieveCustomData(organization);
-      const tableDataByCategory = {};
-      records.forEach((record) => {
-        if (record.active !== 'false') {
-          if (!isArray(record.workflows) || record.workflows.length < 1) {
-            appendToCategory(tableDataByCategory, 'No Workflow Assigned', record);
-          } else if (isArray(record.workflows)) {
-            record.workflows.forEach((workflow) => {
-              appendToCategory(tableDataByCategory, workflow, record);
-            });
-          }
-        }
-      });
-      setNoWorkflowData(tableDataByCategory['No Workflow Assigned']);
-      delete tableDataByCategory['No Workflow Assigned'];
-      delete tableDataByCategory.Puente;
-      setWorkflowData(tableDataByCategory);
+      const { byWorkflow, noWorkflow } = groupFormsByWorkflow(records);
+      setNoWorkflowData(noWorkflow);
+      setWorkflowData(byWorkflow);
       setCustomFormsError(false);
     } catch {
       // network / parse error — say so, rather than reporting it as an empty org

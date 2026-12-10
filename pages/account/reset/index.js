@@ -57,8 +57,9 @@ function Reset() {
     setSubmitting(true);
     const updated = Object.fromEntries([...ACCOUNT_FIELDS, 'password'].map((f) => [f, data[f]]));
     try {
-      const { username, password } = await updateUser(userId, updated);
-      await retrieveSignInFunction(username, password);
+      // Signs in with the password just typed, not the server's echo of it.
+      const { username } = await updateUser(userId, updated);
+      await retrieveSignInFunction(username, data.password);
       router.push('/quick-start');
     } catch (e) {
       toast({ text: t(authErrorKey(e)), isError: true });
