@@ -2,7 +2,7 @@
 
 **The web half of Puente's field-data platform. Forms go out to phones. Records come back here to be checked, corrected and exported.**
 
-The product is **Puente Manage**. Its phone companion is **Puente Collect**. Both belong to Puente Desarrollo Internacional, a nonprofit whose name means *bridge* in Spanish. Hope fixed four things on December 9, 2026: the name, Puente blue, partner organizations as the first audience, and dlite as the token source (the tokens bend to the direction, not the other way round). The rest of this brief is a proposal for review.
+The product is **Puente Manage**. Its phone companion is **Puente Collect**. Both belong to Puente Desarrollo Internacional, a nonprofit whose name means *bridge* in Spanish. Hope fixed these on December 9, 2026: the name, Puente blue, partner organizations as the first audience, dlite as the token source (the tokens bend to the direction, not the other way round), and staying close to the org's own brand at [puente-dr.org](https://www.puente-dr.org/). The rest of this brief is a proposal for review.
 
 This brief is the starting point for rebuilding Manage. It sits on top of the [design direction](../design-direction.md), which argues the product's thesis, and of the November 2026 design review and accessibility overhaul, which measured where the product is today. See [sources](REFERENCES/sources.md).
 
@@ -12,7 +12,7 @@ Manage is where a coordinator answers one question: *can I trust what came back 
 
 It is a records instrument, not an analytics product. People work *in* it for hours. The row is the atom; the chart is not.
 
-The identity should feel like a well-kept ledger in a clinic office: calm, exact, a little institutional, never cold. It should feel like Puente's own tool, not a template that Puente rented.
+The identity should feel like Puente's own tool, not a template that Puente rented. Where you arrive, it should feel like puente-dr.org: sunny, direct, unmistakably Puente. Where you work, it should feel like a well-kept ledger in a clinic office: calm, exact, never cold.
 
 ## Who it is for
 
@@ -53,24 +53,28 @@ The recommended line for outward surfaces is **Know what came back from the fiel
 
 ## Visual direction
 
-Start from what Puente already owns, not from what the sector does.
+Start from what Puente already owns, not from what the sector does. **Yellow at the door, paper at the desk.**
 
-- **The mark is the bridge.** Puente's logo on puente-dr.org is the PUENTE wordmark over an arch of six piers. Manage has never used it; it shows a generic blue "P" tile instead (and a yellow one on three auth screens). Hope chose the bridge, in one ink.
-- **One ink: Puente blue.** The blue that signs the product is the blue you act on. Everything else is neutral, and colour only appears for a record's state, always with a word.
+- **Puente's brand is yellow and black.** puente-dr.org leads with sunny yellow `#ffe680`, a black bridge logo, bold black capitals and flat illustrations with yellow-ochre fills. Blue is only a supporting band there. Manage has worn none of it.
+- **The door wears the brand.** Sign-in, the landing page, emails, empty states and the mark in the shell's corner: yellow fields, the black bridge, a capital heading, an illustration.
+- **The desk is paper.** Dashboard, records, curation, the inspector, the form builder: white and light grey, black text, colour only on a record's state, always with a word.
+- **Puente blue is for acting.** Buttons, links, the current nav item and the focus ring, on both sides. It does a job; it doesn't carry the identity.
+- **The mark is the bridge,** in black, the way the org prints it. At small sizes, the arch alone; as the app icon, a black arch on a yellow square.
 - **Type built for reading under bad conditions.** The proposal is Atkinson Hyperlegible Next with its companion Mono, both OFL. Plus Jakarta Sans, today's face, is the fallback. See [the font shortlist](REFERENCES/free-font-shortlist.md).
 - **The signature is the provenance strip**, from the design direction: one line, always the same order, *Collected 12 Aug · Synced 15 Aug · account · community · Key fields 7/8 · edited*.
 
-The neighbourhood is crowded with blue. Five of six peer tools lead with it, and DHIS2's blue is nearly Puente's hue ([peer check](REFERENCES/peer-tools.md)). So Puente is recognized by the arch, the strip and the voice, not by its colour.
+The neighbourhood is crowded with blue. Five of six peer tools lead with it, and DHIS2's blue is nearly Puente's hue. Nobody uses yellow or black ([peer check](REFERENCES/peer-tools.md)). So Puente is recognized by its yellow, its black bridge, the strip and the voice. Blue does the work of action.
 
 ## Applications
 
 Develop the identity first on the surfaces a partner organization meets in its first week:
 
-1. The **sign-in screen**, and the verify and reset emails. This is first contact, often on a phone.
-2. The **app shell corner**: mark, product name, organization name.
-3. The **dashboard's sync ribbon** and the **provenance strip** on every record.
-4. The **export**: the file that leaves Manage and ends up in a report. Its file name is the only place Puente signs outside the app.
-5. The **landing page** at `/`, which is Manage's front door.
+1. The **sign-in screen**, and the verify and reset emails. This is first contact, often on a phone, and the clearest door: yellow column, black bridge, one illustration.
+2. The **app shell corner**: the black arch on yellow, the product name, the organization name.
+3. **Empty states**: the door inside the app, where an illustration and a plain sentence explain where records come from.
+4. The **dashboard's sync ribbon** and the **provenance strip** on every record.
+5. The **export**: the file that leaves Manage and ends up in a report. Its file name is the only place Puente signs outside the app.
+6. The **landing page** at `/`, which is Manage's front door and should feel like a page of puente-dr.org.
 
 Later: the favicon and installed-app icon, Collect's app icon and splash (it needs a store release; Collect has no over-the-air updates), partner onboarding guides, and printed field materials.
 
@@ -80,8 +84,8 @@ This round covers: the brand vision (the system, the neighbourhood check, a ledg
 
 ## Before adopting a final identity
 
-- Get the bridge logo's **master vector** from whoever holds it, and confirm Puente's terms for using it in a product. Ask whether there are rules already, such as clear space or a minimum size.
-- **Proof the arch-only mark** at 16, 24, 32 and 48 px on a low-end Android phone and an old laptop screen.
+- Get the bridge logo's **master vector** from whoever holds it, and confirm Puente's terms for using it in a product. Ask whether there are rules already, such as clear space or a minimum size. Confirm Puente owns the **website illustrations** before reusing them in Manage.
+- **Proof the app icon** (black arch on a yellow square) at 16, 24, 32 and 48 px on a low-end Android phone and an old laptop screen.
 - **Proof the type** in all three languages on the same devices, outdoors, before changing `font-heading`/`font-body` in dlite.
 - **Get the usted rewrite and every new Creole string natively reviewed.** The review worksheet at `docs/i18n/review-worksheet.csv` has an empty `reviewed_by` column.
 - **Verify every claim** the landing page makes about data ownership, privacy or security against the code before it ships. Nothing in this brief makes one.

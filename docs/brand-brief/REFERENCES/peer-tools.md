@@ -19,4 +19,4 @@ What the tools in Puente's sector look like, so Manage doesn't land in the middl
 - **Marks:** check marks, diamonds, layers and circles are taken. Nobody uses an arch.
 - **Type:** Inter, Roboto, Nunito Sans, HK Grotesk, Rubik. Kobo and Ona add a serif display face for warmth.
 - **Pattern:** a light hero with a laptop-and-phone product screenshot. Headlines chase "anywhere", "offline", "impact". Gradients and stock photos are rare (CommCare only), so flat and photo-free is the norm, not a way to stand out.
-- **Warm colours are nearly empty.** Only Ona uses orange. Puente's website yellow is unclaimed.
+- **Warm colours are nearly empty.** Only Ona uses orange. Nobody uses yellow, and nobody uses black as a brand ink. Puente's website already leads with both, which is why the vision moves Manage toward them.
