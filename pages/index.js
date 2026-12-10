@@ -12,8 +12,8 @@ const MODULES = [
   { platform: 'Manage · Web', mobile: false, title: 'Form Creator', desc: 'Drag & drop blocks like headers, inputs, selects, geolocation and loops into surveys field workers can run on Collect.', link: '/forms/form-creator', linkLabel: 'Open Form Creator →' },
   { platform: 'Manage · Web', mobile: false, title: 'Form Manager', desc: 'Browse submitted records as cards or tables. Drill in, expand rows, export to CSV.', link: '/forms/form-manager', linkLabel: 'Open Form Manager →' },
   { platform: 'Manage · Web', mobile: false, title: 'Marketplace', desc: 'Community-published form templates for medical evaluation, vitals and environmental health. Install in one click.', link: '/forms/form-marketplace', linkLabel: 'Browse marketplace →' },
-  { platform: 'Collect · Mobile', mobile: true, title: 'Data Collection', desc: 'Identification forms, supplementary configs and GDPR consent, all queued locally and synced when online.', link: '#', linkLabel: 'Get the app →' },
-  { platform: 'Collect · Mobile', mobile: true, title: 'Find Records', desc: 'Search and edit existing household records in the field, on the same data model as the web side.', link: '#', linkLabel: 'See how it works →' },
+  { platform: 'Collect · Mobile', mobile: true, title: 'Data Collection', desc: 'Identification forms, supplementary configs and GDPR consent, all queued locally and synced when online.', link: 'https://apps.apple.com/us/app/puente-collect/id1362371696', linkLabel: 'Get the app →' },
+  { platform: 'Collect · Mobile', mobile: true, title: 'Find Records', desc: 'Search and edit existing household records in the field, on the same data model as the web side.', link: null, linkLabel: null },
   { platform: 'Manage · Web', mobile: false, title: 'Data Curation', desc: 'Find duplicates, score completeness, audit community names and fix records inline before the data is used, then export it clean.', link: '/data/data-curation', linkLabel: 'Open Data Curation →' },
 ];
 
@@ -38,8 +38,12 @@ export async function getStaticProps() {
 export default function Homepage() {
   return (
     <div className={styles.page}>
+      {/* The first stop: this page has no app shell, so it carries its own
+          skip link and <main> (WCAG 2.4.1). */}
+      <a href="#main" className={styles.skipLink}>Skip to content</a>
       {/* ── top nav ── */}
-      <nav className={styles.nav}>
+      <header>
+      <nav className={styles.nav} aria-label="Puente">
         <Link href="/" passHref>
           <a className={styles.navBrand}>
             <div className={styles.navBrandMark}>P</div>
@@ -53,7 +57,9 @@ export default function Homepage() {
           <a href="https://apps.apple.com/us/app/puente-collect/id1362371696" target="_blank" rel="noreferrer" className={styles.navLink}>Download Collect</a>
         </div>
       </nav>
+      </header>
 
+      <main id="main">
       {/* ── hero ── */}
       <section className={styles.hero}>
         <div className={styles.container}>
@@ -81,7 +87,9 @@ export default function Homepage() {
               </div>
             </div>
 
-            <div className={styles.heroIllustration}>
+            {/* Decorative mock screens: their figures are illustration, not data,
+                so screen readers skip them. */}
+            <div className={styles.heroIllustration} aria-hidden="true">
               <div className={styles.heroIllustrationInner}>
                 {/* dashboard window mock */}
                 <div className={styles.previewWindow}>
@@ -173,7 +181,9 @@ export default function Homepage() {
               <div className={styles.pillarNum}>02 / Collect</div>
               <div className={`${styles.pillarIcon} ${styles.pillarIconCollect}`}>C</div>
               <div className={styles.pillarTitle}>The surveyor</div>
-              <div className={styles.pillarPlatform} style={{ color: 'var(--tk-dlite-primitive-color-yellow-700)' }}>Works in Collect · iOS & Android</div>
+              {/* Yellow text failed contrast (and the brand keeps yellow for
+                  fields, never text): the platform label reads like the others. */}
+              <div className={styles.pillarPlatform}>Works in Collect · iOS & Android</div>
               <p className={styles.pillarBody}>
                 Picks up a phone, runs the survey door-to-door, captures households even when
                 there&apos;s no signal. Syncs the moment they&apos;re back online.
@@ -219,7 +229,7 @@ export default function Homepage() {
                 </div>
                 <h3 className={styles.moduleTitle}>{m.title}</h3>
                 <p className={styles.moduleDesc}>{m.desc}</p>
-                <a href={m.link} className={styles.moduleLink}>{m.linkLabel}</a>
+                {m.link && <a href={m.link} className={styles.moduleLink}>{m.linkLabel}</a>}
               </div>
             ))}
           </div>
@@ -242,7 +252,7 @@ export default function Homepage() {
               <div className={styles.companionFeatures}>
                 {COMPANION_FEATURES.map((f) => (
                   <div key={f.title} className={styles.companionFeature}>
-                    <div className={styles.companionFeatureIcon}>{f.icon}</div>
+                    <div className={styles.companionFeatureIcon} aria-hidden="true">{f.icon}</div>
                     <div className={styles.companionFeatureText}>
                       <span className={styles.companionFeatureTitle}>{f.title}</span>
                       <span className={styles.companionFeatureDesc}>{f.desc}</span>
@@ -270,7 +280,7 @@ export default function Homepage() {
               </div>
             </div>
 
-            <div className="cl-dlite-flex cl-dlite-justify-center">
+            <div className="cl-dlite-flex cl-dlite-justify-center" aria-hidden="true">
               <div className={styles.phoneLarge}>
                 <div className={styles.phoneLargeTitle}>Home</div>
                 <div className={styles.phoneLargeWelcome}>Welcome back, Yolanda</div>
@@ -342,12 +352,14 @@ export default function Homepage() {
             <Link href="/account/login" passHref>
               <a className={`${styles.btn} ${styles.btnPrimary}`}>Sign in to Manage</a>
             </Link>
-            <a href="#" className={`${styles.btn} ${styles.btnGhost} ${styles.ctaBtnGhost}`}>
+            <a href="https://github.com/hopetambala/puente-react-nextjs-platform" className={`${styles.btn} ${styles.btnGhost} ${styles.ctaBtnGhost}`}>
               Read the docs
             </a>
           </div>
         </div>
       </section>
+
+      </main>
 
       {/* ── footer ── */}
       <footer className={styles.footer}>
@@ -364,7 +376,7 @@ export default function Homepage() {
               </p>
             </div>
             <div>
-              <h5 className={styles.footerColTitle}>Product</h5>
+              <h2 className={styles.footerColTitle}>Product</h2>
               <ul className={styles.footerLinks}>
                 {[
                   { label: 'Collect', href: 'https://apps.apple.com/us/app/puente-collect/id1362371696' },
@@ -384,7 +396,7 @@ export default function Homepage() {
               </ul>
             </div>
             <div>
-              <h5 className={styles.footerColTitle}>Resources</h5>
+              <h2 className={styles.footerColTitle}>Resources</h2>
               <ul className={styles.footerLinks}>
                 {[
                   { label: 'Documentation', href: 'https://github.com/hopetambala/puente-react-nextjs-platform' },
@@ -405,7 +417,7 @@ export default function Homepage() {
               </ul>
             </div>
             <div>
-              <h5 className={styles.footerColTitle}>Organization</h5>
+              <h2 className={styles.footerColTitle}>Organization</h2>
               <ul className={styles.footerLinks}>
                 {[
                   { label: 'puente-dr.org', href: 'https://www.puente-dr.org/', external: true },
