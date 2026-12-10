@@ -513,5 +513,8 @@
   "form_creator_block_moved": "{{name}} moved to position {{position, number}} of {{total, number}}.",
   "form_creator_reset_confirm": "Clear this form? Anything not published is lost.",
   "form_creator_reset_action": "Clear form",
-  "form_creator_publish_failed": "The form wasn’t published. Your changes are still here: check your connection and try again."
+  "form_creator_publish_failed": "The form wasn’t published. Your changes are still here: check your connection and try again.",
+  "form_creator_preview_get_location": "Get my location",
+  "form_creator_preview_repeat": "Repeat these questions",
+  "form_creator_preview_empty": "Add a question to see it here as Puente Collect will show it."
 }

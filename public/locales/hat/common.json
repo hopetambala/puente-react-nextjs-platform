@@ -513,5 +513,8 @@
   "form_creator_block_moved": "{{name}} deplase nan pozisyon {{position, number}} sou {{total, number}}.",
   "form_creator_reset_confirm": "Efase tout sa ki nan fòm sa a? Sa ki pa pibliye ap pèdi.",
   "form_creator_reset_action": "Efase fòm nan",
-  "form_creator_publish_failed": "Fòm nan pa t pibliye. Chanjman ou yo toujou la: verifye koneksyon ou epi eseye ankò."
+  "form_creator_publish_failed": "Fòm nan pa t pibliye. Chanjman ou yo toujou la: verifye koneksyon ou epi eseye ankò.",
+  "form_creator_preview_get_location": "Jwenn kote m ye",
+  "form_creator_preview_repeat": "Repete kesyon sa yo",
+  "form_creator_preview_empty": "Ajoute yon kesyon pou w wè l isit la jan Puente Collect ap montre l."
 }

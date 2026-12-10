@@ -9,11 +9,8 @@ import 'style-dictionary-dlite-tokens/web/puente/default/semantics.css'
 import 'style-dictionary-dlite-tokens/web/puente/default/utilities.css'
 import 'style-dictionary-dlite-tokens/web/puente/default/variables.css'
 
-import CssBaseline from '@material-ui/core/CssBaseline'
-import { ThemeProvider } from '@material-ui/core/styles'
 import { ToastRegion } from 'app/impacto-design-system'
 import { stripLocalePrefix, syncDocumentLanguage } from 'app/modules/i18n/languages'
-import theme from 'app/modules/theme'
 import { parseUserValue } from 'app/modules/user'
 import parseService from 'app/services/parse'
 import { AppWrapper } from 'app/store'
@@ -64,12 +61,6 @@ function App(props) {
   }
 
   useEffect(() => {
-    // Remove the server-side injected CSS.
-    const jssStyles = document.querySelector('#jss-server-side')
-    if (jssStyles) {
-      jssStyles.parentElement.removeChild(jssStyles)
-    }
-
     // on initial load - run auth check
     authCheck(router.asPath)
 
@@ -103,16 +94,14 @@ function App(props) {
         />
       </Head>
       <AppWrapper>
-        <ThemeProvider theme={theme}>
-          {/* CssBaseline kickstart an elegant, consistent, and simple baseline to build upon. */}
-          <CssBaseline />
-          {authorized && (
-            <>
-              <Component {...pageProps} />
-              <ToastRegion />
-            </>
-          )}
-        </ThemeProvider>
+        {/* dlite's reset.css (imported above) is the baseline; there is no
+            Material-UI theme or CssBaseline any more. */}
+        {authorized && (
+          <>
+            <Component {...pageProps} />
+            <ToastRegion />
+          </>
+        )}
       </AppWrapper>
     </>
   )

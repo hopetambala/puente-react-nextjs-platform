@@ -513,5 +513,8 @@
   "form_creator_block_moved": "{{name}} pasó a la posición {{position, number}} de {{total, number}}.",
   "form_creator_reset_confirm": "¿Vaciar este formulario? Se pierde todo lo que no se haya publicado.",
   "form_creator_reset_action": "Vaciar formulario",
-  "form_creator_publish_failed": "El formulario no se publicó. Tus cambios siguen aquí: revisa tu conexión e inténtalo de nuevo."
+  "form_creator_publish_failed": "El formulario no se publicó. Tus cambios siguen aquí: revisa tu conexión e inténtalo de nuevo.",
+  "form_creator_preview_get_location": "Obtener mi ubicación",
+  "form_creator_preview_repeat": "Repetir estas preguntas",
+  "form_creator_preview_empty": "Agrega una pregunta para verla aquí como la mostrará Puente Collect."
 }

@@ -14,7 +14,7 @@
     "pages/data/": "PR 6 (data routes)",
     "pages/index.module.scss": "PR 7 (landing page)"
   },
-  "total": 108,
+  "total": 107,
   "files": {
     "app/epics/DataAnalyticsManager/index.module.scss": {
       "no-empty-source": 1
@@ -22,9 +22,6 @@
     "app/epics/FormCreator/Inspector/index.module.css": {
       "color-no-hex": 2,
       "declaration-property-unit-disallowed-list": 2
-    },
-    "app/epics/NativeApplcationDrawer/index.module.css": {
-      "declaration-property-value-allowed-list": 1
     },
     "app/impacto-design-system/_css/root.css": {
       "declaration-property-value-allowed-list": 1
