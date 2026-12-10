@@ -9,6 +9,7 @@ import Tooltip from '../tooltip';
 import styles from './css/button.module.css';
 
 function Button({
+  accessibleName,
   href,
   icon,
   id,
@@ -60,7 +61,7 @@ function Button({
     // A disabled link has no href, so it can't be followed or focused, and
     // says it's disabled rather than just looking faded.
     button = (
-      <a id={id} className={classname} aria-disabled="true">
+      <a id={id} className={classname} aria-disabled="true" aria-label={accessibleName || undefined}>
         {contents}
       </a>
     );
@@ -70,6 +71,7 @@ function Button({
         href={href}
         className={classname}
         id={id}
+        aria-label={accessibleName || undefined}
         shouldOpenHrefInNewTab={shouldOpenHrefInNewTab}
       >
         {contents}
@@ -83,6 +85,7 @@ function Button({
         className={classname}
         disabled={!!isDisabled || !!isLoading}
         aria-busy={isLoading || undefined}
+        aria-label={accessibleName || undefined}
         type={type === 'submit' ? 'submit' : 'button'}
       >
         {contents}
@@ -102,6 +105,7 @@ function Button({
 }
 
 Button.defaultProps = {
+  accessibleName: null,
   href: null,
   shouldOpenHrefInNewTab: false,
   icon: null,
@@ -119,6 +123,13 @@ Button.defaultProps = {
 };
 
 Button.propTypes = {
+  /**
+   * The name a screen reader announces, when the visible text alone doesn't
+   * say which row or item the button acts on ("Deactivate Ada Lovelace" for a
+   * button showing "Deactivate"). It must contain the visible text (WCAG
+   * 2.5.3), so voice control still matches what is on screen.
+   */
+  accessibleName: PropTypes.string,
   /** When provided, renders component using `Link` instead of `Button`. */
   href: PropTypes.string,
 

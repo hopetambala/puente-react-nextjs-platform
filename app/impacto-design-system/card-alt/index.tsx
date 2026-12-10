@@ -4,6 +4,8 @@ import styles from './index.module.scss';
 type CardAction = {
   text: string;
   action: () => void;
+  /** Says which card the action is for ("Duplicate WASH survey"); must contain `text`. */
+  accessibleName?: string;
 };
 
 type CardProps = {
@@ -47,7 +49,13 @@ const CardAlt = ({
       {actions.length > 0 && (
         <div className={styles.actions}>
           {actions.map((action) => (
-            <Button key={action.text} isSmall text={action.text} onClick={action.action} />
+            <Button
+              key={action.text}
+              isSmall
+              text={action.text}
+              accessibleName={action.accessibleName}
+              onClick={action.action}
+            />
           ))}
         </div>
       )}

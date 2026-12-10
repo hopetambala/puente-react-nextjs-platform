@@ -1,8 +1,10 @@
-import { Button, Stack, Table } from 'app/impacto-design-system';
+import {
+  Button, EmptyState, Stack, Table,
+} from 'app/impacto-design-system';
+import { settleWithin } from 'app/modules/async/settleWithin';
+import { fact } from 'app/modules/django-etl';
 import { useTranslation } from 'next-i18next';
 import { useEffect, useState } from 'react';
-
-import { fact } from '../../modules/django-etl';
 
 const columns = [
   {
@@ -30,9 +32,13 @@ const columns = [
 const DataAnalyticsManager = () => {
   const { t } = useTranslation('common');
   const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  // A failed read used to reach only console.error, and the table sat there
+  // as a header row (design review X13).
+  const [failed, setFailed] = useState(false);
 
-  const fetchData = async () => {
-    const serverData = await fact.list_filter_sort({
+  const read = async () => {
+    const serverData = await settleWithin(fact.list_filter_sort({
       parameters: {
         sort_by: 'created_at',
         order: 'desc',
@@ -40,7 +46,7 @@ const DataAnalyticsManager = () => {
           question_answer: '{Water}',
         },
       },
-    });
+    }));
 
     // snake_case because these are the Django ETL service's own field names,
     // read straight off its response. Renaming them to satisfy the linter would
@@ -56,14 +62,35 @@ const DataAnalyticsManager = () => {
     setData(prunedData);
   };
 
-  useEffect(() => {
-    fetchData().catch(console.error); //eslint-disable-line
-  }, []);
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      await read();
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchData(); }, []);
 
   return (
     <Stack isVertical spacing="medium">
-      <Button text={t('analytics_retrieve')} onClick={fetchData} />
-      <Table data={data} columns={columns} caption={t('analytics_table_caption')} />
+      <p className="sr-only" role="status">{loading ? t('analytics_loading') : ''}</p>
+      {failed ? (
+        <div>
+          <p role="alert">{t('analytics_load_failed')}</p>
+          <Button text={t('action_try_again')} onClick={fetchData} isLoading={loading} />
+        </div>
+      ) : (
+        <Button text={t('analytics_retrieve')} onClick={fetchData} isLoading={loading} />
+      )}
+      {!failed && !loading && data.length === 0 && <EmptyState message={t('analytics_empty')} />}
+      {!failed && data.length > 0 && (
+        <Table data={data} columns={columns} caption={t('analytics_table_caption')} />
+      )}
     </Stack>
   );
 };

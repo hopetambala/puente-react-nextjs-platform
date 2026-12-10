@@ -1,4 +1,6 @@
-import { Badge, Button, EmptyState } from 'app/impacto-design-system';
+import {
+  Badge, Button, EmptyState, Modal,
+} from 'app/impacto-design-system';
 import { useTranslation } from 'next-i18next';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
@@ -15,6 +17,7 @@ function MemberRow({ member, onSetOrgAdmin, onSetUserActive }) {
   const { t } = useTranslation('common');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const run = async (action) => {
     setBusy(true);
@@ -31,11 +34,16 @@ function MemberRow({ member, onSetOrgAdmin, onSetUserActive }) {
   };
 
   const name = [member.firstname, member.lastname].filter(Boolean).join(' ');
+  const displayName = name || member.username;
+  // Every row has the same buttons; each says whose it is.
+  const named = (key) => `${t(key)} ${displayName}`;
+
+  const setActive = (active) => run(() => onSetUserActive({ userId: member.objectId, active }));
 
   return (
     <li className={styles.memberRow}>
       <div className={styles.memberIdentity}>
-        <span className={styles.memberName}>{name || member.username}</span>
+        <span className={styles.memberName}>{displayName}</span>
         <span className={styles.memberUsername}>{member.username}</span>
       </div>
 
@@ -61,25 +69,43 @@ function MemberRow({ member, onSetOrgAdmin, onSetUserActive }) {
           text={member.isOrgAdmin
             ? t('org_admin_member_demote')
             : t('org_admin_member_promote')}
+          accessibleName={named(member.isOrgAdmin ? 'org_admin_member_demote' : 'org_admin_member_promote')}
           isDisabled={busy}
           onClick={() => run(() => onSetOrgAdmin({
             userId: member.objectId, isAdmin: !member.isOrgAdmin,
           }))}
         />
-        <Button
-          text={member.deactivated
-            ? t('org_admin_member_reactivate')
-            : t('org_admin_member_deactivate')}
-          intent={member.deactivated ? null : 'danger'}
-          isDisabled={busy}
-          onClick={() => run(() => onSetUserActive({
-            userId: member.objectId, active: Boolean(member.deactivated),
-          }))}
-        />
+        {/* Quiet, and confirmed: a filled red button on every row was five
+            alarms on a page of five, and one click locked a person out
+            (design review C17, X12). Reactivating gives access back, so it
+            doesn't ask. */}
+        {member.deactivated ? (
+          <Button
+            text={t('org_admin_member_reactivate')}
+            accessibleName={named('org_admin_member_reactivate')}
+            isDisabled={busy}
+            onClick={() => setActive(true)}
+          />
+        ) : (
+          <Button
+            text={t('org_admin_member_deactivate')}
+            accessibleName={named('org_admin_member_deactivate')}
+            isDisabled={busy}
+            onClick={() => setConfirmOpen(true)}
+          />
+        )}
       </div>
+      <Modal
+        open={confirmOpen}
+        handleClose={() => setConfirmOpen(false)}
+        text={t('org_admin_deactivate_confirm', { name: displayName })}
+        actionText={t('org_admin_deactivate_action')}
+        intent="danger"
+        action={() => { setConfirmOpen(false); setActive(false); }}
+      />
 
       {error && (
-        <p className={styles.error} data-testid={`member-error-${member.objectId}`}>
+        <p className={styles.error} role="alert" data-testid={`member-error-${member.objectId}`}>
           {error}
         </p>
       )}

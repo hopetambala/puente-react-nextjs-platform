@@ -115,7 +115,7 @@ export default function Billing({
       </Panel>
 
       <Panel title={t('billing_organizations')}>
-        {orgError && <p className={styles.unavailable}>{orgError}</p>}
+        {orgError && <p className={styles.unavailable} role="alert">{orgError}</p>}
         {!stripeConfigured && (
           <p className={styles.meta}>{t('billing_stripe_not_configured')}</p>
         )}
@@ -140,32 +140,48 @@ export default function Billing({
           };
           return (
             <div key={org.shortCode} className={styles.row}>
-              <div className={`${styles.rowMain} cl-dlite-flex-1`}>
+              {/* The plan sits with the organization it describes. Beside the
+                  Save button, at the same height, it read as a button (design
+                  review C16). No plan is a decision nobody has made, not a
+                  free customer. */}
+              <div className={`${styles.rowMain} cl-dlite-flex-1`} data-testid={`org-identity:${org.shortCode}`}>
                 <span className={styles.orgName}>{org.name || org.shortCode}</span>
                 <span className={styles.meta}>{org.shortCode}</span>
+                <span className={styles.planBadge}>
+                  <Badge variant={plan ? 'blue' : 'yellow'}>
+                    {plan || t('billing_no_plan')}
+                  </Badge>
+                </span>
               </div>
-              <input
-                className={styles.planInput}
-                type="text"
-                aria-label={t('billing_plan_label')}
-                placeholder={t('billing_plan_placeholder')}
-                value={plan}
-                onChange={change('plan')}
-              />
-              <input
-                className={styles.emailInput}
-                type="email"
-                aria-label={t('billing_email_label')}
-                placeholder={t('billing_email_placeholder')}
-                value={email}
-                onChange={change('billingEmail')}
-              />
-              {/* No plan is a decision nobody has made, not a free customer. */}
-              <Badge variant={plan ? 'blue' : 'yellow'}>
-                {plan || t('billing_no_plan')}
-              </Badge>
+              <label className={styles.orgField} htmlFor={`plan-${org.shortCode}`}>
+                <span className={styles.meta}>{t('billing_plan_label')}</span>
+                <input
+                  id={`plan-${org.shortCode}`}
+                  className={styles.planInput}
+                  type="text"
+                  placeholder={t('billing_plan_placeholder')}
+                  value={plan}
+                  onChange={change('plan')}
+                />
+              </label>
+              <label className={styles.orgField} htmlFor={`email-${org.shortCode}`}>
+                <span className={styles.meta}>{t('billing_email_label')}</span>
+                <input
+                  id={`email-${org.shortCode}`}
+                  className={styles.emailInput}
+                  type="email"
+                  autoComplete="off"
+                  placeholder={t('billing_email_placeholder')}
+                  value={email}
+                  onChange={change('billingEmail')}
+                />
+              </label>
               <span data-testid={`save-org:${org.shortCode}`}>
-                <Button text={t('billing_save_org')} onClick={save} />
+                <Button
+                  text={t('billing_save_org')}
+                  accessibleName={`${t('billing_save_org')} ${org.name || org.shortCode}`}
+                  onClick={save}
+                />
               </span>
               {/* Offered only when there is a plan. The composer would refuse an
                   unpriced organization anyway, and a button that can only fail
@@ -174,6 +190,7 @@ export default function Billing({
                 <span data-testid={`create-invoice:${org.shortCode}`}>
                   <Button
                     text={t('billing_create_invoice')}
+                    accessibleName={`${t('billing_create_invoice')} ${org.name || org.shortCode}`}
                     isDisabled={!stripeConfigured}
                   />
                 </span>

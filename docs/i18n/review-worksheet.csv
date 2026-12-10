@@ -19,8 +19,8 @@ common,billing_rate_card,Rate card,Lista de precios,Lis pri,,
 common,billing_rate_card_add,Add service,Añadir servicio,Ajoute sèvis,,
 common,billing_rate_card_duplicate,"""{{field}}"" is already on the rate card. Edit its price above instead.","""{{field}}"" ya está en la lista de precios. Edite su precio arriba.","""{{field}}"" deja nan lis pri a. Chanje pri li anwo a.",,
 common,billing_rate_card_invalid,"""{{field}}"" is not a price. Nothing was saved.","""{{field}}"" no es un precio. No se guardó nada.","""{{field}}"" se pa yon pri. Nou pa anrejistre anyen.",,
-common,billing_rate_card_new_code,service code,código de servicio,kòd sèvis,,
-common,billing_rate_card_new_price,price,precio,pri,,
+common,billing_rate_card_new_code,Service code,Código de servicio,Kòd sèvis,,"Visible label, was a placeholder (C16). Needs native review."
+common,billing_rate_card_new_price,Price (USD),Precio (USD),Pri (USD),,"Visible label, was a placeholder (C16). Needs native review."
 common,billing_rate_card_remove,Remove,Quitar,Retire,,
 common,billing_rate_card_save,Save prices,Guardar precios,Anrejistre pri yo,,
 common,billing_rate_card_saved,Prices saved.,Precios guardados.,Pri yo anrejistre.,,
@@ -28,7 +28,7 @@ common,billing_rate_card_unavailable,We could not read the rate card. Prices are
 common,billing_save_org,Save,Guardar,Anrejistre,,
 common,billing_sort_age,Oldest first,Más antiguas primero,Pi ansyen an premye,,
 common,billing_sort_amount,Largest first,Mayores primero,Pi gwo an premye,,
-common,billing_stripe_not_configured,"Stripe is not configured yet, so invoices cannot be created. Set STRIPE_SECRET_KEY once Products and Prices exist.","Stripe aún no está configurado, así que no se pueden crear facturas. Configure STRIPE_SECRET_KEY cuando existan los productos y precios.","Stripe poko konfigire, kidonk nou pa ka kreye fakti. Mete STRIPE_SECRET_KEY lè pwodwi ak pri yo egziste.",,
+common,billing_stripe_not_configured,Invoices can’t be created yet: Stripe isn’t connected. Ask Puente’s technical team to finish the Stripe setup.,Todavía no se pueden crear facturas: Stripe no está conectado. Pide al equipo técnico de Puente que termine la configuración de Stripe.,Poko ka kreye fakti: Stripe pa konekte. Mande ekip teknik Puente a pou fini konfigirasyon Stripe la.,,Was a developer instruction (STRIPE_SECRET_KEY) shown to billing staff (design review X21). Needs native review.
 common,billing_title,Billing,Facturación,Fakturasyon,,
 common,billing_unexpected_currency,An invoice is not in USD. It is excluded from the total above — open it in Stripe.,Una factura no está en USD. Queda excluida del total de arriba — ábrala en Stripe.,Gen yon fakti ki pa an USD. Li pa nan total anwo a — louvri l nan Stripe.,,
 common,billing_who_owes_what,Who owes what,Quién debe qué,Kiyès ki dwe kisa,,
@@ -368,7 +368,7 @@ common,form_creator_add_followup,Add Text Question When Selected,Agregar pregunt
 common,form_creator_remove_followup,Remove Text Question When Selected,Quitar la pregunta de texto al seleccionar,Retire kesyon tèks la lè yo chwazi l,,
 common,form_creator_option_n,"Option {{n, number}}","Opción {{n, number}}","Opsyon {{n, number}}",,
 common,form_creator_followup_question_n,"Question to ask when Option {{n, number}} is selected","Pregunta que se hará cuando se seleccione la opción {{n, number}}","Kesyon pou poze lè yo chwazi opsyon {{n, number}}",,
-common,form_creator_answer_required,Answer is required,La respuesta es obligatoria,Repons lan obligatwa,,
+common,form_creator_hide_question,Hide this question in Puente Collect,Ocultar esta pregunta en Puente Collect,Kache kesyon sa a nan Puente Collect,,"Replaces ""Answer is required"": the box hides the question (active: false), it never made answers required (design review X5). Needs native review."
 common,form_creator_drag_to_reorder,Drag to reorder,Arrastra para reordenar,Trennen pou chanje lòd la,,
 common,inspector_close,Close inspector,Cerrar el inspector,Fèmen enspektè a,,
 common,inspector_other_with_text,Other (with text),Otro (con texto),Lòt (ak tèks),,
@@ -434,7 +434,7 @@ common,footer_tagline,Building the bridge between data and development since 201
 common,footer_logo_alt,Puente logo,Logotipo de Puente,Logo Puente,,
 common,select_none,None,Ninguno,Okenn,,
 common,select_placeholder,Please Select,Selecciona una opción,Tanpri chwazi youn,,
-common,analytics_retrieve,Retrieve,Consultar,Chèche,,
+common,analytics_retrieve,Refresh answers,Actualizar respuestas,Mete repons yo ajou,,"Was ""Retrieve"" (X15). Needs native review."
 common,analytics_answer_to_question,Answer to Question,Respuesta a la pregunta,Repons kesyon an,,
 common,analytics_organization,Organization,Organización,Òganizasyon,,"Added by the responsive/a11y overhaul (table caption, header, empty state). Spanish and Creole written by Claude: needs native review."
 common,analytics_table_caption,Answers collected,Respuestas recolectadas,Repons yo ranmase,,"Added by the responsive/a11y overhaul (table caption, header, empty state). Spanish and Creole written by Claude: needs native review."
@@ -556,3 +556,13 @@ common,form_creator_preview_get_location,Get my location,Obtener mi ubicación,J
 common,form_creator_preview_repeat,Repeat these questions,Repetir estas preguntas,Repete kesyon sa yo,,Form preview (disabled control or empty state). Needs native review.
 common,form_creator_preview_empty,Add a question to see it here as Puente Collect will show it.,Agrega una pregunta para verla aquí como la mostrará Puente Collect.,Ajoute yon kesyon pou w wè l isit la jan Puente Collect ap montre l.,,Form preview (disabled control or empty state). Needs native review.
 common,export_signed_out,Your sign-in has expired. Sign in again to export.,Tu sesión expiró. Inicia sesión de nuevo para exportar.,Koneksyon ou ekspire. Konekte ankò pou ekspòte.,,Export service now requires a session (enforce)
+common,billing_rate_card_loading,Loading the rate card…,Cargando la tarifa…,N ap chaje tarif yo…,,PR 6 states and confirmations. Needs native review.
+common,billing_checking_access,Checking your access…,Comprobando tu acceso…,N ap verifye aksè ou…,,PR 6 states and confirmations. Needs native review.
+common,billing_loading,Loading billing…,Cargando la facturación…,N ap chaje faktirasyon an…,,PR 6 states and confirmations. Needs native review.
+common,analytics_loading,Loading answers…,Cargando respuestas…,N ap chaje repons yo…,,PR 6 states and confirmations. Needs native review.
+common,analytics_load_failed,The answers didn’t load. Check your connection and try again.,Las respuestas no se cargaron. Revisa tu conexión e inténtalo de nuevo.,Repons yo pa chaje. Verifye koneksyon ou epi eseye ankò.,,PR 6 states and confirmations. Needs native review.
+common,analytics_empty,No answers to show yet.,Todavía no hay respuestas para mostrar.,Poko gen repons pou montre.,,PR 6 states and confirmations. Needs native review.
+common,form_marketplace_load_failed,The marketplace didn’t load. Check your connection and try again.,El mercado no se cargó. Revisa tu conexión e inténtalo de nuevo.,Mache a pa chaje. Verifye koneksyon ou epi eseye ankò.,,PR 6 states and confirmations. Needs native review.
+common,form_marketplace_duplicate,Duplicate,Duplicar,Kopye,,Was hardcoded English (X15). Needs native review.
+common,org_admin_deactivate_confirm,Deactivate {{name}}? They won’t be able to sign in until someone reactivates them.,¿Desactivar a {{name}}? No podrá iniciar sesión hasta que alguien lo reactive.,Dezaktive {{name}}? Moun nan p ap ka konekte jiskaske yon moun reaktive l.,,"Names the person; deactivating used to be one unconfirmed click (C17, X12). Needs native review."
+common,org_admin_deactivate_action,Deactivate,Desactivar,Dezaktive,,PR 6 states and confirmations. Needs native review.

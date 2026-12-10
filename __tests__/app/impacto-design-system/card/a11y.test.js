@@ -47,6 +47,14 @@ describe('CardAlt', () => {
   });
 });
 
+// Several cards each with "Duplicate": each button says which form it copies.
+describe('CardAlt — action names', () => {
+  it('names an action for its card when asked', () => {
+    render(<CardAlt title="WASH survey" actions={[{ text: 'Duplicate', accessibleName: 'Duplicate WASH survey', action: () => {} }]} />);
+    expect(screen.getByRole('button', { name: 'Duplicate WASH survey' })).toHaveTextContent('Duplicate');
+  });
+});
+
 describe('Table', () => {
   const columns = [
     { accessorKey: 'org', header: 'Organization' },
