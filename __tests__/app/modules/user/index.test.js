@@ -90,4 +90,24 @@ describe('retrieveSignInFunction — deactivated accounts', () => {
     expect(authErrorKey({ code: 'ACCOUNT_DEACTIVATED' })).toBe('auth_error_deactivated');
     expect(AUTH_ERROR_KEYS).toContain('auth_error_deactivated');
   });
+
+  // Once cloudcode's beforeLogin refuses the account, logIn itself rejects
+  // with OPERATION_FORBIDDEN (119) and the check above never runs. A 119 from
+  // signing in means exactly that, so it gets the same message.
+  it('reads the server refusing a deactivated account as ACCOUNT_DEACTIVATED', async () => {
+    const { Parse } = require('parse');
+    Parse.User.logIn.mockRejectedValue(Object.assign(
+      new Error('This account has been deactivated. Contact your organization administrator.'),
+      { code: 119 },
+    ));
+    const { retrieveSignInFunction } = require('app/modules/user');
+    await expect(retrieveSignInFunction('ana@example.org', 'pw')).rejects.toMatchObject({ code: 'ACCOUNT_DEACTIVATED' });
+  });
+
+  it('passes other sign-in failures through unchanged', async () => {
+    const { Parse } = require('parse');
+    Parse.User.logIn.mockRejectedValue(Object.assign(new Error('Invalid username/password.'), { code: 101 }));
+    const { retrieveSignInFunction } = require('app/modules/user');
+    await expect(retrieveSignInFunction('ana@example.org', 'pw')).rejects.toMatchObject({ code: 101 });
+  });
 });

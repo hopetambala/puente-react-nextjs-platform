@@ -174,6 +174,26 @@ const EXPECTED_NET = /status of (400|404)|Failed to load resource|net::ERR_/i;
         } finally { await login.off(); }
       }
 
+      // Deactivated, refused by the server: cloudcode's beforeLogin rejects the
+      // login itself with OPERATION_FORBIDDEN (119), so no user comes back.
+      await s.go('/account/login', SIGN_IN, `reopen sign-in (refused by the server) ${at}`);
+      {
+        const login = await stub(page, LOGIN, (r) => json(r, 400, {
+          code: 119, error: 'This account has been deactivated. Contact your organization administrator.',
+        }));
+        try {
+          let shown = false;
+          await s.withExpectedErrors(EXPECTED_NET, async () => {
+            await page.getByLabel(starts(c.login_field_email)).fill(GRACE.username);
+            await page.getByLabel(starts(c.login_field_password)).fill(TYPED_PASSWORD);
+            await page.getByRole('button', { name: exactly(c.sign_in) }).click();
+            shown = await holds(expect(alertWith(c.auth_error_deactivated)).toBeVisible({ timeout: 15000 }));
+          });
+          await s.check(`sign-in: the server refusing a deactivated account shows auth_error_deactivated ${at}`, shown,
+            `${login.calls.length} /login request(s)`);
+        } finally { await login.off(); }
+      }
+
       // ── 2. REGISTER ──────────────────────────────────────────────────────
       console.log('  register');
       const REGISTER = { role: 'button', name: exactly(c.register_submit) };

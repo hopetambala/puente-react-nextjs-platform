@@ -30,8 +30,8 @@ const retrieveSignInFunction = async (username, password) => {
   return new Promise((resolve, reject) => {
   // sign in with either phonenumber (username) or email handled with logIn
     Parse.User.logIn(String(username), String(password)).then(async (user) => {
-      // An organization admin's Deactivate. The server's `signin` function
-      // refuses these, but logIn doesn't run it, so refuse here as well.
+      // An organization admin's Deactivate. Until the server's beforeLogin
+      // refuses these (below, error 119), logIn still lets them through.
       if (user.get('deactivated') === true) {
         await Parse.User.logOut().catch(() => {});
         reject(Object.assign(new Error('Account deactivated'), { code: 'ACCOUNT_DEACTIVATED' }));
@@ -44,6 +44,12 @@ const retrieveSignInFunction = async (username, password) => {
       resolve(user);
     }, (error) => {
       console.log(`Error: ${error.code} ${error.message}`); // eslint-disable-line
+      // The server's beforeLogin refuses a deactivated account with
+      // OPERATION_FORBIDDEN (119): on sign-in that is its only meaning.
+      if (error && error.code === 119) {
+        reject(Object.assign(new Error('Account deactivated'), { code: 'ACCOUNT_DEACTIVATED' }));
+        return;
+      }
       reject(error);
     });
   });
