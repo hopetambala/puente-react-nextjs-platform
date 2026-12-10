@@ -23,6 +23,8 @@
   }
 }
 
-.tooltip[data-popper-reference-hidden] {
+/* react-popper renders the attribute as "true" or "false", so its presence
+   alone matched always and no tooltip ever showed. */
+.tooltip[data-popper-reference-hidden='true'] {
   visibility: hidden;
 }

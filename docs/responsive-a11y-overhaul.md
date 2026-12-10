@@ -344,24 +344,27 @@ Everything below was built test-first with unit tests (jsdom, mocked services). 
 - [x] **Dates and money in the interface language** (`datesInInterfaceLanguage.test.js`, `billingPage.test.js`) (design review X18): each table that now calls `formatDate`/`formatDateTime`/`formatMoney` renders day-first dates in `spa`/`hat` on an English browser (`app/modules/i18n/format.js` is unit-tested; the wiring in curation, duplicates, Form Manager and Billing isn't).
 
 ### E2E (Playwright, the synthetic world, 320/375/768/1024/1440 × eng/spa)
-- [ ] **Sign-in**: Enter submits; a wrong password and an offline failure each show the translated alert (announced in the alert region); the skip link is the first stop.
-- [ ] **Register**: native organization picker on a phone; errors announced and linked; success redirects.
-- [ ] **Reset-login**: channel radios by keyboard (arrow keys switch); the success toast is announced.
-- [ ] **Account details (reset)**: prefilled from the link's account; the new password is masked; submit signs in.
-- [ ] **Verify / verify-redirect**: the verified status and the incomplete-link alert; a failed admin verification shows the alert instead of hanging.
-- [ ] **Account settings deactivation**: Delete opens the confirmation; Esc and Cancel change nothing and return focus to Delete; confirm deactivates.
-- [ ] **AppShell drawer at 375 and 768**: open from the menu button by keyboard, Esc closes, focus returns, navigating closes it, the background is inert while open, and widening to 1024 closes it.
-- [ ] **Modal and Sheet in a real browser**: Tab stays inside (native inert background), the backdrop click closes, `@starting-style` motion is off under `prefers-reduced-motion`.
-- [ ] **Tooltip (WCAG 1.4.13)**: hover-then-move onto the tooltip keeps it open; Esc dismisses; keyboard focus shows it.
-- [ ] **Toast timing**: pauses while hovered and focused; errors never time out.
-- [ ] **Table stacked mode**: data analysis at 375 shows per-cell column labels; the scroll region is focusable at wide widths.
-- [ ] **Curation at 375 and 768**: filters wrap with visible labels; Clear filters empties the fields and the query; the summary's polite status reads the new counts; a never-answering load (throttled to offline) ends in the alert with Try again.
-- [ ] **Record inspector sheet**: opens from the name button; Esc with edits asks to discard and stays open; Chrome's forced close on a second Esc doesn't lose the edits silently; focus returns to the name button.
-- [ ] **Duplicate resolver**: "Keep A, delete B" → confirmation names B → B is gone; a failed delete shows the alert.
-- [ ] **Form Creator by keyboard and touch** (375/768/1440): Add puts a block at the end and announces it; Move up/down keeps focus on the pressed button; below xl, a question's Settings opens the Inspector sheet and focus returns to Settings; drag still works where it did.
-- [ ] **Form preview sheet**: opens from Preview, every question shows as a labelled disabled control, Esc closes it and focus returns to Preview.
-- [ ] **Form Manager at 375**: forms and records stack as cards; the details disclosure announces expanded/collapsed; Next keeps focus while the page loads in a real browser (disabled-button focus fixup is why it isn't disabled).
-- [ ] **Screenshot matrix + design critique** for each route group (the review loop), compared against the baseline in `.e2e-artifacts/design-baseline/`.
+
+Three suites, `node e2e/run-e2e.mjs auth-flows shell-overlays curation-forms`, run in eng and spa at the widths each item names, and in CI's blocking synthetic-world job. Writing them found seven app bugs, each fixed red-green: tooltips never showed (the hide rule matched popper's `"false"`), the Modal sat top left on wide screens, a quick close-and-reopen shut the new dialog, the record inspector dropped focus to `<body>` on close, Form Manager's Next didn't say it was unavailable while loading, an empty optional phone blocked registration, and deactivating your own account didn't sign you out. Register's field errors are announced through focus (the first invalid field takes it and reads its error), not a live region per field.
+
+- [x] **Sign-in** (`e2e/suites/auth-flows.mjs`): Enter submits; a wrong password and an offline failure each show the translated alert (announced in the alert region); the skip link is the first stop.
+- [x] **Register** (`e2e/suites/auth-flows.mjs`): native organization picker on a phone; errors announced and linked; success redirects.
+- [x] **Reset-login** (`e2e/suites/auth-flows.mjs`): channel radios by keyboard (arrow keys switch); the success toast is announced.
+- [x] **Account details (reset)** (`e2e/suites/auth-flows.mjs`): prefilled from the link's account; the new password is masked; submit signs in.
+- [x] **Verify / verify-redirect** (`e2e/suites/auth-flows.mjs`): the verified status and the incomplete-link alert; a failed admin verification shows the alert instead of hanging.
+- [x] **Account settings deactivation** (`e2e/suites/auth-flows.mjs`): Delete opens the confirmation; Esc and Cancel change nothing and return focus to Delete; confirm deactivates.
+- [x] **AppShell drawer at 375 and 768** (`e2e/suites/shell-overlays.mjs`): open from the menu button by keyboard, Esc closes, focus returns, navigating closes it, the background is inert while open, and widening to 1024 closes it.
+- [x] **Modal and Sheet in a real browser** (`e2e/suites/shell-overlays.mjs`): Tab stays inside (native inert background), the backdrop click closes, `@starting-style` motion is off under `prefers-reduced-motion`.
+- [x] **Tooltip (WCAG 1.4.13)** (`e2e/suites/shell-overlays.mjs`): hover-then-move onto the tooltip keeps it open; Esc dismisses; keyboard focus shows it.
+- [x] **Toast timing** (`e2e/suites/shell-overlays.mjs`): pauses while hovered and focused; errors never time out.
+- [x] **Table stacked mode** (`e2e/suites/shell-overlays.mjs`): data analysis at 375 shows per-cell column labels; the scroll region is focusable at wide widths.
+- [x] **Curation at 375 and 768** (`e2e/suites/curation-forms.mjs`): filters wrap with visible labels; Clear filters empties the fields and the query; the summary's polite status reads the new counts; a never-answering load (throttled to offline) ends in the alert with Try again.
+- [x] **Record inspector sheet** (`e2e/suites/curation-forms.mjs`): opens from the name button; Esc with edits asks to discard and stays open; Chrome's forced close on a second Esc doesn't lose the edits silently; focus returns to the name button.
+- [x] **Duplicate resolver** (`e2e/suites/curation-forms.mjs`): "Keep A, delete B" → confirmation names B → B is gone; a failed delete shows the alert.
+- [x] **Form Creator by keyboard and touch** (`e2e/suites/curation-forms.mjs`) (375/768/1440): Add puts a block at the end and announces it; Move up/down keeps focus on the pressed button; below xl, a question's Settings opens the Inspector sheet and focus returns to Settings; drag still works where it did.
+- [x] **Form preview sheet** (`e2e/suites/curation-forms.mjs`): opens from Preview, every question shows as a labelled disabled control, Esc closes it and focus returns to Preview.
+- [x] **Form Manager at 375** (`e2e/suites/curation-forms.mjs`): forms and records stack as cards; the details disclosure announces expanded/collapsed; Next keeps focus while the page loads in a real browser (disabled-button focus fixup is why it isn't disabled).
+- [ ] **Screenshot matrix + design critique** (handed to the brand rebuild, with X17 and T5: `e2e/capture-matrix.mjs` is ready for it) for each route group (the review loop), compared against the baseline in `.e2e-artifacts/design-baseline/`.
 
 
 ## Design review: the baseline every phase answers to

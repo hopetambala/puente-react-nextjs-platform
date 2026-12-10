@@ -99,7 +99,13 @@
   cursor: not-allowed;
 }
 
-.pageBtn:hover:not(:disabled) {
+/* While a page loads (aria-disabled, kept focusable): a busy cursor rather
+   than the disabled colors, which would flash on every page turn. */
+.pageBtn[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.pageBtn:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--tk-dlite-semantic-color-background);
 }
 

@@ -4,6 +4,10 @@
 .dialog {
   width: min(var(--tk-dlite-semantic-sizing-modal-width-narrow), calc(100vw - 2 * var(--tk-dlite-semantic-spacing-md)));
   max-width: none;
+  /* Centred, as the browser places a modal <dialog>. Explicit because the
+     global form-control reset (_css/root.css) zeroes dialog margins, which
+     pinned this to the top left on wide screens. */
+  margin: auto;
   padding: 0;
   border: 0;
   border-radius: var(--tk-dlite-semantic-border-radius-lg);

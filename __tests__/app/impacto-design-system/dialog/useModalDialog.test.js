@@ -83,3 +83,65 @@ describe('useModalDialog — browser closes are requests', () => {
     expect(onRequest).toHaveBeenCalledTimes(1);
   });
 });
+
+// A parent that closes by removing the dialog (`{selected && <Sheet open />}`)
+// never fires `close`: the element just leaves the DOM. Focus has to go back
+// to the trigger then too, or it falls to <body> (the curation record
+// inspector did this, found by e2e/suites/curation-forms.mjs).
+describe('useModalDialog — removed while open', () => {
+  function Removable() {
+    const [shown, setShown] = useState(false);
+    function Inner() {
+      const ref = useModalDialog(true, () => setShown(false));
+      return (
+        <dialog ref={ref} aria-label="Removable dialog">
+          <button type="button" onClick={() => setShown(false)}>Done</button>
+        </dialog>
+      );
+    }
+    return (
+      <>
+        <button type="button" onClick={() => setShown(true)}>Open</button>
+        {shown && <Inner />}
+      </>
+    );
+  }
+
+  it('returns focus to the trigger when the parent unmounts it', () => {
+    render(<Removable />);
+    const trigger = screen.getByRole('button', { name: 'Open' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    screen.getByRole('button', { name: 'Done', hidden: true }).focus();
+    fireEvent.click(screen.getByRole('button', { name: 'Done', hidden: true }));
+    expect(document.querySelector('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+});
+
+// Chromium fires `close` on the next frame. Reopened inside that frame, the
+// late event used to read as a close of the new dialog and shut it again
+// (Esc then Enter on a drawer button; e2e/suites/shell-overlays.mjs).
+describe('useModalDialog — a late close event after a quick reopen', () => {
+  function Toggle({ onRequest }) {
+    const [open, setOpen] = useState(true);
+    const ref = useModalDialog(open, () => { onRequest(); setOpen(false); });
+    return (
+      <>
+        <button type="button" onClick={() => setOpen((o) => !o)}>Toggle</button>
+        <dialog ref={ref} aria-label="Quick dialog"><p>Body</p></dialog>
+      </>
+    );
+  }
+
+  it('ignores a close event that arrives once the dialog is open again', () => {
+    const onRequest = jest.fn();
+    render(<Toggle onRequest={onRequest} />);
+    const toggle = screen.getByRole('button', { name: 'Toggle', hidden: true });
+    fireEvent.click(toggle); // close
+    fireEvent.click(toggle); // reopen before the close event lands
+    act(() => { dialog().dispatchEvent(new Event('close')); });
+    expect(dialog().open).toBe(true);
+    expect(onRequest).not.toHaveBeenCalled();
+  });
+});

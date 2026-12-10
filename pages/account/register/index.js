@@ -42,7 +42,8 @@ export function buildRegisterSchema(t) {
       .required(t('register_error_email_required')),
     // This read 'Password is required' — a copy-paste that told people their
     // phone number was a password. Nothing tested the schema, so nothing caught it.
-    phonenumber: yup.string().matches(phoneRegExp, t('register_error_phone')),
+    // Optional: an empty field is no phone number, not a malformed one.
+    phonenumber: yup.string().matches(phoneRegExp, { message: t('register_error_phone'), excludeEmptyString: true }),
     password: yup.string().required(t('register_error_password')),
     passwordconfirmation: yup.string()
       .oneOf([yup.ref('password'), null], t('register_error_password_match')),

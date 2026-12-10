@@ -9,7 +9,8 @@ import { useEffect, useRef } from 'react';
  * platform leaves to us:
  *
  * - `open` → showModal() / close(), so React state stays the source of truth.
- * - Focus goes back to whatever opened the dialog when it closes (WCAG 2.4.3).
+ * - Focus goes back to whatever opened the dialog when it closes (WCAG 2.4.3),
+ *   including when the parent removes it while open rather than closing it.
  * - Esc and a click on the backdrop are requests, not closes: they call
  *   `onClose`, and the dialog closes when the parent sets `open` to false. A
  *   parent may decline: a sheet with unsaved edits asks "Discard changes?"
@@ -55,6 +56,10 @@ export default function useModalDialog(open, onClose) {
     if (!dialog) return undefined;
 
     const handleClose = () => {
+      // Chromium fires `close` on the next frame. If the dialog was opened
+      // again inside that frame, this event belongs to the last one: acting on
+      // it would shut the new dialog and move focus away.
+      if (dialog.open) return;
       const trigger = returnFocusTo.current;
       returnFocusTo.current = null;
       if (trigger && typeof trigger.focus === 'function' && document.contains(trigger)) {
@@ -77,6 +82,15 @@ export default function useModalDialog(open, onClose) {
       dialog.removeEventListener('close', handleClose);
       dialog.removeEventListener('cancel', handleCancel);
       dialog.removeEventListener('click', handleBackdropClick);
+      // Removed while open (`{selected && <Sheet open />}`): the element just
+      // leaves the DOM and `close` never fires, so focus would fall to <body>.
+      // A passive cleanup runs after the removal, once the page behind is no
+      // longer inert, so the trigger can take focus.
+      const trigger = returnFocusTo.current;
+      returnFocusTo.current = null;
+      if (trigger && typeof trigger.focus === 'function' && document.contains(trigger)) {
+        trigger.focus();
+      }
     };
   }, []);
 

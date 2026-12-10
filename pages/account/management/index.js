@@ -6,6 +6,7 @@ import { toast } from 'app/impacto-design-system/toast/notify';
 import {
   retrieveCurrentUserAsyncFunction,
   retrieveSignInFunction,
+  retrieveSignOutFunction,
   updateUser,
 } from 'app/modules/user';
 import { authErrorKey } from 'app/modules/user/authErrors';
@@ -92,6 +93,9 @@ function Management() {
     setConfirmingDelete(false);
     try {
       await updateUser(userId, { ...accountFrom(getValues()), active: false });
+      // The dialog promises "You will be signed out". The account is already
+      // deactivated, so a failed sign-out still goes on to sign-in.
+      await retrieveSignOutFunction().catch(() => {});
       router.push('/account/login');
     } catch (e) {
       toast({ text: t(authErrorKey(e)), isError: true });

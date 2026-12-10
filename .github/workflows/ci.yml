@@ -168,6 +168,12 @@ jobs:
       - name: Responsive a11y sweep (stability gate)
         run: node e2e/run-e2e.mjs responsive-a11y --repeat 2
 
+      # Behaviour in a real browser (focus, dialogs, toasts, keyboard and touch,
+      # failures): the earmarked e2e list in docs/responsive-a11y-overhaul.md.
+      # Same synthetic world, so the same reasons it can block.
+      - name: Interaction suites (stability gate)
+        run: node e2e/run-e2e.mjs auth-flows shell-overlays curation-forms --repeat 2
+
       # Same reason as the e2e job: no artifact upload. The sweep's screenshots
       # are of synthetic data, but .e2e-artifacts/ is shared with suites that
       # capture real records, so nothing from it is published by default.

@@ -32,6 +32,9 @@ const SUITES = {
   'data-export': 'suites/data-export.mjs',
   'form-edit': 'suites/form-edit.mjs',
   'responsive-a11y': 'suites/responsive-a11y.mjs',
+  'auth-flows': 'suites/auth-flows.mjs',
+  'shell-overlays': 'suites/shell-overlays.mjs',
+  'curation-forms': 'suites/curation-forms.mjs',
 };
 
 const { suites: wanted, repeat } = parseRunArgs(process.argv.slice(2));

@@ -166,7 +166,8 @@ function RecordsTable({ form, organization }) {
 
       {/* Prev/Next are named by their visible words (design review X10).
           Not disabled while a page loads: disabling the focused button would
-          drop focus to <body>; the click handler ignores it instead. */}
+          drop focus to <body>. aria-disabled says it's unavailable instead,
+          and the click handler ignores it. */}
       {total > 0 && (
         <div className={styles.pagination}>
           <span>{t('pagination_showing', { from: start, to: end, total })}</span>
@@ -175,6 +176,7 @@ function RecordsTable({ form, organization }) {
               type="button"
               className={styles.pageBtn}
               disabled={page === 0}
+              aria-disabled={loading || undefined}
               onClick={() => { if (!loading) setPage((p) => p - 1); }}
             >
               {t('form_manager_prev')}
@@ -183,6 +185,7 @@ function RecordsTable({ form, organization }) {
               type="button"
               className={styles.pageBtn}
               disabled={end >= total}
+              aria-disabled={loading || undefined}
               onClick={() => { if (!loading) setPage((p) => p + 1); }}
             >
               {t('form_manager_next')}

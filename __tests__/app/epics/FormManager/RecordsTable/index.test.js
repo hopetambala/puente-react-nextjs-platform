@@ -535,6 +535,18 @@ describe('RecordsTable — a real table', () => {
     expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByTestId('spinner')).not.toBeInTheDocument();
     expect(next).toHaveFocus();
+    // Says it's unavailable while ignoring clicks, instead of announcing an
+    // active button that does nothing (e2e/suites/curation-forms.mjs).
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'form_manager_prev' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('marks the page buttons available again once the page arrives', async () => {
+    const twenty = Array.from({ length: 20 }, (_, i) => makeRecord({ id: `EH-${100 + i}` }));
+    mockQuery(twenty, 100);
+    renderTable();
+    const next = await screen.findByRole('button', { name: 'form_manager_next' });
+    expect(next).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('has no axe violations', async () => {

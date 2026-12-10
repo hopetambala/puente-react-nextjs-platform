@@ -25,6 +25,7 @@ jest.mock('app/impacto-design-system/toast/notify', () => ({ toast: jest.fn() })
 jest.mock('app/modules/user', () => ({
   retrieveCurrentUserAsyncFunction: jest.fn(() => ({ id: 'USR1' })),
   retrieveSignInFunction: jest.fn().mockResolvedValue({}),
+  retrieveSignOutFunction: jest.fn().mockResolvedValue(undefined),
   retrieveUserByObjectId: jest.fn(),
   updateUser: jest.fn(),
 }));
@@ -35,7 +36,9 @@ jest.mock('app/impacto-design-system', () => ({
   LanguageSwitcher: () => null,
 }));
 
-const { retrieveSignInFunction, retrieveUserByObjectId, updateUser } = require('app/modules/user');
+const {
+  retrieveSignInFunction, retrieveSignOutFunction, retrieveUserByObjectId, updateUser,
+} = require('app/modules/user');
 const { toast } = require('app/impacto-design-system/toast/notify');
 const Management = require('pages/account/management/index').default;
 
@@ -155,7 +158,20 @@ describe('Account settings — deleting asks first', () => {
     const dialog = screen.getByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Deactivate account' }));
     await waitFor(() => expect(updateUser).toHaveBeenCalledWith('USR1', { ...STORED, active: false }));
+    // The dialog promises "You will be signed out": the session and the
+    // stored user used to stay (e2e/suites/auth-flows.mjs).
+    await waitFor(() => expect(retrieveSignOutFunction).toHaveBeenCalled());
     expect(mockPush).toHaveBeenCalledWith('/account/login');
+  });
+
+  it('still goes to sign-in when signing out fails after deactivating', async () => {
+    retrieveSignOutFunction.mockRejectedValueOnce(new Error('offline'));
+    render(<Management />);
+    await ready();
+    await userEvent.click(screen.getByRole('button', { name: 'Delete user' }));
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Deactivate account' }));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/account/login'));
+    expect(toast).not.toHaveBeenCalled();
   });
 });
 
