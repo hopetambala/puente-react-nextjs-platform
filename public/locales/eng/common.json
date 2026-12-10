@@ -231,9 +231,7 @@
   "billing_rate_card_new_price": "Price (USD)",
   "billing_rate_card_duplicate": "\"{{field}}\" is already on the rate card. Edit its price above instead.",
   "billing_plan_label": "Plan",
-  "billing_plan_placeholder": "plan",
   "billing_email_label": "Billing contact",
-  "billing_email_placeholder": "billing email",
   "billing_save_org": "Save",
   "billing_create_invoice": "Create draft invoice",
   "billing_stripe_not_configured": "Invoices can’t be created yet: Stripe isn’t connected. Ask Puente’s technical team to finish the Stripe setup.",
@@ -526,5 +524,6 @@
   "form_marketplace_load_failed": "The marketplace didn’t load. Check your connection and try again.",
   "form_marketplace_duplicate": "Duplicate",
   "org_admin_deactivate_confirm": "Deactivate {{name}}? They won’t be able to sign in until someone reactivates them.",
-  "org_admin_deactivate_action": "Deactivate"
+  "org_admin_deactivate_action": "Deactivate",
+  "form_creator_canvas_empty": "No questions yet. Add one from Blocks, or drag a block here."
 }

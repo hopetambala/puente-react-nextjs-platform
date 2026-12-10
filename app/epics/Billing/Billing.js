@@ -159,7 +159,6 @@ export default function Billing({
                   id={`plan-${org.shortCode}`}
                   className={styles.planInput}
                   type="text"
-                  placeholder={t('billing_plan_placeholder')}
                   value={plan}
                   onChange={change('plan')}
                 />
@@ -171,7 +170,6 @@ export default function Billing({
                   className={styles.emailInput}
                   type="email"
                   autoComplete="off"
-                  placeholder={t('billing_email_placeholder')}
                   value={email}
                   onChange={change('billingEmail')}
                 />

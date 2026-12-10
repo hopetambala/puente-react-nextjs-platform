@@ -1,6 +1,7 @@
 // The block palette: handle, name and description, Add.
 
 .palette {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--tk-dlite-semantic-spacing-xs);
@@ -9,6 +10,7 @@
 .block {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'handle text add';
   align-items: center;
   gap: var(--tk-dlite-semantic-spacing-sm);
   padding: var(--tk-dlite-semantic-spacing-xs) var(--tk-dlite-semantic-spacing-sm);
@@ -74,4 +76,23 @@
   min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
   border: 1px dashed var(--tk-dlite-semantic-color-border);
   border-radius: var(--tk-dlite-semantic-border-radius-sm);
+}
+
+.handle { grid-area: handle; }
+.text { grid-area: text; }
+.add { grid-area: add; }
+
+// A narrow palette (the docked column, Spanish and Creole block names): Add
+// goes under the words instead of squeezing them into a five-line column.
+@container (max-width: 26rem) {
+  .block {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'handle text'
+      '. add';
+  }
+
+  .add {
+    justify-self: start;
+  }
 }

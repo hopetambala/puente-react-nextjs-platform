@@ -231,9 +231,7 @@
   "billing_rate_card_new_price": "Precio (USD)",
   "billing_rate_card_duplicate": "\"{{field}}\" ya está en la lista de precios. Edite su precio arriba.",
   "billing_plan_label": "Plan",
-  "billing_plan_placeholder": "plan",
   "billing_email_label": "Contacto de facturación",
-  "billing_email_placeholder": "correo de facturación",
   "billing_save_org": "Guardar",
   "billing_create_invoice": "Crear borrador de factura",
   "billing_stripe_not_configured": "Todavía no se pueden crear facturas: Stripe no está conectado. Pide al equipo técnico de Puente que termine la configuración de Stripe.",
@@ -526,5 +524,6 @@
   "form_marketplace_load_failed": "El mercado no se cargó. Revisa tu conexión e inténtalo de nuevo.",
   "form_marketplace_duplicate": "Duplicar",
   "org_admin_deactivate_confirm": "¿Desactivar a {{name}}? No podrá iniciar sesión hasta que alguien lo reactive.",
-  "org_admin_deactivate_action": "Desactivar"
+  "org_admin_deactivate_action": "Desactivar",
+  "form_creator_canvas_empty": "Todavía no hay preguntas. Agrega una desde Bloques o arrastra un bloque aquí."
 }

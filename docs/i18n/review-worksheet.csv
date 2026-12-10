@@ -7,14 +7,12 @@ common,billing_create_invoice,Create draft invoice,Crear borrador de factura,Kre
 common,billing_days_overdue_one,{{days}} day overdue,{{days}} día de atraso,{{days}} jou an reta,,
 common,billing_days_overdue_other,{{days}} days overdue,{{days}} días de atraso,{{days}} jou an reta,,
 common,billing_email_label,Billing contact,Contacto de facturación,Kontak fakturasyon,,
-common,billing_email_placeholder,billing email,correo de facturación,imèl fakturasyon,,
 common,billing_no_plan,No plan set,Sin plan asignado,Pa gen plan,,
 common,billing_nothing_outstanding,Nothing outstanding,Nada pendiente,Anyen ki poko peye,,
 common,billing_nothing_outstanding_detail,"Every invoice has been settled, or none has been sent yet.","Todas las facturas están pagadas, o todavía no se ha enviado ninguna.","Tout fakti yo peye, oswa nou poko voye okenn.",,
 common,billing_organizations,Organizations,Organizaciones,Òganizasyon,,
 common,billing_outstanding_unavailable,We could not read what is outstanding. This is not the same as nothing being owed — try again.,No pudimos leer lo que está pendiente. Esto no significa que no se deba nada — inténtelo de nuevo.,Nou pa t kapab li sa ki poko peye. Sa pa vle di pa gen anyen ki dwe — eseye ankò.,,
 common,billing_plan_label,Plan,Plan,Plan,,
-common,billing_plan_placeholder,plan,plan,plan,,
 common,billing_rate_card,Rate card,Lista de precios,Lis pri,,
 common,billing_rate_card_add,Add service,Añadir servicio,Ajoute sèvis,,
 common,billing_rate_card_duplicate,"""{{field}}"" is already on the rate card. Edit its price above instead.","""{{field}}"" ya está en la lista de precios. Edite su precio arriba.","""{{field}}"" deja nan lis pri a. Chanje pri li anwo a.",,
@@ -566,3 +564,4 @@ common,form_marketplace_load_failed,The marketplace didn’t load. Check your co
 common,form_marketplace_duplicate,Duplicate,Duplicar,Kopye,,Was hardcoded English (X15). Needs native review.
 common,org_admin_deactivate_confirm,Deactivate {{name}}? They won’t be able to sign in until someone reactivates them.,¿Desactivar a {{name}}? No podrá iniciar sesión hasta que alguien lo reactive.,Dezaktive {{name}}? Moun nan p ap ka konekte jiskaske yon moun reaktive l.,,"Names the person; deactivating used to be one unconfirmed click (C17, X12). Needs native review."
 common,org_admin_deactivate_action,Deactivate,Desactivar,Dezaktive,,PR 6 states and confirmations. Needs native review.
+common,form_creator_canvas_empty,"No questions yet. Add one from Blocks, or drag a block here.",Todavía no hay preguntas. Agrega una desde Bloques o arrastra un bloque aquí.,"Poko gen kesyon. Ajoute youn nan Blòk yo, oswa trennen yon blòk isit la.",,Empty form builder canvas. Needs native review.

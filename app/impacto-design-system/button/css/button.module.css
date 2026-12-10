@@ -27,9 +27,9 @@
   color: var(--color-text);
 }
 
-.button + .button {
-  margin-left: var(--spacer-s);
-}
+/* No margin between adjacent buttons: the container spaces them with gap.
+   A margin on the second button stayed when a row wrapped, indenting it under
+   the first (organization admin at 375). */
 
 .button:hover {
   background-color: var(--color-button-default-hover);

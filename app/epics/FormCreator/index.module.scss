@@ -13,7 +13,7 @@
 
 @media (--tk-dlite-bp-xl-up) {
   .canvasGrid {
-    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-columns: minmax(0, 1fr) 24rem;
   }
 
   // Docked beside the canvas, the palette stays in view while scrolling a

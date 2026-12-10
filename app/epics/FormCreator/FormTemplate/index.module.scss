@@ -1,6 +1,16 @@
+// The canvas questions are dropped on. Tall enough to aim a drag at, not a
+// screen of empty grey on a phone.
 .drop-area {
-  background-color: var(--color-bg-dark);
-  border: 1px dashed var(--hex-neutral-600);
-  border-radius: var(--border-radius-l);
-  min-height: 600px;
+  min-height: 12rem;
+  padding: var(--tk-dlite-semantic-spacing-sm);
+  border: 1px dashed var(--tk-dlite-semantic-color-border-control);
+  border-radius: var(--tk-dlite-semantic-border-radius-lg);
+  background-color: var(--tk-dlite-semantic-color-background);
+}
+
+.empty {
+  max-width: 45ch;
+  margin: var(--tk-dlite-semantic-spacing-xl) auto;
+  text-align: center;
+  color: var(--tk-dlite-semantic-color-text-secondary);
 }

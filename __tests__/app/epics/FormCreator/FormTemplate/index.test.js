@@ -7,6 +7,8 @@ import userEvent from '@testing-library/user-event';
 // canvas block never updates the inspector — caught before users wonder why
 // the inspector stays blank after selecting a block.
 
+jest.mock('next-i18next', () => ({ useTranslation: () => ({ t: (k) => k }) }));
+
 jest.mock('react-beautiful-dnd', () => ({
   Droppable: ({ children }) => children({ innerRef: () => {}, droppableProps: {}, placeholder: null }, {}),
   Draggable: ({ children }) => children({ innerRef: () => {}, draggableProps: {}, dragHandleProps: {} }, {}),
@@ -128,5 +130,18 @@ describe('moving without dragging', () => {
       }),
       expect.anything(),
     );
+  });
+});
+
+// An empty canvas was a blank dashed box: nothing said how to start.
+describe('empty canvas', () => {
+  it('says how to add the first question', () => {
+    render(<FormTemplate formItems={[]} setFormItems={jest.fn()} removeValue={jest.fn()} />);
+    expect(screen.getByText('form_creator_canvas_empty')).toBeInTheDocument();
+  });
+
+  it('says nothing once there is a question', () => {
+    render(<FormTemplate formItems={[makeItem()]} setFormItems={jest.fn()} removeValue={jest.fn()} />);
+    expect(screen.queryByText('form_creator_canvas_empty')).not.toBeInTheDocument();
   });
 });
