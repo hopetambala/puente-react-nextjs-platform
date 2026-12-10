@@ -20,12 +20,16 @@ jest.mock('app/epics/FormMarketplace/_data', () => ({
 }));
 
 jest.mock('app/impacto-design-system', () => ({
-  CardAlt: ({ title, description }) => (
+  CardAlt: ({ title, description, actions = [] }) => (
     <div data-testid="card">
       <span>{title}</span>
       <span>{description}</span>
+      {actions.map((a) => (
+        <button key={a.text} type="button" aria-label={a.accessibleName} onClick={a.action}>{a.text}</button>
+      ))}
     </div>
   ),
+  Button: ({ text, onClick, isLoading }) => <button type="button" onClick={onClick} aria-busy={isLoading || undefined}>{text}</button>,
   Spinner: () => <div data-testid="spinner" />,
   EmptyState: ({ message }) => <p data-testid="empty-state">{message}</p>,
 }));
@@ -87,5 +91,50 @@ describe('FormMarketplace — copy', () => {
     await waitFor(() => {
       expect(screen.getByTestId('empty-state')).toHaveTextContent('form_marketplace_empty');
     });
+  });
+});
+
+// Design review X13: a failed load left the spinner up forever (the promise
+// had no catch). X15: "Duplicate" was English on every page.
+describe('FormMarketplace — failure and copy', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('says the marketplace did not load, and Try again loads it', async () => {
+    mockRetrieve.mockRejectedValueOnce(new Error('offline'));
+    render(<FormMarketplace context={mockContext} router={mockRouter} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('form_marketplace_load_failed');
+    expect(screen.queryByTestId('spinner')).not.toBeInTheDocument();
+
+    mockRetrieve.mockResolvedValueOnce([{ objectId: 'f1', name: 'WaSH Survey', description: '' }]);
+    const { fireEvent } = require('@testing-library/react');
+    fireEvent.click(screen.getByRole('button', { name: 'action_try_again' }));
+    await waitFor(() => expect(screen.getByText('WaSH Survey')).toBeInTheDocument());
+  });
+
+  // The retry button must stay put while it works: swapping it for the
+  // spinner dropped focus to the page (Form Manager had the same bug).
+  it('keeps Try again on screen while retrying', async () => {
+    mockRetrieve.mockRejectedValueOnce(new Error('offline'));
+    render(<FormMarketplace context={mockContext} router={mockRouter} />);
+    const retry = await screen.findByRole('button', { name: 'action_try_again' });
+    mockRetrieve.mockReturnValueOnce(new Promise(() => {}));
+    const { fireEvent } = require('@testing-library/react');
+    fireEvent.click(retry);
+    expect(screen.getByRole('button', { name: 'action_try_again' })).toBe(retry);
+    expect(screen.queryByTestId('spinner')).not.toBeInTheDocument();
+  });
+
+  it('translates Duplicate and names the form it copies', async () => {
+    renderMarketplace([{ objectId: 'f1', name: 'WaSH Survey', description: '' }]);
+    expect(await screen.findByRole('button', { name: 'form_marketplace_duplicate WaSH Survey' })).toHaveTextContent('form_marketplace_duplicate');
+  });
+
+  it('opens Form Creator with a copy of the form', async () => {
+    const form = { objectId: 'f1', name: 'WaSH Survey', description: '' };
+    renderMarketplace([form]);
+    const { fireEvent } = require('@testing-library/react');
+    fireEvent.click(await screen.findByRole('button', { name: 'form_marketplace_duplicate WaSH Survey' }));
+    expect(mockContext.addPropToStore).toHaveBeenCalledWith('/forms/form-creator', { action: 'duplicate', data: form });
+    expect(mockRouter.push).toHaveBeenCalledWith('/forms/form-creator');
   });
 });

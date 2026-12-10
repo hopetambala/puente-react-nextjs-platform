@@ -37,7 +37,7 @@ const Input = (props) => {
       {item.fieldType === 'geolocation' && (
         <div key={item.id}>
           <div className="ids-flex-space-between">
-            <h4>{t('form_creator_type_geolocation')}</h4>
+            <h3 className={styles.title}>{t('form_creator_type_geolocation')}</h3>
             <Button
               text={t('form_creator_remove_question')}
               intent="danger"
@@ -49,14 +49,12 @@ const Input = (props) => {
           </div>
 
           <ActiveInput
+            id={item.id}
             activeInput={activeInput}
             setActiveInput={setActiveInput}
           />
           {geolocationCount > 1 && (
-            <h5>
-              There should be only one geolocation field per form. Remove one
-              before submission.
-            </h5>
+            <p className={styles.error} role="alert">{t('form_creator_one_geolocation')}</p>
           )}
         </div>
       )}

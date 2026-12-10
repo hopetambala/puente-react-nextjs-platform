@@ -1,6 +1,6 @@
 import { loadOrganizationAdmin } from 'app/epics/OrganizationAdmin/loadOrganizationAdmin';
 import OrganizationAdminEpic from 'app/epics/OrganizationAdmin/OrganizationAdmin';
-import { AppShell } from 'app/impacto-design-system';
+import { AppShell, PageHeader } from 'app/impacto-design-system';
 import {
   createOrganization,
   editOrganizationAliases,
@@ -113,6 +113,8 @@ export default function OrganizationAdminPage() {
 
   return (
     <AppShell breadcrumb={[t('org_admin_breadcrumb')]}>
+      {/* The page's name, matching the nav (design review C10). */}
+      <PageHeader title={t('org_admin_breadcrumb')} />
       {access && data ? (
         <OrganizationAdminEpic
           data={data}
@@ -128,7 +130,7 @@ export default function OrganizationAdminPage() {
           onLoadMembers={loadOneOrganization}
         />
       ) : (
-        <p>{t('org_admin_loading')}</p>
+        <p role="status">{t('org_admin_loading')}</p>
       )}
     </AppShell>
   );

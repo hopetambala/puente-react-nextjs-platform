@@ -1,4 +1,7 @@
-import { CardAlt, EmptyState, Spinner } from 'app/impacto-design-system';
+import {
+  Button, CardAlt, EmptyState, Spinner,
+} from 'app/impacto-design-system';
+import { settleWithin } from 'app/modules/async/settleWithin';
 import { useTranslation } from 'next-i18next';
 import { useEffect, useState } from 'react';
 
@@ -9,13 +12,29 @@ const FormMarketplace = ({ context, router }) => {
   const { t } = useTranslation('common');
   const [formSpecs, setFormSpecs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [retrying, setRetrying] = useState(false);
 
-  const refreshMarketplace = () => retrieveAllFormSpecs({
-    typeOfForm: 'Marketplace',
-  }).then((records) => {
-    setFormSpecs(records);
-    setLoading(false);
-  });
+  // A load that fails or never answers ends in an alert with Try again; it
+  // had no catch, so a failure left the spinner up forever (design review X13).
+  // A retry keeps the alert and its button on screen: swapping them for the
+  // spinner dropped focus to the page.
+  const refreshMarketplace = ({ isRetry = false } = {}) => {
+    if (isRetry) setRetrying(true);
+    else setLoading(true);
+    return settleWithin(retrieveAllFormSpecs({ typeOfForm: 'Marketplace' }))
+      .then((records) => {
+        setFormSpecs(records || []);
+        setFailed(false);
+      })
+      .catch(() => setFailed(true))
+      .finally(() => {
+        setLoading(false);
+        setRetrying(false);
+      });
+  };
+
+  const handleRetry = () => refreshMarketplace({ isRetry: true });
 
   useEffect(() => {
     refreshMarketplace();
@@ -33,13 +52,21 @@ const FormMarketplace = ({ context, router }) => {
     router.push(href);
   };
 
-  // Three mutually exclusive states — loading, empty, populated — as early
+  // Four mutually exclusive states — loading, failed, empty, populated — as early
   // returns rather than ternaries nested inside the JSX.
   const renderContent = () => {
     if (loading) {
       return (
         <div className={styles.loadingState}>
           <Spinner />
+        </div>
+      );
+    }
+    if (failed) {
+      return (
+        <div className={styles.failed}>
+          <p role="alert">{t('form_marketplace_load_failed')}</p>
+          <Button isSmall text={t('action_try_again')} onClick={handleRetry} isLoading={retrying} />
         </div>
       );
     }
@@ -55,7 +82,8 @@ const FormMarketplace = ({ context, router }) => {
             description={form.description}
             actions={[
               {
-                text: 'Duplicate',
+                text: t('form_marketplace_duplicate'),
+                accessibleName: `${t('form_marketplace_duplicate')} ${form.name}`,
                 action: () => passDataToFormCreator('duplicate', form),
               },
             ]}

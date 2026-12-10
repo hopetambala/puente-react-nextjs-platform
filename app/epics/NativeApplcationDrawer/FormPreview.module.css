@@ -1,0 +1,86 @@
+/* A phone-width column, never wider than the sheet it sits in. */
+.phone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-dlite-semantic-spacing-md);
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
+  padding: var(--tk-dlite-semantic-spacing-md);
+  border: 1px solid var(--tk-dlite-semantic-color-border);
+  border-radius: var(--tk-dlite-semantic-border-radius-lg);
+  background: var(--tk-dlite-semantic-color-background);
+}
+
+.header {
+  margin: 0;
+  padding-bottom: var(--tk-dlite-semantic-spacing-xs);
+  border-bottom: 1px solid var(--tk-dlite-semantic-color-border);
+  font-size: var(--tk-dlite-semantic-typography-size-500);
+}
+
+.field {
+  display: grid;
+  gap: var(--tk-dlite-semantic-spacing-xxs);
+}
+
+.label {
+  font-weight: 600;
+  color: var(--tk-dlite-semantic-color-text-primary);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+  padding: 0 var(--tk-dlite-semantic-spacing-sm);
+  border: 1px solid var(--tk-dlite-semantic-color-border-control);
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
+  background: var(--tk-dlite-semantic-color-surface-base);
+}
+
+.withSideLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-dlite-semantic-spacing-sm);
+}
+
+.sideLabel {
+  color: var(--tk-dlite-semantic-color-text-secondary);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-dlite-semantic-spacing-xs) var(--tk-dlite-semantic-spacing-md);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: var(--tk-dlite-semantic-spacing-xs);
+  padding: 0;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-dlite-semantic-spacing-xs);
+  min-height: var(--tk-dlite-semantic-sizing-target-min);
+}
+
+.button {
+  justify-self: start;
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+  padding: 0 var(--tk-dlite-semantic-spacing-md);
+  border: 1px solid var(--tk-dlite-semantic-color-border-control);
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
+  background: var(--tk-dlite-semantic-color-surface-base);
+  font: inherit;
+}
+
+.empty {
+  margin: 0;
+  color: var(--tk-dlite-semantic-color-text-secondary);
+}

@@ -50,7 +50,7 @@ PriceField.propTypes = {
   onChange: PropTypes.func.isRequired,
 };
 
-export default function RateCardPanel({ card, onSave }) {
+export default function RateCardPanel({ card, loading, onSave }) {
   const { t } = useTranslation('common');
   const [draft, setDraft] = useState(null);
 
@@ -73,6 +73,16 @@ export default function RateCardPanel({ card, onSave }) {
 
   // A read that failed must not render as a card full of zeroes - that reads as
   // "everything is free" and is indistinguishable from a real configuration.
+  // Loading is not failing: it said "could not be read" while it was still
+  // being read (design review X13).
+  if (loading) {
+    return (
+      <Panel title={t('billing_rate_card')}>
+        <p className={styles.meta} role="status">{t('billing_rate_card_loading')}</p>
+      </Panel>
+    );
+  }
+
   if (!card || !draft) {
     return (
       <Panel title={t('billing_rate_card')}>
@@ -167,26 +177,34 @@ export default function RateCardPanel({ card, onSave }) {
 
       {/* Adding a service needs no deploy: the rate card grows with the work
           Puente actually sells. */}
+      {/* Visible labels: placeholders truncated ("código de servi…") and
+          vanished as soon as anyone typed (design review C16). */}
       <div className={styles.addRow}>
-        <input
-          className={styles.priceInput}
-          type="text"
-          placeholder={t('billing_rate_card_new_code')}
-          value={newCode}
-          onChange={(e) => setNewCode(e.target.value)}
-        />
-        <input
-          className={styles.priceInput}
-          type="text"
-          inputMode="decimal"
-          placeholder={t('billing_rate_card_new_price')}
-          value={newPrice}
-          onChange={(e) => setNewPrice(e.target.value)}
-        />
+        <label className={styles.addField} htmlFor="rate-new-code">
+          <span className={styles.priceLabel}>{t('billing_rate_card_new_code')}</span>
+          <input
+            id="rate-new-code"
+            className={styles.priceInput}
+            type="text"
+            value={newCode}
+            onChange={(e) => setNewCode(e.target.value)}
+          />
+        </label>
+        <label className={styles.addField} htmlFor="rate-new-price">
+          <span className={styles.priceLabel}>{t('billing_rate_card_new_price')}</span>
+          <input
+            id="rate-new-price"
+            className={styles.priceInput}
+            type="text"
+            inputMode="decimal"
+            value={newPrice}
+            onChange={(e) => setNewPrice(e.target.value)}
+          />
+        </label>
         <Button text={t('billing_rate_card_add')} onClick={addService} />
       </div>
-      {error && <p className={styles.unavailable}>{error}</p>}
-      {saved && <p className={styles.meta}>{t('billing_rate_card_saved')}</p>}
+      {error && <p className={styles.unavailable} role="alert">{error}</p>}
+      <p className={styles.meta} role="status">{saved ? t('billing_rate_card_saved') : ''}</p>
       <Button text={t('billing_rate_card_save')} onClick={save} />
     </Panel>
   );
@@ -194,7 +212,9 @@ export default function RateCardPanel({ card, onSave }) {
 
 RateCardPanel.propTypes = {
   card: PropTypes.shape({}),
+  /** The card is still being read; `card` null without this means it failed. */
+  loading: PropTypes.bool,
   onSave: PropTypes.func.isRequired,
 };
 
-RateCardPanel.defaultProps = { card: null };
+RateCardPanel.defaultProps = { card: null, loading: false };

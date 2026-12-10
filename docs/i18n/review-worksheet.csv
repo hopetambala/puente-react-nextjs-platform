@@ -7,20 +7,18 @@ common,billing_create_invoice,Create draft invoice,Crear borrador de factura,Kre
 common,billing_days_overdue_one,{{days}} day overdue,{{days}} día de atraso,{{days}} jou an reta,,
 common,billing_days_overdue_other,{{days}} days overdue,{{days}} días de atraso,{{days}} jou an reta,,
 common,billing_email_label,Billing contact,Contacto de facturación,Kontak fakturasyon,,
-common,billing_email_placeholder,billing email,correo de facturación,imèl fakturasyon,,
 common,billing_no_plan,No plan set,Sin plan asignado,Pa gen plan,,
 common,billing_nothing_outstanding,Nothing outstanding,Nada pendiente,Anyen ki poko peye,,
 common,billing_nothing_outstanding_detail,"Every invoice has been settled, or none has been sent yet.","Todas las facturas están pagadas, o todavía no se ha enviado ninguna.","Tout fakti yo peye, oswa nou poko voye okenn.",,
 common,billing_organizations,Organizations,Organizaciones,Òganizasyon,,
 common,billing_outstanding_unavailable,We could not read what is outstanding. This is not the same as nothing being owed — try again.,No pudimos leer lo que está pendiente. Esto no significa que no se deba nada — inténtelo de nuevo.,Nou pa t kapab li sa ki poko peye. Sa pa vle di pa gen anyen ki dwe — eseye ankò.,,
 common,billing_plan_label,Plan,Plan,Plan,,
-common,billing_plan_placeholder,plan,plan,plan,,
 common,billing_rate_card,Rate card,Lista de precios,Lis pri,,
 common,billing_rate_card_add,Add service,Añadir servicio,Ajoute sèvis,,
 common,billing_rate_card_duplicate,"""{{field}}"" is already on the rate card. Edit its price above instead.","""{{field}}"" ya está en la lista de precios. Edite su precio arriba.","""{{field}}"" deja nan lis pri a. Chanje pri li anwo a.",,
 common,billing_rate_card_invalid,"""{{field}}"" is not a price. Nothing was saved.","""{{field}}"" no es un precio. No se guardó nada.","""{{field}}"" se pa yon pri. Nou pa anrejistre anyen.",,
-common,billing_rate_card_new_code,service code,código de servicio,kòd sèvis,,
-common,billing_rate_card_new_price,price,precio,pri,,
+common,billing_rate_card_new_code,Service code,Código de servicio,Kòd sèvis,,"Visible label, was a placeholder (C16). Needs native review."
+common,billing_rate_card_new_price,Price (USD),Precio (USD),Pri (USD),,"Visible label, was a placeholder (C16). Needs native review."
 common,billing_rate_card_remove,Remove,Quitar,Retire,,
 common,billing_rate_card_save,Save prices,Guardar precios,Anrejistre pri yo,,
 common,billing_rate_card_saved,Prices saved.,Precios guardados.,Pri yo anrejistre.,,
@@ -28,7 +26,7 @@ common,billing_rate_card_unavailable,We could not read the rate card. Prices are
 common,billing_save_org,Save,Guardar,Anrejistre,,
 common,billing_sort_age,Oldest first,Más antiguas primero,Pi ansyen an premye,,
 common,billing_sort_amount,Largest first,Mayores primero,Pi gwo an premye,,
-common,billing_stripe_not_configured,"Stripe is not configured yet, so invoices cannot be created. Set STRIPE_SECRET_KEY once Products and Prices exist.","Stripe aún no está configurado, así que no se pueden crear facturas. Configure STRIPE_SECRET_KEY cuando existan los productos y precios.","Stripe poko konfigire, kidonk nou pa ka kreye fakti. Mete STRIPE_SECRET_KEY lè pwodwi ak pri yo egziste.",,
+common,billing_stripe_not_configured,Invoices can’t be created yet: Stripe isn’t connected. Ask Puente’s technical team to finish the Stripe setup.,Todavía no se pueden crear facturas: Stripe no está conectado. Pide al equipo técnico de Puente que termine la configuración de Stripe.,Poko ka kreye fakti: Stripe pa konekte. Mande ekip teknik Puente a pou fini konfigirasyon Stripe la.,,Was a developer instruction (STRIPE_SECRET_KEY) shown to billing staff (design review X21). Needs native review.
 common,billing_title,Billing,Facturación,Fakturasyon,,
 common,billing_unexpected_currency,An invoice is not in USD. It is excluded from the total above — open it in Stripe.,Una factura no está en USD. Queda excluida del total de arriba — ábrala en Stripe.,Gen yon fakti ki pa an USD. Li pa nan total anwo a — louvri l nan Stripe.,,
 common,billing_who_owes_what,Who owes what,Quién debe qué,Kiyès ki dwe kisa,,
@@ -36,6 +34,7 @@ common,continue,Continue,Continuar,Kontinye,,Collect uses accountSettings.delete
 common,coverage_empty,No community has synced yet,Ninguna comunidad se ha sincronizado todavía,Okenn kominote poko senkronize,,
 common,coverage_empty_sub,Communities appear here as field staff sync from the mobile app.,Las comunidades aparecen aquí a medida que el personal de campo sincroniza desde la aplicación móvil.,Kominote yo parèt isit la lè anplwaye sou teren an senkronize depi aplikasyon mobil la.,,
 common,coverage_more,{{count}} more communities not shown.,{{count}} comunidades más no se muestran.,{{count}} lòt kominote yo pa montre.,,
+common,coverage_more_one,{{count}} more community not shown.,{{count}} comunidad más no se muestra.,{{count}} lòt kominote yo pa montre.,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,coverage_quiet_days,quiet {{count}}d,inactiva {{count}} d,trankil {{count}} j,,
 common,coverage_quiet_months,quiet {{count}}mo,inactiva {{count}} m,trankil {{count}} mwa,,
 common,coverage_quiet_today,synced today,sincronizado hoy,senkronize jodi a,,
@@ -43,23 +42,35 @@ common,coverage_quiet_years,quiet {{count}}y,inactiva {{count}} a,trankil {{coun
 common,coverage_sampled,"Figures reduced from the most recent 1,000 records, so communities beyond that are not counted.","Las cifras se derivan de los 1.000 registros más recientes, por lo que no se cuentan las comunidades fuera de ese rango.","Chif yo soti nan 1,000 dosye ki pi resan yo, kidonk kominote ki depase sa yo pa konte.",,
 common,coverage_synced_days,synced {{count}}d ago,sincronizado hace {{count}} d,senkronize gen {{count}} j,,
 common,coverage_unattributed,{{count}} records had no community recorded.,{{count}} registros no tenían ninguna comunidad registrada.,{{count}} dosye pa te gen okenn kominote anrejistre.,,
+common,coverage_unattributed_one,{{count}} record had no community recorded.,{{count}} registro no tenía ninguna comunidad registrada.,{{count}} dosye pa te gen okenn kominote anrejistre.,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,create_account,Create account,Crear cuenta,Kreye yon kont,,
 common,dashboard_coverage,Community coverage,Cobertura comunitaria,Kouvèti kominote a,,
 common,dashboard_eyebrow_today,Today,Hoy,Jodi a,,Collect uses home.today
 common,dashboard_good_morning,"Good morning, {{name}}.","Buenos días, {{name}}.","Bonjou, {{name}}.",,
 common,dashboard_needs_attention,Needs attention,Requiere atención,Bezwen atansyon,,
+common,dashboard_announce_attention,{{count}} things need attention.,{{count}} cosas necesitan atención.,{{count}} bagay bezwen atansyon.,,"Dashboard announcement and load-failure alert (design review C7, WCAG 4.1.3). Spanish and Creole written by Claude: needs native review."
+common,dashboard_announce_attention_one,{{count}} thing needs attention.,{{count}} cosa necesita atención.,{{count}} bagay bezwen atansyon.,,"Dashboard announcement and load-failure alert (design review C7, WCAG 4.1.3). Spanish and Creole written by Claude: needs native review."
+common,dashboard_announce_loaded,Dashboard loaded.,Panel cargado.,Tablo a chaje.,,"Dashboard announcement and load-failure alert (design review C7, WCAG 4.1.3). Spanish and Creole written by Claude: needs native review."
+common,dashboard_load_failed,Some checks did not finish. Check your connection and try again.,Algunas verificaciones no terminaron. Revisa tu conexión e inténtalo de nuevo.,Kèk verifikasyon pa fini. Verifye koneksyon ou epi eseye ankò.,,"Dashboard announcement and load-failure alert (design review C7, WCAG 4.1.3). Spanish and Creole written by Claude: needs native review."
 common,dashboard_new_form,+ New form,+ Formulario nuevo,+ Nouvo fòm,,
 common,dashboard_sub,Here's what's moving.,Esto es lo que está pasando.,Men sa k ap pase.,,
-common,data_curation_anomalies,anomalies,anomalías,anomali,,
-common,data_curation_avg,avg completeness,completitud promedio,mwayèn konplè,,
-common,data_curation_dups,duplicates,duplicados,doub,,
 common,data_curation_edit,Edit,Editar,Modifye,,Collect uses findRecordSettings.edit
 common,data_curation_empty,Data curation tools are coming soon.,Las herramientas de curación de datos estarán disponibles pronto.,Zouti kirasyon done yo ap disponib byento.,,
 common,data_curation_filtered_missing-key-fields,"Showing only records missing key fields. The counts below describe this filtered set, not every record.","Mostrando solo los registros a los que les faltan campos clave. Las cifras siguientes describen este conjunto filtrado, no todos los registros.","N ap montre sèlman dosye ki manke chan kle. Chif ki anba yo dekri ansanm filtre sa a, se pa tout dosye yo.",,
 common,data_curation_filtered_unresolved-parent,"Showing only records with an unresolved household link. The counts below describe this filtered set, not every record.","Mostrando solo los registros con un vínculo de hogar sin resolver. Las cifras siguientes describen este conjunto filtrado, no todos los registros.","N ap montre sèlman dosye ki gen yon lyen kay ki poko rezoud. Chif ki anba yo dekri ansanm filtre sa a, se pa tout dosye yo.",,
-common,data_curation_records,records,registros,dosye,,
+common,data_curation_records_table,Records table,Tabla de registros,Tablo dosye yo,,Accessible name of the scrollable records table (screen readers only). Spanish and Creole written by Claude: needs native review.
 common,data_curation_save,Save,Guardar,Sove,,
 common,data_curation_sub,"Curate, clean, and review collected records.","Cura, limpia y revisa los registros recolectados.","Kire, netwaye epi revize dosye yo kolekte yo.",,
+common,data_curation_summary_total_one,"{{count, number}} record","{{count, number}} registro","{{count, number}} dosye",,"Whole data set, not the page (design review C13). Needs native review."
+common,data_curation_summary_total_other,"{{count, number}} records","{{count, number}} registros","{{count, number}} dosye",,Needs native review.
+common,data_curation_summary_page,"On this page ({{count, number}}):","En esta página ({{count, number}}):","Sou paj sa a ({{count, number}}):",,Qualifies the figures after it as this page only (C13). Needs native review.
+common,data_curation_summary_avg,"{{pct, number}}% average completeness","{{pct, number}} % de completitud promedio","{{pct, number}}% mwayèn konplè",,Needs native review.
+common,data_curation_summary_dups_one,"{{count, number}} possible duplicate","{{count, number}} posible duplicado","{{count, number}} doub posib",,"""Possible"": a flag for review, not a verdict. Needs native review."
+common,data_curation_summary_dups_other,"{{count, number}} possible duplicates","{{count, number}} posibles duplicados","{{count, number}} doub posib",,Needs native review.
+common,data_curation_summary_anomalies_one,"{{count, number}} anomaly","{{count, number}} anomalía","{{count, number}} anomali",,Needs native review.
+common,data_curation_summary_anomalies_other,"{{count, number}} anomalies","{{count, number}} anomalías","{{count, number}} anomali",,Needs native review.
+common,data_curation_load_failed,Records didn't load. Check your connection and try again.,Los registros no se cargaron. Revisa tu conexión e inténtalo de nuevo.,Dosye yo pa chaje. Verifye koneksyon ou epi eseye ankò.,,Replaces an endless skeleton (C7). Needs native review.
+common,data_curation_view_label,View,Vista,Vi,,Needs native review.
 common,divider_or,or,o,oswa,,
 common,eng,English,Inglés,Anglè,,Collect uses languagePicker.english
 common,error_with_status,An error occurred on server,Ocurrió un error en el servidor,Yon erè te rive sou sèvè a,,
@@ -84,11 +95,14 @@ common,login_collect_hint,Collecting in the field? Open Puente Collect on your p
 common,login_email,Email,Correo electrónico,Imel,,Collect uses signUp.email
 common,login_field_email,Email or phone number,Correo electrónico o número de teléfono,Imel oswa nimewo telefòn,,Collect uses signIn.username
 common,login_field_password,Password,Contraseña,Modpas,,Collect uses signUp.password
+common,login_error_username_required,Enter your email or phone number.,Escribe tu correo o número de teléfono.,Antre imèl oswa nimewo telefòn ou.,,"Sign-in validation, previously hard-coded English. Spanish and Creole written by Claude: needs native review."
+common,login_error_password_required,Enter your password.,Escribe tu contraseña.,Antre modpas ou.,,"Sign-in validation, previously hard-coded English. Spanish and Creole written by Claude: needs native review."
 common,login_forgot,Forgot Password,¿Olvidaste tu contraseña?,Ou bliye modpas ou?,,Collect uses signIn.forgotPassword.label
 common,login_or,Or login with email,O inicia sesión con tu correo,Oswa konekte ak imel,,
 common,login_password,Password,Contraseña,Modpas,,Collect uses signUp.password
 common,login_remember,Remember,Recordarme,Sonje m,,
 common,login_sub,"Build forms, monitor the field, and analyze responses.","Crea formularios, supervisa el campo y analiza las respuestas.","Kreye fòm, siveye teren an epi analize repons yo.",,
+common,login_tagline,"The clinic ran in a school courtyard. By the time we packed up, the records were already in San Juan.","La clínica funcionó en el patio de una escuela. Cuando terminamos de recoger, los registros ya estaban en San Juan.","Klinik la te fèt nan lakou yon lekòl. Lè nou fin ranmase bagay nou yo, dosye yo te deja rive San Juan.",,Sign-in brand line. Was an English quote attributed to a placeholder persona (design review X20). Spanish and Creole written by Claude: needs native review.
 common,login_subtitle,Please login to continue,Inicia sesión para continuar,Tanpri konekte pou w kontinye,,
 common,login_title,Welcome back,Bienvenido de nuevo,Byenveni ankò,,
 common,nav_account,Account,Cuenta,Kont,,
@@ -101,6 +115,13 @@ common,nav_form_manager,Manage,Gestionar,Jere,,
 common,nav_forms,Forms,Formularios,Fòm,,Collect uses findResident.residentPage.household.forms
 common,nav_households,Households,Hogares,Kay,,
 common,nav_logout,Log out,Cerrar sesión,Dekonekte,,Collect uses home.logOut
+common,nav_group_workspace,Workspace,Espacio de trabajo,Espas travay,,"Sidebar group title, previously hard-coded English. Spanish and Creole written by Claude: needs native review."
+common,nav_group_org,Organization,Organización,Òganizasyon,,"Sidebar group title, previously hard-coded English. Spanish and Creole written by Claude: needs native review."
+common,nav_main_label,Main,Principal,Prensipal,,Screen-reader and keyboard label added by the responsive/a11y overhaul. Spanish and Creole written by Claude: needs native review.
+common,nav_open_menu,Open menu,Abrir menú,Louvri meni,,Screen-reader and keyboard label added by the responsive/a11y overhaul. Spanish and Creole written by Claude: needs native review.
+common,nav_close_menu,Close menu,Cerrar menú,Fèmen meni,,Screen-reader and keyboard label added by the responsive/a11y overhaul. Spanish and Creole written by Claude: needs native review.
+common,breadcrumb_label,Breadcrumb,Ruta de navegación,Chemen paj la,,Screen-reader and keyboard label added by the responsive/a11y overhaul. Spanish and Creole written by Claude: needs native review.
+common,skip_to_content,Skip to main content,Saltar al contenido principal,Ale dirèkteman nan kontni prensipal la,,Screen-reader and keyboard label added by the responsive/a11y overhaul. Spanish and Creole written by Claude: needs native review.
 common,nav_marketplace,Market,Mercado,Mache,,
 common,nav_members,Members,Miembros,Manm,,
 common,nav_settings,Settings,Configuración,Paramèt,,Collect uses global.settings
@@ -145,6 +166,15 @@ common,register_error_email_required,Email address is required,El correo electr�
 common,register_error_organization,Organization is required,La organización es obligatoria,Òganizasyon an obligatwa,,
 common,register_error_password,Password is required,La contraseña es obligatoria,Modpas la obligatwa,,
 common,register_error_password_match,Passwords must match,Las contraseñas deben coincidir,Modpas yo dwe menm,,
+common,auth_error_invalid_credentials,"That email, phone number or password isn't right. Check them and try again.","Ese correo, número de teléfono o contraseña no es correcto. Revísalos e inténtalo de nuevo.","Imèl, nimewo telefòn oswa modpas sa a pa bon. Verifye yo epi eseye ankò.",,Replaces Parse's raw English error on sign-in/sign-up/reset (app/modules/user/authErrors.js). Spanish and Creole written by Claude: needs native review.
+common,auth_error_offline,Couldn't reach Puente. Check your connection and try again.,No se pudo conectar con Puente. Revisa tu conexión e inténtalo de nuevo.,Nou pa ka jwenn Puente. Verifye koneksyon ou epi eseye ankò.,,Replaces Parse's raw English error on sign-in/sign-up/reset (app/modules/user/authErrors.js). Spanish and Creole written by Claude: needs native review.
+common,auth_error_invalid_email,Enter a valid email address.,Escribe un correo electrónico válido.,Antre yon adrès imèl ki valab.,,Replaces Parse's raw English error on sign-in/sign-up/reset (app/modules/user/authErrors.js). Spanish and Creole written by Claude: needs native review.
+common,auth_error_username_taken,"An account already uses that email or phone number. Sign in instead, or reset your password.",Ya existe una cuenta con ese correo o número de teléfono. Inicia sesión o restablece tu contraseña.,"Gen yon kont ki deja sèvi ak imèl oswa nimewo sa a. Konekte pito, oswa reyinisyalize modpas ou.",,Replaces Parse's raw English error on sign-in/sign-up/reset (app/modules/user/authErrors.js). Spanish and Creole written by Claude: needs native review.
+common,auth_error_email_taken,"An account already uses that email address. Sign in instead, or reset your password.",Ya existe una cuenta con ese correo electrónico. Inicia sesión o restablece tu contraseña.,"Gen yon kont ki deja sèvi ak adrès imèl sa a. Konekte pito, oswa reyinisyalize modpas ou.",,Replaces Parse's raw English error on sign-in/sign-up/reset (app/modules/user/authErrors.js). Spanish and Creole written by Claude: needs native review.
+common,auth_error_email_not_found,"No account uses that email address. Check it, or create an account.",Ninguna cuenta usa ese correo electrónico. Revísalo o crea una cuenta.,"Pa gen okenn kont ki sèvi ak adrès imèl sa a. Verifye l, oswa kreye yon kont.",,Replaces Parse's raw English error on sign-in/sign-up/reset (app/modules/user/authErrors.js). Spanish and Creole written by Claude: needs native review.
+common,auth_error_session,You were signed out. Sign in again to continue.,Se cerró tu sesión. Inicia sesión de nuevo para continuar.,Ou te dekonekte. Konekte ankò pou kontinye.,,Replaces Parse's raw English error on sign-in/sign-up/reset (app/modules/user/authErrors.js). Spanish and Creole written by Claude: needs native review.
+common,auth_error_deactivated,This account has been deactivated. Ask your organization's administrator to reactivate it.,Esta cuenta fue desactivada. Pida al administrador de su organización que la reactive.,Kont sa a te dezaktive. Mande administratè òganizasyon ou a pou l reaktive l.,,New: sign-in refused for a member an admin deactivated. Spanish uses usted per the brand brief. Spanish and Creole written by Claude: needs native review.
+common,auth_error_generic,Something went wrong on our side. Try again in a moment.,Algo salió mal de nuestro lado. Inténtalo de nuevo en un momento.,Yon bagay pa mache bò kote pa nou. Eseye ankò nan yon ti moman.,,Replaces Parse's raw English error on sign-in/sign-up/reset (app/modules/user/authErrors.js). Spanish and Creole written by Claude: needs native review.
 common,register_error_phone,Enter a valid phone number,Ingrese un número de teléfono válido,Antre yon nimewo telefòn ki valab,,
 common,register_field_email,Email Address,Correo electrónico,Adrès imèl,,
 common,register_field_first_name,First Name,Nombre,Prenon,,
@@ -177,16 +207,22 @@ common,sync_ribbon_synced,Synced,Sincronizado,Senkronize,,
 common,triage_clear,Nothing needs attention,No hay nada que requiera atención,Anyen pa bezwen atansyon,,
 common,triage_clear_sub,Every record that synced passed the quality checks.,Todos los registros sincronizados pasaron los controles de calidad.,Tout dosye ki senkronize yo pase kontwòl kalite yo.,,
 common,triage_estimated,estimated,estimado,estime,,
-common,triage_form_drift,form renamed since its answers were collected,formulario renombrado desde que se recolectaron sus respuestas,fòm yo chanje non depi yo te kolekte repons yo,,
-common,triage_form_drift_approx,form may have been renamed since its answers were collected,el formulario podría haberse renombrado desde que se recolectaron sus respuestas,fòm nan ka chanje non depi yo te kolekte repons yo,,
+common,triage_form_drift,forms renamed since their answers were collected,formularios renombrados desde que se recolectaron sus respuestas,fòm yo chanje non depi yo te kolekte repons yo,,Now the plural form (count ≠ 1); the singular moved to the _one key.
+common,triage_form_drift_one,form renamed since its answers were collected,formulario renombrado desde que se recolectaron sus respuestas,fòm yo chanje non depi yo te kolekte repons yo,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
+common,triage_form_drift_approx,forms may have been renamed since their answers were collected,los formularios podrían haberse renombrado desde que se recolectaron sus respuestas,fòm nan ka chanje non depi yo te kolekte repons yo,,Now the plural form (count ≠ 1); the singular moved to the _one key.
+common,triage_form_drift_approx_one,form may have been renamed since its answers were collected,el formulario podría haberse renombrado desde que se recolectaron sus respuestas,fòm nan ka chanje non depi yo te kolekte repons yo,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,triage_missing_key_fields,records missing key fields,registros a los que les faltan campos clave,dosye ki manke chan kle,,
+common,triage_missing_key_fields_one,record missing key fields,registro al que le faltan campos clave,dosye ki manke chan kle,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,triage_missing_key_fields_approx,records may be missing key fields,registros a los que podrían faltarles campos clave,dosye ki ka manke chan kle,,
+common,triage_missing_key_fields_approx_one,record may be missing key fields,registro al que podrían faltarle campos clave,dosye ki ka manke chan kle,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,triage_no_records,No records yet,Todavía no hay registros,Pa gen dosye ankò,,
 common,triage_no_records_sub,Records appear here when field staff sync from the mobile app.,Los registros aparecen aquí cuando el personal de campo sincroniza desde la aplicación móvil.,Dosye yo parèt isit la lè anplwaye sou teren an senkronize depi aplikasyon mobil la.,,
 common,triage_partial,Nothing found — but not everything could be checked,"No se encontró nada, pero no se pudo verificar todo",Nou pa jwenn anyen — men nou pa t ka tcheke tout bagay,,
 common,triage_partial_sub,"Treat this as incomplete, not as a clean bill of health.","Considera esto como incompleto, no como un resultado sin problemas.","Konsidere sa a kòm enkonplè, pa kòm yon rezilta san pwoblèm.",,
 common,triage_possible_duplicates,possible duplicate households,posibles hogares duplicados,kay ki ka an doub,,
+common,triage_possible_duplicates_one,possible duplicate household,posible hogar duplicado,kay ki ka an doub,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,triage_possible_duplicates_approx,possible duplicate households,posibles hogares duplicados,kay ki ka an doub,,
+common,triage_possible_duplicates_approx_one,possible duplicate household,posible hogar duplicado,kay ki ka an doub,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,triage_severity_critical,Blocks exports,Bloquea las exportaciones,Bloke ekspòtasyon yo,,
 common,triage_severity_high,Needs repair,Necesita reparación,Bezwen reparasyon,,
 common,triage_severity_medium,Fixable,Corregible,Ka repare,,
@@ -196,18 +232,23 @@ common,triage_unavailable_missing-key-fields,missing key fields,campos clave fal
 common,triage_unavailable_possible-duplicates,duplicate households,hogares duplicados,kay an doub,,
 common,triage_unavailable_unresolved-parent,unresolved household links,vínculos de hogar sin resolver,lyen kay ki poko rezoud,,
 common,triage_unresolved_parent,records with an unresolved household link,registros con un vínculo de hogar sin resolver,dosye ki gen yon lyen kay ki poko rezoud,,
+common,triage_unresolved_parent_one,record with an unresolved household link,registro con un vínculo de hogar sin resolver,dosye ki gen yon lyen kay ki poko rezoud,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,triage_unresolved_parent_approx,records may have an unresolved household link,registros podrían tener un vínculo de hogar sin resolver,dosye ki ka gen yon lyen kay ki poko rezoud,,
+common,triage_unresolved_parent_approx_one,record may have an unresolved household link,registro que podría tener un vínculo de hogar sin resolver,dosye ki ka gen yon lyen kay ki poko rezoud,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,your_forms,Your forms,Tus formularios,Fòm ou yo,,
 common,export_empty,This form has no records to export yet.,Este formulario todavía no tiene registros para exportar.,Fòm sa a poko gen okenn dosye pou ekspòte.,,
 common,export_failed,The export could not be completed. Please try again.,"No se pudo completar la descarga. Por favor, inténtelo de nuevo.",Nou pa t kapab fini ekspòtasyon an. Tanpri eseye ankò.,,
 common,export_button,Export,Exportar,Ekspòte,,
 common,export_loading,Loading…,Cargando…,Ap chaje…,,
-common,form_manager_create,+ Create form,+ Crear formulario,+ Kreye fòm,,
-common,data_curation_search_placeholder,Search records…,Buscar registros…,Chèche dosye…,,
+common,form_manager_create,Create form,Crear formulario,Kreye fòm,,"""+"" removed; it is an icon now."
+common,data_curation_search_placeholder,"Name, ID or household","Nombre, ID u hogar","Non, ID oswa kay",,"Says what the search matches: names, the record id or cédula, household. Needs native review."
 common,data_curation_all_surveyors,All surveyors,Todos los encuestadores,Tout ankètè,,
 common,data_curation_all_communities,All communities,Todas las comunidades,Tout kominote,,
 common,data_curation_date_from,From,Desde,Depi,,
 common,data_curation_date_to,To,Hasta,Jiska,,
+common,data_curation_filters_label,Filter records,Filtrar registros,Filtre dosye yo,,Names the filter landmark for screen readers. Needs native review.
+common,data_curation_search_label,Search,Buscar,Chèche,,Visible label over the record search. Needs native review.
+common,data_curation_filter_status,Status,Estado,Estati,,Names the status filter group. Needs native review.
 common,data_curation_status_all,All,Todos,Tout,,
 common,data_curation_status_duplicates,Duplicates,Duplicados,Doub,,
 common,data_curation_status_anomalies,Anomalies,Anomalías,Anomali,,
@@ -225,11 +266,16 @@ common,data_curation_source_eval_medical,Medical Evaluation,Evaluación médica,
 common,data_curation_source_vitals,Vitals,Signos vitales,Siy vital,,
 common,data_curation_source_untitled_form,Untitled form,Formulario sin título,Fòm san tit,,
 common,data_curation_audit_title,Community Audit,Auditoría de comunidades,Odit kominote,,
+common,data_curation_audit_loading,Checking community names…,Revisando los nombres de comunidad…,N ap verifye non kominote yo…,,Needs native review.
 common,data_curation_audit_empty,No similar community names detected.,No se detectaron nombres de comunidad similares.,Nou pa jwenn okenn non kominote ki sanble.,,
+common,data_curation_audit_partial,"Some records couldn't be checked, so this list may be incomplete.","No se pudieron revisar algunos registros, así que esta lista puede estar incompleta.","Nou pa t ka verifye kèk dosye, kidonk lis sa a ka pa konplè.",,"A failed check must not read as ""nothing found"". Needs native review."
+common,data_curation_audit_group_legend,Spellings like “{{name}}”. Choose the one to keep.,Escrituras parecidas a «{{name}}». Elige la que se conserva.,Fason ekri ki sanble ak «{{name}}». Chwazi sa pou kenbe a.,,Needs native review.
 common,data_curation_audit_rename_confirm,Rename all records in this group to “{{target}}”? This updates every matching record and cannot be undone.,¿Cambiar el nombre de todos los registros de este grupo a «{{target}}»? Esto actualiza todos los registros coincidentes y no se puede deshacer.,Chanje non tout dosye nan gwoup sa a pou «{{target}}»? Sa ap modifye chak dosye ki koresponn e li pa ka defèt.,,
 common,data_curation_audit_rename_action,Rename records,Cambiar nombre,Chanje non,,
-common,data_curation_audit_apply,Apply,Aplicar,Aplike,,
+common,data_curation_audit_apply,Use “{{target}}”,Usar «{{target}}»,Itilize «{{target}}»,,"Names the spelling kept; was a bare ""Apply"" on every group. Needs native review."
 common,data_curation_audit_applying,Applying…,Aplicando…,Ap aplike…,,
+common,data_curation_audit_renamed,Records renamed to “{{target}}”.,Registros renombrados a «{{target}}».,Dosye yo gen non «{{target}}» kounye a.,,Needs native review.
+common,data_curation_audit_rename_failed,Not every record was renamed to “{{target}}”. Check your connection and try again. Records already renamed stay renamed.,No todos los registros se renombraron a «{{target}}». Revisa tu conexión e inténtalo de nuevo. Los registros ya renombrados se quedan así.,Se pa tout dosye ki chanje non pou «{{target}}». Verifye koneksyon ou epi eseye ankò. Dosye ki deja chanje yo rete konsa.,,Needs native review.
 common,data_curation_inspector_section_identity,Identity,Identidad,Idantite,,
 common,data_curation_inspector_section_contact,Contact,Contacto,Kontak,,
 common,data_curation_inspector_section_location,Location,Ubicación,Kote,,
@@ -262,7 +308,10 @@ common,data_curation_sex_female,Female,Femenino,Fi,,
 common,data_curation_sex_prefer_not_to_say,Prefer not to say,Prefiere no decirlo,Pi pito pa di,,
 common,data_curation_cancel,Cancel,Cancelar,Anile,,
 common,action_close,Close,Cerrar,Fèmen,,
-common,data_curation_inspector_close_overlay,Close inspector overlay,Cerrar la capa del inspector,Fèmen kouch enspektè a,,
+common,action_cancel,Cancel,Cancelar,Anile,,Design-system string added by the responsive/a11y overhaul. Spanish and Creole written by Claude: needs native review.
+common,action_try_again,Try again,Intentar de nuevo,Eseye ankò,,Retry after a failed load (design review C7). Spanish and Creole written by Claude: needs native review.
+common,status_loading,Loading,Cargando,Ap chaje,,Design-system string added by the responsive/a11y overhaul. Spanish and Creole written by Claude: needs native review.
+common,notifications_label,Notifications,Notificaciones,Notifikasyon,,Design-system string added by the responsive/a11y overhaul. Spanish and Creole written by Claude: needs native review.
 common,data_curation_inspector_save_failed,Save failed — try again,No se pudo guardar. Inténtalo de nuevo.,Nou pa t ka sove. Eseye ankò.,,
 common,data_curation_inspector_saving,Saving…,Guardando…,Ap sove…,,
 common,data_curation_inspector_unsaved,Unsaved changes,Cambios sin guardar,Chanjman ki pa sove,,
@@ -279,16 +328,23 @@ common,data_curation_col_completeness,Completeness,Completitud,Konplè,,
 common,data_curation_col_flags,Flags,Señales,Siyal,,
 common,data_curation_flag_dup,Dup,Dup,Doub,,
 common,data_curation_flag_low,Low,Bajo,Ba,,
-common,data_curation_prev,← Prev,← Anterior,← Anvan,,
-common,data_curation_next,Next →,Siguiente →,Apre →,,
+common,data_curation_prev,Previous,Anterior,Anvan,,Arrows removed: screen readers read them aloud (design review X10).
+common,data_curation_next,Next,Siguiente,Apre,,Arrows removed: screen readers read them aloud (design review X10).
+common,data_curation_no_records,No records yet. Records appear here after field staff sync from Puente Collect.,Todavía no hay registros. Aparecen aquí cuando el personal de campo sincroniza desde Puente Collect.,Poko gen dosye. Dosye yo parèt isit la apre ekip teren an senkronize depi Puente Collect.,,"Curation empty states (design review C18, X13; wording from its rewrite table). Creole written by Claude: needs native review."
+common,data_curation_no_results,No records match these filters.,Ningún registro coincide con estos filtros.,Pa gen okenn dosye ki koresponn ak filtè sa yo.,,"Curation empty states (design review C18, X13; wording from its rewrite table). Creole written by Claude: needs native review."
+common,data_curation_clear_filters,Clear filters,Quitar filtros,Retire filtè yo,,"Curation empty states (design review C18, X13; wording from its rewrite table). Creole written by Claude: needs native review."
 common,data_curation_percent,"{{pct, number}}%","{{pct, number}} %","{{pct, number}} %",,
 common,data_curation_completeness_aria,"{{pct, number}}% complete","{{pct, number}} % completo","{{pct, number}} % konplè",,
 common,pagination_showing,"Showing {{from, number}}–{{to, number}} of {{total, number}}","Mostrando {{from, number}}–{{to, number}} de {{total, number}}","Ap montre {{from, number}}–{{to, number}} sou {{total, number}}",,
-common,data_curation_dup_record,Record {{label}},Registro {{label}},Dosye {{label}},,
-common,data_curation_dup_keep,"Keep {{keep}}, dismiss {{dismiss}}","Conservar {{keep}}, descartar {{dismiss}}","Kenbe {{keep}}, jete {{dismiss}}",,
-common,data_curation_dup_both_unique,Both are unique — dismiss,Ambos son únicos: descartar,Toude se dosye diferan — jete,,
-common,data_curation_dup_delete_confirm,Permanently delete this record? This cannot be undone.,¿Eliminar este registro de forma permanente? No se puede deshacer.,Efase dosye sa a nèt? Sa pa ka defèt.,,
-common,data_curation_dup_delete_action,Delete record,Eliminar registro,Efase dosye,,
+common,data_curation_dup_title,Possible duplicate,Posible duplicado,Doub posib,,Needs native review.
+common,data_curation_dup_intro,"These two records share a household and a day. Compare them, then keep one or both. Values that don't match are marked Different.",Estos dos registros comparten hogar y día. Compáralos y conserva uno o ambos. Los valores que no coinciden están marcados como Diferente.,"De dosye sa yo gen menm kay ak menm jou. Konpare yo, epi kenbe youn oswa toude. Valè ki pa menm yo make Diferan.",,Needs native review.
+common,data_curation_dup_record,Record {{label}},Registro {{label}},Dosye {{label}},,Needs native review.
+common,data_curation_dup_differs,Different,Diferente,Diferan,,Needs native review.
+common,data_curation_dup_keep,"Keep {{keep}}, delete {{discard}}","Conservar {{keep}}, eliminar {{discard}}","Kenbe {{keep}}, efase {{discard}}",,"""Delete"", not ""dismiss"": the other record is destroyed (design review X12). Needs native review."
+common,data_curation_dup_both_unique,Keep both,Conservar ambos,Kenbe toude,,Needs native review.
+common,data_curation_dup_delete_confirm,Delete record {{discard}} for good? Record {{keep}} is kept. This can't be undone.,¿Eliminar el registro {{discard}} de forma permanente? Se conserva el registro {{keep}}. No se puede deshacer.,Efase dosye {{discard}} nèt? Dosye {{keep}} rete. Sa pa ka defèt.,,Names which record goes and which stays (X12). Needs native review.
+common,data_curation_dup_delete_failed,Record {{label}} wasn't deleted. Check your connection and try again.,El registro {{label}} no se eliminó. Revisa tu conexión e inténtalo de nuevo.,Dosye {{label}} pa efase. Verifye koneksyon ou epi eseye ankò.,,Needs native review.
+common,data_curation_dup_delete_action,Delete record,Eliminar registro,Efase dosye,,Needs native review.
 common,form_creator_remove_question,Remove question,Eliminar pregunta,Retire kesyon an,,
 common,form_creator_question_placeholder,Enter your question here,Escribe tu pregunta aquí,Ekri kesyon ou an isit la,,
 common,form_creator_type_geolocation,Geolocation,Geolocalización,Jeyolokalizasyon,,
@@ -311,7 +367,7 @@ common,form_creator_add_followup,Add Text Question When Selected,Agregar pregunt
 common,form_creator_remove_followup,Remove Text Question When Selected,Quitar la pregunta de texto al seleccionar,Retire kesyon tèks la lè yo chwazi l,,
 common,form_creator_option_n,"Option {{n, number}}","Opción {{n, number}}","Opsyon {{n, number}}",,
 common,form_creator_followup_question_n,"Question to ask when Option {{n, number}} is selected","Pregunta que se hará cuando se seleccione la opción {{n, number}}","Kesyon pou poze lè yo chwazi opsyon {{n, number}}",,
-common,form_creator_answer_required,Answer is required,La respuesta es obligatoria,Repons lan obligatwa,,
+common,form_creator_hide_question,Hide this question in Puente Collect,Ocultar esta pregunta en Puente Collect,Kache kesyon sa a nan Puente Collect,,"Replaces ""Answer is required"": the box hides the question (active: false), it never made answers required (design review X5). Needs native review."
 common,form_creator_drag_to_reorder,Drag to reorder,Arrastra para reordenar,Trennen pou chanje lòd la,,
 common,inspector_close,Close inspector,Cerrar el inspector,Fèmen enspektè a,,
 common,inspector_other_with_text,Other (with text),Otro (con texto),Lòt (ak tèks),,
@@ -331,29 +387,31 @@ common,form_creator_inspector,Inspector,Inspector,Enspektè,,
 common,form_creator_select_block,Select a block to edit.,Selecciona un bloque para editarlo.,Chwazi yon blòk pou modifye l.,,
 common,field_status,Status,Estado,Estati,,
 common,form_manager_col_expand,Expand,Expandir,Elaji,,
+common,form_manager_row_details,Details for {{name}},Detalles de {{name}},Detay pou {{name}},,Needs native review.
+common,form_manager_counting,Counting records…,Contando registros…,N ap konte dosye yo…,,Needs native review.
+common,form_manager_records_collected_one,"{{count, number}} record collected","{{count, number}} registro recopilado","{{count, number}} dosye ranmase",,"Counts records, not forms (X15). Needs native review."
+common,form_manager_records_collected_other,"{{count, number}} records collected","{{count, number}} registros recopilados","{{count, number}} dosye ranmase",,Needs native review.
 common,form_manager_col_name,Name,Nombre,Non,,
-common,form_manager_col_description,Description,Descripción,Deskripsyon,,
 common,form_manager_col_updated,Updated,Actualizado,Mizajou,,
 common,form_manager_col_actions,Actions,Acciones,Aksyon,,
-common,form_manager_status_active,Active,Activo,Aktif,,
 common,form_manager_edit,Edit,Editar,Modifye,,
 common,form_manager_duplicate,Duplicate,Duplicar,Fè yon kopi,,
 common,form_manager_delete,Delete,Eliminar,Efase,,
-common,form_manager_delete_confirm,Do you want to remove this form?,¿Quieres eliminar este formulario?,Èske ou vle retire fòm sa a?,,
+common,form_manager_delete_confirm,Remove “{{name}}” from your forms? Records already collected with it are kept.,¿Quitar «{{name}}» de tus formularios? Los registros ya recopilados con él se conservan.,Retire «{{name}}» nan fòm ou yo? Dosye ki deja ranmase avè l rete.,,Names the form and says its records are kept (design review X12). Needs native review.
 common,form_manager_delete_action,Delete form,Eliminar formulario,Efase fòm nan,,
+common,form_manager_removed,“{{name}}” removed. Records already collected with it are kept.,Se quitó «{{name}}». Los registros ya recopilados con él se conservan.,Nou retire «{{name}}». Dosye ki deja ranmase avè l rete.,,Needs native review.
+common,form_manager_delete_failed,“{{name}}” wasn't removed. Check your connection and try again.,No se quitó «{{name}}». Revisa tu conexión e inténtalo de nuevo.,Nou pa t retire «{{name}}». Verifye koneksyon ou epi eseye ankò.,,Needs native review.
 common,form_manager_empty,No data available.,No hay datos disponibles.,Pa gen done disponib.,,
 common,form_manager_col_record,Record,Registro,Dosye,,
 common,form_manager_records_empty,No records found for this form.,No se encontraron registros para este formulario.,Nou pa jwenn okenn dosye pou fòm sa a.,,
+common,form_manager_records_caption,Records collected with {{name}},Registros recopilados con {{name}},Dosye ki ranmase avèk {{name}},,Needs native review.
 common,form_manager_records_error,These records did not load.,Estos registros no se cargaron.,Dosye sa yo pa t chaje.,,
 common,form_manager_status_conflict,Conflict,Conflicto,Konfli,,
-common,form_manager_select_record,Select record {{id}},Seleccionar el registro {{id}},Chwazi dosye {{id}},,
-common,form_manager_prev,‹ Prev,‹ Anterior,‹ Anvan,,
-common,form_manager_next,Next ›,Siguiente ›,Apre ›,,
-common,pagination_prev_page,Previous page,Página anterior,Paj anvan an,,
-common,pagination_next_page,Next page,Página siguiente,Paj apre a,,
-common,form_manager_back,← Back,← Volver,← Tounen,,
-common,form_manager_back_aria,Back to form catalog,Volver al catálogo de formularios,Tounen nan katalòg fòm yo,,
+common,form_manager_prev,Previous,Anterior,Anvan,,Arrows removed: screen readers read them aloud (X10).
+common,form_manager_next,Next,Siguiente,Apre,,Needs native review.
+common,form_manager_back,Back to forms,Volver a los formularios,Tounen nan fòm yo,,Needs native review.
 common,form_manager_search_placeholder,Search forms…,Buscar formularios…,Chèche fòm…,,
+common,form_manager_search_label,Search forms,Buscar formularios,Chèche fòm,,Needs native review.
 common,form_manager_puente_forms,Puente Forms,Formularios de Puente,Fòm Puente yo,,
 common,form_manager_other_forms,Other forms,Otros formularios,Lòt fòm,,
 common,form_manager_custom_forms,Custom forms,Formularios personalizados,Fòm pèsonalize,,
@@ -375,24 +433,35 @@ common,footer_tagline,Building the bridge between data and development since 201
 common,footer_logo_alt,Puente logo,Logotipo de Puente,Logo Puente,,
 common,select_none,None,Ninguno,Okenn,,
 common,select_placeholder,Please Select,Selecciona una opción,Tanpri chwazi youn,,
-common,analytics_retrieve,Retrieve,Consultar,Chèche,,
+common,analytics_retrieve,Refresh answers,Actualizar respuestas,Mete repons yo ajou,,"Was ""Retrieve"" (X15). Needs native review."
 common,analytics_answer_to_question,Answer to Question,Respuesta a la pregunta,Repons kesyon an,,
+common,analytics_organization,Organization,Organización,Òganizasyon,,"Added by the responsive/a11y overhaul (table caption, header, empty state). Spanish and Creole written by Claude: needs native review."
+common,analytics_table_caption,Answers collected,Respuestas recolectadas,Repons yo ranmase,,"Added by the responsive/a11y overhaul (table caption, header, empty state). Spanish and Creole written by Claude: needs native review."
+common,table_empty,Nothing to show yet.,Todavía no hay nada que mostrar.,Pa gen anyen pou montre ankò.,,"Added by the responsive/a11y overhaul (table caption, header, empty state). Spanish and Creole written by Claude: needs native review."
 common,form_marketplace_empty,No forms available yet.,Todavía no hay formularios disponibles.,Poko gen fòm disponib.,,
-common,form_manager_forms_collected,"Forms collected: {{count, number}}","Formularios recolectados: {{count, number}}","Fòm ki ranmase: {{count, number}}",,
-common,form_manager_expand_row,Expand row,Expandir la fila,Louvri liy nan,,
-common,form_manager_collapse_row,Collapse row,Contraer la fila,Fèmen liy nan,,
 common,breadcrumb_settings,Settings,Configuración,Paramèt,,
 common,account_settings_title,Account Settings,Configuración de la cuenta,Paramèt kont lan,,
 common,account_settings_sub,"Manage your profile, credentials, and account preferences.","Gestiona tu perfil, tus credenciales y las preferencias de tu cuenta.","Jere pwofil ou, idantifyan ou yo ak preferans kont ou.",,
 common,account_update_user,Update user,Actualizar usuario,Mete itilizatè a ajou,,
 common,account_delete_user,Delete user,Eliminar usuario,Efase itilizatè a,,
+common,account_org_change_note,Your organization determines which records you can see. Email info@puente-dr.org to change it.,Tu organización determina qué registros puedes ver. Escribe a info@puente-dr.org para cambiarla.,Òganizasyon ou detèmine ki dosye ou ka wè. Ekri info@puente-dr.org pou chanje l.,,Account settings (organization note was hard-coded English; the deactivation confirmation is new). Spanish and Creole written by Claude: needs native review.
+common,account_delete_confirm,Deactivate your account? You will be signed out and can no longer sign in.,¿Desactivar tu cuenta? Se cerrará tu sesión y ya no podrás iniciar sesión.,Dezaktive kont ou? W ap dekonekte epi ou p ap ka konekte ankò.,,Account settings (organization note was hard-coded English; the deactivation confirmation is new). Spanish and Creole written by Claude: needs native review.
+common,account_delete_confirm_action,Deactivate account,Desactivar cuenta,Dezaktive kont lan,,Account settings (organization note was hard-coded English; the deactivation confirmation is new). Spanish and Creole written by Claude: needs native review.
 common,account_reset_title,Reset your account,Restablece tu cuenta,Reinisyalize kont ou,,
 common,account_reset_field,Phone Number or Email Address,Número de teléfono o correo electrónico,Nimewo telefòn oswa adrès imèl,,
+common,account_reset_channel_legend,Send the reset by,Enviar el restablecimiento por,Voye reyinisyalizasyon an pa,,Reset channel radios (were colour-only buttons). Spanish and Creole written by Claude: needs native review.
+common,account_reset_channel_email,Email,Correo electrónico,Imèl,,Reset channel radios (were colour-only buttons). Spanish and Creole written by Claude: needs native review.
+common,account_reset_channel_text,Text message,Mensaje de texto,Mesaj tèks,,Reset channel radios (were colour-only buttons). Spanish and Creole written by Claude: needs native review.
 common,account_reset_send_email,Send account reset email?,¿Enviar el correo de restablecimiento?,Voye imèl reinisyalizasyon an?,,
 common,account_reset_send_text,Send account reset text?,¿Enviar el mensaje de texto de restablecimiento?,Voye mesaj tèks reinisyalizasyon an?,,
 common,account_reset_sent,Request Sent!,¡Solicitud enviada!,Demann nan pati!,,
 common,account_details_title,Account Details,Datos de la cuenta,Detay kont lan,,
 common,account_hold_on,Hold On,Un momento,Tann yon ti moman,,
+common,account_verified_title,Account verified,Cuenta verificada,Kont lan verifye,,"Account verification outcome (was hard-coded ""Verified""/""Error""). Spanish and Creole written by Claude: needs native review."
+common,account_verify_missing_title,This verification link is incomplete,Este enlace de verificación está incompleto,Lyen verifikasyon sa a pa konplè,,"Account verification outcome (was hard-coded ""Verified""/""Error""). Spanish and Creole written by Claude: needs native review."
+common,account_reset_missing_title,This reset link is incomplete,Este enlace de restablecimiento está incompleto,Lyen reyinisyalizasyon sa a pa konplè,,Reset link with no account (design review C9). Spanish and Creole written by Claude: needs native review.
+common,account_verify_missing_body,"Open the link from your email again. If it still does not work, ask your organization admin to send a new one.","Abre de nuevo el enlace de tu correo. Si sigue sin funcionar, pide a la persona administradora de tu organización que envíe uno nuevo.","Louvri lyen ki nan imèl ou a ankò. Si li toujou pa mache, mande administratè òganizasyon ou a voye yon lòt.",,"Account verification outcome (was hard-coded ""Verified""/""Error""). Spanish and Creole written by Claude: needs native review."
+common,account_back_to_sign_in,Back to sign in,Volver a iniciar sesión,Retounen pou konekte,,"Account verification outcome (was hard-coded ""Verified""/""Error""). Spanish and Creole written by Claude: needs native review."
 common,login_license,Source available · BSL 1.1,Código disponible · BSL 1.1,Kòd sous disponib · BSL 1.1,,
 common,form_manager_no_custom_forms,No custom forms yet.,Todavía no hay formularios personalizados.,Poko gen fòm pèsonalize.,,
 common,form_manager_custom_forms_error,Your custom forms did not load.,Sus formularios personalizados no se cargaron.,Fòm pèsonalize ou yo pa t chaje.,,
@@ -448,11 +517,13 @@ saas-landing,pricing_title,Pricing & Plan,Precios y planes,Pri ak plan,,
 saas-landing,see_detail,See Detail,Ver detalles,Gade detay,,
 saas-landing,testi_title,What Our Customers,Lo que dicen nuestros clientes,Sa kliyan nou yo di,,
 saas-landing,testi_titlestrong,Testimonial,Testimonios,Temwayaj,,
-common,triage_count_of_total,"{{count, number}} of {{total, number}}","{{count, number}} de {{total, number}}","{{count, number}} sou {{total, number}}",,
-common,triage_count_of_unknown,"{{count, number}} of an unknown total","{{count, number}} de un total desconocido","{{count, number}} sou yon total nou pa konnen",,
+common,triage_count_of_total,"{{count}} of {{total, number}}","{{count}} de {{total, number}}","{{count}} sou {{total, number}}",,
+common,triage_count_of_unknown,{{count}} of an unknown total,{{count}} de un total desconocido,{{count}} sou yon total nou pa konnen,,
 common,coverage_denominator,"of the {{count, number}} most recently synced records","de los {{count, number}} registros sincronizados más recientes","nan {{count, number}} dosye ki pi resan yo senkronize",,
+common,coverage_denominator_one,"of the {{count, number}} most recently synced record","del {{count, number}} registro sincronizado más reciente","nan {{count, number}} dosye ki pi resan yo senkronize",,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,context_records_total,records synced in total,registros sincronizados en total,dosye senkronize antou,,
 common,context_accounts_synced_of,"accounts · sampled from the last {{count, number}} records synced, not people who collected","cuentas · muestreado de los {{count, number}} registros más recientes sincronizados; cuenta las cuentas que sincronizaron, no las personas que recolectaron","kont · chwazi nan {{count, number}} dosye ki pi resan yo senkronize; li konte kont ki senkronize, pa moun ki te kolekte",,
+common,context_accounts_synced_of_one,"accounts · sampled from the last {{count, number}} record synced, not people who collected","cuentas · muestreado del {{count, number}} registro sincronizado más reciente; cuenta las cuentas que sincronizaron, no las personas que recolectaron","kont · chwazi nan {{count, number}} dosye ki pi resan yo senkronize; li konte kont ki senkronize, pa moun ki te kolekte",,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,number_value,"{{value, number}}","{{value, number}}","{{value, number}}",,number format only — ICU renders each locale's grouping separator; no prose to translate
 common,export_research_button,Export research file,Exportar archivo de investigación,Ekspòte fichye rechèch,,Research export (vision clinic study)
 common,export_full_records_button,Export full records,Exportar registros completos,Ekspòte dosye konplè yo,,Research export (vision clinic study)
@@ -461,4 +532,37 @@ common,form_manager_research_file_contents,"Research file: a study ID, age, sex,
 common,form_manager_full_records_contents,"Full records: every answer with the person's name, ID number, phone number, birth date and location. Keep this file inside Puente.","Registros completos: cada respuesta con el nombre, número de cédula, teléfono, fecha de nacimiento y ubicación de la persona. Este archivo no sale de Puente.","Dosye konplè: chak repons ak non moun nan, nimewo idantite, nimewo telefòn, dat nesans ak kote li rete. Fichye sa a rete anndan Puente.",,Research export (vision clinic study)
 common,form_creator_allow_research_export,Allow research export,Permitir exportación para investigación,Pèmèt ekspò rechèch,,Research export (vision clinic study)
 common,form_creator_allow_research_export_hint,"Adds an Export research file button to this form: a file without names, ID numbers, phone numbers, birth dates or locations, for a research partner with ethics approval. Location questions in this form are left out of it.","Agrega a este formulario el botón Exportar archivo de investigación: un archivo sin nombres, números de cédula, teléfonos, fechas de nacimiento ni ubicaciones, para un socio de investigación con aprobación ética. Las preguntas de ubicación de este formulario no se incluyen.","Ajoute bouton Ekspòte fichye rechèch sou fòm sa a: yon fichye san non, nimewo idantite, nimewo telefòn, dat nesans ni kote moun rete, pou yon patnè rechèch ki gen apwobasyon etik. Kesyon sou kote moun rete nan fòm sa a pa ladan l.",,Research export (vision clinic study)
+common,form_creator_add_block,Add,Agregar,Ajoute,,"Visible on the palette button; the accessible name adds the block type (""Add Number""). Needs native review."
+common,form_creator_drag_block,Drag,Arrastrar,Trennen,,"Form Creator, PR 6. Needs native review."
+common,form_creator_move_up,Move up,Subir,Monte,,"Form Creator, PR 6. Needs native review."
+common,form_creator_move_down,Move down,Bajar,Desann,,"Form Creator, PR 6. Needs native review."
+common,form_creator_question_settings,Settings for,Ajustes de,Paramèt pou,,"Followed by the question's own words: ""Settings for How old are you?"". Needs native review."
+common,form_creator_question_label,Question,Pregunta,Kesyon,,"Form Creator, PR 6. Needs native review."
+common,form_creator_header_label,Header text,Texto del encabezado,Tèks antèt la,,"Form Creator, PR 6. Needs native review."
+common,form_creator_loop_name,Group name,Nombre del grupo,Non gwoup la,,"Form Creator, PR 6. Needs native review."
+common,form_creator_loop_group,Questions in this repeat group (from when the number was entered; enter it again to refresh):,Preguntas de este grupo repetido (según cuando se ingresó el número; ingrésalo de nuevo para actualizar):,Kesyon nan gwoup ki repete a (dapre lè ou te antre chif la; antre l ankò pou mete l ajou):,,"Form Creator, PR 6. Needs native review."
+common,form_creator_loop_nested,This repeat group contains another repeat group. Collect can’t open a form like that: remove one.,Este grupo repetido contiene otro grupo repetido. Collect no puede abrir un formulario así: elimina uno.,Gwoup ki repete sa a gen yon lòt gwoup ki repete ladan l. Collect pa ka louvri yon fòm konsa: retire youn.,,"Form Creator, PR 6. Needs native review."
+common,form_creator_loop_not_a_number,Enter the number of questions to repeat as a number.,Escribe con números cuántas preguntas se repiten.,Ekri ak chif konbyen kesyon pou repete.,,"Form Creator, PR 6. Needs native review."
+common,form_creator_loop_too_many,That repeats more questions than come before this group. Enter a smaller number.,Eso repite más preguntas de las que hay antes de este grupo. Escribe un número menor.,Sa repete plis kesyon pase sa ki genyen anvan gwoup sa a. Ekri yon chif ki pi piti.,,"Form Creator, PR 6. Needs native review."
+common,form_creator_one_loop,A form can have only one repeat group. Remove one before publishing.,Un formulario solo puede tener un grupo repetido. Elimina uno antes de publicar.,Yon fòm ka gen yon sèl gwoup ki repete. Retire youn anvan ou pibliye.,,"Was English-only, and named geolocation by mistake. Needs native review."
+common,form_creator_one_geolocation,A form can have only one geolocation question. Remove one before publishing.,Un formulario solo puede tener una pregunta de geolocalización. Elimina una antes de publicar.,Yon fòm ka gen yon sèl kesyon jeyolokalizasyon. Retire youn anvan ou pibliye.,,"Form Creator, PR 6. Needs native review."
+common,form_creator_block_added,{{name}} added at the end of the form.,{{name}} se agregó al final del formulario.,{{name}} ajoute nan fen fòm nan.,,"Form Creator, PR 6. Needs native review."
+common,form_creator_block_moved,"{{name}} moved to position {{position, number}} of {{total, number}}.","{{name}} pasó a la posición {{position, number}} de {{total, number}}.","{{name}} deplase nan pozisyon {{position, number}} sou {{total, number}}.",,"Form Creator, PR 6. Needs native review."
+common,form_creator_reset_confirm,Clear this form? Anything not published is lost.,¿Vaciar este formulario? Se pierde todo lo que no se haya publicado.,Efase tout sa ki nan fòm sa a? Sa ki pa pibliye ap pèdi.,,"Form Creator, PR 6. Needs native review."
+common,form_creator_reset_action,Clear form,Vaciar formulario,Efase fòm nan,,"Form Creator, PR 6. Needs native review."
+common,form_creator_publish_failed,The form wasn’t published. Your changes are still here: check your connection and try again.,El formulario no se publicó. Tus cambios siguen aquí: revisa tu conexión e inténtalo de nuevo.,Fòm nan pa t pibliye. Chanjman ou yo toujou la: verifye koneksyon ou epi eseye ankò.,,"Form Creator, PR 6. Needs native review."
+common,form_creator_preview_get_location,Get my location,Obtener mi ubicación,Jwenn kote m ye,,Form preview (disabled control or empty state). Needs native review.
+common,form_creator_preview_repeat,Repeat these questions,Repetir estas preguntas,Repete kesyon sa yo,,Form preview (disabled control or empty state). Needs native review.
+common,form_creator_preview_empty,Add a question to see it here as Puente Collect will show it.,Agrega una pregunta para verla aquí como la mostrará Puente Collect.,Ajoute yon kesyon pou w wè l isit la jan Puente Collect ap montre l.,,Form preview (disabled control or empty state). Needs native review.
 common,export_signed_out,Your sign-in has expired. Sign in again to export.,Tu sesión expiró. Inicia sesión de nuevo para exportar.,Koneksyon ou ekspire. Konekte ankò pou ekspòte.,,Export service now requires a session (enforce)
+common,billing_rate_card_loading,Loading the rate card…,Cargando la tarifa…,N ap chaje tarif yo…,,PR 6 states and confirmations. Needs native review.
+common,billing_checking_access,Checking your access…,Comprobando tu acceso…,N ap verifye aksè ou…,,PR 6 states and confirmations. Needs native review.
+common,billing_loading,Loading billing…,Cargando la facturación…,N ap chaje faktirasyon an…,,PR 6 states and confirmations. Needs native review.
+common,analytics_loading,Loading answers…,Cargando respuestas…,N ap chaje repons yo…,,PR 6 states and confirmations. Needs native review.
+common,analytics_load_failed,The answers didn’t load. Check your connection and try again.,Las respuestas no se cargaron. Revisa tu conexión e inténtalo de nuevo.,Repons yo pa chaje. Verifye koneksyon ou epi eseye ankò.,,PR 6 states and confirmations. Needs native review.
+common,analytics_empty,No answers to show yet.,Todavía no hay respuestas para mostrar.,Poko gen repons pou montre.,,PR 6 states and confirmations. Needs native review.
+common,form_marketplace_load_failed,The marketplace didn’t load. Check your connection and try again.,El mercado no se cargó. Revisa tu conexión e inténtalo de nuevo.,Mache a pa chaje. Verifye koneksyon ou epi eseye ankò.,,PR 6 states and confirmations. Needs native review.
+common,form_marketplace_duplicate,Duplicate,Duplicar,Kopye,,Was hardcoded English (X15). Needs native review.
+common,org_admin_deactivate_confirm,Deactivate {{name}}? They won’t be able to sign in until someone reactivates them.,¿Desactivar a {{name}}? No podrá iniciar sesión hasta que alguien lo reactive.,Dezaktive {{name}}? Moun nan p ap ka konekte jiskaske yon moun reaktive l.,,"Names the person; deactivating used to be one unconfirmed click (C17, X12). Needs native review."
+common,org_admin_deactivate_action,Deactivate,Desactivar,Dezaktive,,PR 6 states and confirmations. Needs native review.
+common,form_creator_canvas_empty,"No questions yet. Add one from Blocks, or drag a block here.",Todavía no hay preguntas. Agrega una desde Bloques o arrastra un bloque aquí.,"Poko gen kesyon. Ajoute youn nan Blòk yo, oswa trennen yon blòk isit la.",,Empty form builder canvas. Needs native review.

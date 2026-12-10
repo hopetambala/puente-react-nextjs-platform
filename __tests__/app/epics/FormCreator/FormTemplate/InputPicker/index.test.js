@@ -130,3 +130,69 @@ describe('InputPicker — copy', () => {
     expect(screen.getByRole('button', { name: 'form_creator_drag_to_reorder' })).toBeInTheDocument();
   });
 });
+
+// WCAG 2.5.7: reordering questions needed a drag. Move up / Move down are the
+// single-pointer and keyboard path, named for the question they move.
+describe('move without dragging', () => {
+  const props = (index, total, onMove = jest.fn()) => ({ index, total, onMove });
+
+  it('offers Move up and Move down named for the question', () => {
+    renderComponent(jest.fn(), props(1, 3));
+    expect(screen.getByRole('button', { name: 'form_creator_move_up Test question' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'form_creator_move_down Test question' })).toBeInTheDocument();
+  });
+
+  it('moves the question one place each way', () => {
+    const onMove = jest.fn();
+    renderComponent(jest.fn(), props(1, 3, onMove));
+    fireEvent.click(screen.getByRole('button', { name: 'form_creator_move_up Test question' }));
+    expect(onMove).toHaveBeenLastCalledWith('item-1', -1);
+    fireEvent.click(screen.getByRole('button', { name: 'form_creator_move_down Test question' }));
+    expect(onMove).toHaveBeenLastCalledWith('item-1', 1);
+  });
+
+  // aria-disabled rather than disabled: disabling the button that has focus
+  // (the one just pressed, now at the top) would drop focus to the page.
+  it('says it can go no further at either end, and does nothing', () => {
+    const onMove = jest.fn();
+    renderComponent(jest.fn(), props(0, 1, onMove));
+    const up = screen.getByRole('button', { name: 'form_creator_move_up Test question' });
+    const down = screen.getByRole('button', { name: 'form_creator_move_down Test question' });
+    expect(up).toHaveAttribute('aria-disabled', 'true');
+    expect(down).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(up);
+    fireEvent.click(down);
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('names an untitled question by its type', () => {
+    render(
+      <PaperInputPicker
+        provided={mockProvided}
+        innerRef={null}
+        item={{ id: 'item-2', fieldType: 'input', textKey: 'form_creator_type_text', label: '' }}
+        formItems={[]}
+        setFormItems={jest.fn()}
+        removeValue={jest.fn()}
+        index={0}
+        total={2}
+        onMove={jest.fn()}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'form_creator_move_down form_creator_type_text' })).toBeInTheDocument();
+  });
+});
+
+describe('question settings on a narrow screen', () => {
+  it('offers Settings named for the question when the page asks for it', () => {
+    const onOpenDetails = jest.fn();
+    renderComponent(jest.fn(), { onOpenDetails });
+    fireEvent.click(screen.getByRole('button', { name: 'form_creator_question_settings Test question' }));
+    expect(onOpenDetails).toHaveBeenCalledWith(mockItem);
+  });
+
+  it('has no Settings button when the Inspector is docked beside the form', () => {
+    renderComponent();
+    expect(screen.queryByRole('button', { name: /form_creator_question_settings/ })).not.toBeInTheDocument();
+  });
+});

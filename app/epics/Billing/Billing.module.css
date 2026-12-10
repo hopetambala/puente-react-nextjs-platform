@@ -22,13 +22,14 @@
 
 .total {
   font-family: var(--tk-dlite-semantic-typography-font-heading);
-  font-size: var(--tk-dlite-semantic-typography-size-lg);
+  font-size: var(--tk-dlite-semantic-typography-size-500);
   color: var(--tk-dlite-semantic-color-text-primary);
 }
 
 .row {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--tk-dlite-semantic-spacing-sm);
   padding-block: var(--tk-dlite-semantic-spacing-md);
   border-block-end: 1px solid var(--tk-dlite-semantic-color-border);
@@ -45,13 +46,25 @@
   min-inline-size: 0;
 }
 
+/* Badge-sized, under the name: not a button-sized block beside Save. */
+.planBadge {
+  align-self: flex-start;
+}
+
+/* A visible label over each field (they had placeholders only). */
+.orgField,
+.addField {
+  display: grid;
+  gap: var(--tk-dlite-semantic-spacing-xxs);
+}
+
 .orgName {
   font-family: var(--tk-dlite-semantic-typography-font-heading);
   color: var(--tk-dlite-semantic-color-text-primary);
 }
 
 .meta {
-  font-size: var(--tk-dlite-semantic-typography-size-sm);
+  font-size: var(--tk-dlite-semantic-typography-size-300);
   color: var(--tk-dlite-semantic-color-text-secondary);
 }
 
@@ -63,7 +76,7 @@
 /* Age is the signal, so it is the only accent on the surface. */
 .overdue {
   color: var(--tk-dlite-semantic-color-feedback-danger);
-  font-size: var(--tk-dlite-semantic-typography-size-sm);
+  font-size: var(--tk-dlite-semantic-typography-size-300);
 }
 
 .unavailable {
@@ -88,11 +101,12 @@
 
 .priceInput {
   inline-size: 8rem;
+  min-block-size: var(--tk-dlite-semantic-sizing-target-comfortable);
   padding: var(--tk-dlite-semantic-spacing-xs);
   font-family: var(--tk-dlite-semantic-typography-font-mono);
   color: var(--tk-dlite-semantic-color-text-primary);
   background: var(--tk-dlite-semantic-color-surface-base);
-  border: 1px solid var(--tk-dlite-semantic-color-border);
+  border: 1px solid var(--tk-dlite-semantic-color-border-control);
   border-radius: var(--tk-dlite-semantic-border-radius-sm);
   text-align: end;
 }
@@ -110,7 +124,7 @@
 .addRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--tk-dlite-semantic-spacing-sm);
   padding-block-start: var(--tk-dlite-semantic-spacing-md);
 }
@@ -118,10 +132,11 @@
 .emailInput {
   inline-size: 16rem;
   max-inline-size: 100%;
+  min-block-size: var(--tk-dlite-semantic-sizing-target-comfortable);
   padding: var(--tk-dlite-semantic-spacing-xs);
   color: var(--tk-dlite-semantic-color-text-primary);
   background: var(--tk-dlite-semantic-color-surface-base);
-  border: 1px solid var(--tk-dlite-semantic-color-border);
+  border: 1px solid var(--tk-dlite-semantic-color-border-control);
   border-radius: var(--tk-dlite-semantic-border-radius-sm);
 }
 
@@ -130,9 +145,10 @@
    look like a misplaced amount. */
 .planInput {
   inline-size: 8rem;
+  min-block-size: var(--tk-dlite-semantic-sizing-target-comfortable);
   padding: var(--tk-dlite-semantic-spacing-xs);
   color: var(--tk-dlite-semantic-color-text-primary);
   background: var(--tk-dlite-semantic-color-surface-base);
-  border: 1px solid var(--tk-dlite-semantic-color-border);
+  border: 1px solid var(--tk-dlite-semantic-color-border-control);
   border-radius: var(--tk-dlite-semantic-border-radius-sm);
 }

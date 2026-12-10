@@ -1,0 +1,4 @@
+{
+  "_readme": "Storybook axe failures that existed when the gate went in (PR 1a), keyed \"<story id> @ <width>\" \u2192 axe rule ids. yarn test-storybook fails on anything not listed and prints listed entries that are fixed. Empty since PR 3: keep it empty.",
+  "failures": {}
+}

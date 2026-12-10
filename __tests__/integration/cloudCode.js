@@ -49,20 +49,54 @@ module.exports = function defineCloudFunctions(Parse) {
 
   /**
    * signup
-   * Mirrors: user.definer.js — Parse.Cloud.define('signup', ...)
+   * Mirrors: auth.definer.js — Parse.Cloud.define('signup', ...)
    *
-   * Creates a new Parse User from plain params and returns the user as JSON.
+   * Takes the register page's fields (firstname, lastname, email, phonenumber,
+   * password, organization) as the real function does: username is the email
+   * when there is one, else the phone number, and every field is stored as a
+   * String. Leaves out what needs other services: resolving the organization
+   * to a canonical record, roles, and the confirmation email or SMS.
+   *
+   * It used to read `username` and `name`, which the real function never has,
+   * so a contract test against it proved nothing.
    */
   Parse.Cloud.define('signup', async (request) => {
-    const { username, password, email, name, organization } = request.params;
+    const {
+      firstname, lastname, password, email, phonenumber, organization,
+    } = request.params;
     const user = new Parse.User();
-    user.set('username', username);
-    user.set('password', password);
-    if (email) user.set('email', email);
-    if (name) user.set('name', name);
-    if (organization) user.set('organization', organization);
+    user.set('firstname', String(firstname));
+    user.set('lastname', String(lastname));
+    user.set('password', String(password));
+    if (email && String(email) !== '') user.set('email', String(email));
+    user.set('phonenumber', String(phonenumber));
+    if (email) user.set('username', String(email));
+    else if (phonenumber) user.set('username', String(phonenumber));
+    if (organization !== undefined) user.set('organization', String(organization));
     const saved = await user.save(null, { useMasterKey: true });
     return saved.toJSON();
+  });
+
+  /**
+   * setUserActive
+   * Mirrors: auth.definer.js — Parse.Cloud.define('setUserActive', ...)
+   *
+   * Sets `deactivated` and, on deactivation, ends the account's sessions.
+   * Leaves out the organization-admin authorization and the last-admin guard,
+   * which need roles this harness doesn't seed; cloudcode tests those.
+   */
+  Parse.Cloud.define('setUserActive', async (request) => {
+    const { userId, active } = request.params;
+    const target = await new Parse.Query(Parse.User).get(String(userId), { useMasterKey: true });
+    target.set('deactivated', active === false);
+    await target.save(null, { useMasterKey: true });
+    let destroyed = 0;
+    if (active === false) {
+      const sessions = await new Parse.Query(Parse.Session).equalTo('user', target).find({ useMasterKey: true });
+      await Parse.Object.destroyAll(sessions, { useMasterKey: true });
+      destroyed = sessions.length;
+    }
+    return { objectId: target.id, deactivated: active === false, sessionsDestroyed: destroyed };
   });
 
   /**

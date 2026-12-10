@@ -1,4 +1,6 @@
-import { nextFormikKey, toFormikKey } from 'app/epics/FormCreator/_utils';
+import {
+  addBlock, moveBlock, nextFormikKey, toFormikKey,
+} from 'app/epics/FormCreator/_utils';
 
 jest.mock('app/impacto-design-system', () => ({
   Card: ({ children }) => children,
@@ -67,5 +69,50 @@ describe('nextFormikKey', () => {
       'Keep going?',
       true,
     )).toBe('geolocation_b58b');
+  });
+});
+
+// WCAG 2.5.7: building a form needed drag-and-drop. "Add" on a palette block
+// and "Move up / down" on a placed question are the single-pointer and
+// keyboard paths. Both return new arrays: the drag helpers above mutate theirs.
+describe('addBlock', () => {
+  const palette = { id: 'palette-number', textKey: 'form_creator_type_number', fieldType: 'numberInput' };
+
+  it('appends a copy of the palette block with its own id', () => {
+    const list = [{ id: 'a' }];
+    const next = addBlock(list, palette);
+    expect(next).toEqual([{ id: 'a' }, { ...palette, id: 'id' }]);
+  });
+
+  it('leaves the list it was given alone', () => {
+    const list = [{ id: 'a' }];
+    addBlock(list, palette);
+    expect(list).toEqual([{ id: 'a' }]);
+  });
+});
+
+describe('moveBlock', () => {
+  const list = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+
+  it('moves a question up one place', () => {
+    expect(moveBlock(list, 'b', -1).map((x) => x.id)).toEqual(['b', 'a', 'c']);
+  });
+
+  it('moves a question down one place', () => {
+    expect(moveBlock(list, 'b', 1).map((x) => x.id)).toEqual(['a', 'c', 'b']);
+  });
+
+  it('does nothing past either end', () => {
+    expect(moveBlock(list, 'a', -1).map((x) => x.id)).toEqual(['a', 'b', 'c']);
+    expect(moveBlock(list, 'c', 1).map((x) => x.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('does nothing for an id that is not there', () => {
+    expect(moveBlock(list, 'z', 1)).toEqual(list);
+  });
+
+  it('leaves the list it was given alone', () => {
+    moveBlock(list, 'b', 1);
+    expect(list.map((x) => x.id)).toEqual(['a', 'b', 'c']);
   });
 });

@@ -108,10 +108,12 @@ describe('Loop block — copy', () => {
     item, formItems: [item], setFormItems: jest.fn(), removeValue: jest.fn(),
   };
 
-  it('routes both headings through t()', () => {
+  // The title is the block's heading; the repeat count labels its own field
+  // (it was a second heading above an unlabelled one).
+  it('routes the heading and the repeat-count label through t()', () => {
     render(<Loop {...props} />);
     expect(screen.getByRole('heading', { name: 'form_creator_loop_title' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'form_creator_loop_repeat_count' })).toBeInTheDocument();
+    expect(screen.getByLabelText('form_creator_loop_repeat_count')).toBeInTheDocument();
   });
 
   it('routes both placeholders through t()', () => {

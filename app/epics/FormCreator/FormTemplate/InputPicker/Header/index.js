@@ -27,9 +27,9 @@ const Header = (props) => {
   }, [activeInput]);
 
   const setValue = async (event) => {
-    const { value, id } = event.target;
+    const { value } = event.target;
 
-    const elementsIndex = formItems.findIndex((element) => element.id === id);
+    const elementsIndex = formItems.findIndex((element) => element.id === item.id);
     const newArray = [...formItems];
     const current = newArray[elementsIndex];
     newArray[elementsIndex] = {
@@ -47,7 +47,7 @@ const Header = (props) => {
       {item.fieldType === 'header' && (
         <div key={item.id}>
           <div className="ids-flex-space-between">
-            <h4>{t('form_creator_type_header')}</h4>
+            <h3 className={styles.title}>{t('form_creator_type_header')}</h3>
             <Button
               text={t('form_creator_remove_header')}
               intent="danger"
@@ -57,16 +57,18 @@ const Header = (props) => {
               icon="delete"
             />
           </div>
+          <label className={styles.fieldLabel} htmlFor={`${item.id}-question`}>{t('form_creator_header_label')}</label>
           <input
             className={styles.input}
             type="text"
             value={item.label || ''}
-            id={item.id}
+            id={`${item.id}-question`}
             onChange={setValue}
             placeholder={t('form_creator_untitled_header')}
           />
 
           <ActiveInput
+            id={item.id}
             activeInput={activeInput}
             setActiveInput={setActiveInput}
           />

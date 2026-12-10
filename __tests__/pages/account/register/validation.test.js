@@ -26,4 +26,16 @@ describe('register validation messages', () => {
     await expect(buildRegisterSchema(t).validateAt('phonenumber', { phonenumber: 'abc' }))
       .rejects.not.toThrow(/password/i);
   });
+
+  // Phone is optional, but `matches` tested the empty string too, so leaving it
+  // blank blocked registration (e2e/suites/auth-flows.mjs).
+  it.each(['', undefined])('accepts no phone number (%p)', async (phonenumber) => {
+    await expect(buildRegisterSchema(t).validateAt('phonenumber', { phonenumber }))
+      .resolves.toBe(phonenumber);
+  });
+
+  it('still checks a phone number that is typed', async () => {
+    await expect(buildRegisterSchema(t).validateAt('phonenumber', { phonenumber: '809-555-0101' }))
+      .resolves.toBe('809-555-0101');
+  });
 });

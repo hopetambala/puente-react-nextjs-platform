@@ -83,10 +83,10 @@ describe('RateCardPanel — staff can add and remove lines', () => {
   it('adds a new service at a price', async () => {
     const onSave = jest.fn().mockResolvedValue({});
     render(<RateCardPanel card={CARD} onSave={onSave} />);
-    fireEvent.change(screen.getByPlaceholderText('billing_rate_card_new_code'), {
+    fireEvent.change(screen.getByLabelText('billing_rate_card_new_code'), {
       target: { value: 'translation' },
     });
-    fireEvent.change(screen.getByPlaceholderText('billing_rate_card_new_price'), {
+    fireEvent.change(screen.getByLabelText('billing_rate_card_new_price'), {
       target: { value: '750.00' },
     });
     fireEvent.click(screen.getByText('billing_rate_card_add'));
@@ -99,10 +99,10 @@ describe('RateCardPanel — staff can add and remove lines', () => {
     // Silently overwriting an existing price with a new one typed into the ADD
     // field is how a rate changes without anyone deciding to change it.
     render(<RateCardPanel card={CARD} onSave={jest.fn()} />);
-    fireEvent.change(screen.getByPlaceholderText('billing_rate_card_new_code'), {
+    fireEvent.change(screen.getByLabelText('billing_rate_card_new_code'), {
       target: { value: 'custom-form-build' },
     });
-    fireEvent.change(screen.getByPlaceholderText('billing_rate_card_new_price'), {
+    fireEvent.change(screen.getByLabelText('billing_rate_card_new_price'), {
       target: { value: '1.00' },
     });
     fireEvent.click(screen.getByText('billing_rate_card_add'));
@@ -127,5 +127,35 @@ describe('RateCardPanel — staff can add and remove lines', () => {
     // than about the removal that caused it.
     render(<RateCardPanel card={CARD} onSave={jest.fn()} />);
     expect(screen.queryByTestId('remove-plan:partner')).not.toBeInTheDocument();
+  });
+});
+
+// Design review X13: the card said "could not be read" while it was still
+// being read. C16 / X8: the add-service fields were labelled only by
+// placeholders, which truncated ("código de servi…") and vanished on typing.
+describe('RateCardPanel — states and labels', () => {
+  it('says it is loading while the card is on its way', () => {
+    render(<RateCardPanel card={null} loading onSave={jest.fn()} />);
+    expect(screen.getByRole('status')).toHaveTextContent('billing_rate_card_loading');
+    expect(screen.queryByText('billing_rate_card_unavailable')).not.toBeInTheDocument();
+  });
+
+  it('labels the new-service fields with visible labels', () => {
+    render(<RateCardPanel card={CARD} onSave={jest.fn()} />);
+    expect(screen.getByLabelText('billing_rate_card_new_code').labels).toHaveLength(1);
+    expect(screen.getByLabelText('billing_rate_card_new_price').labels).toHaveLength(1);
+  });
+
+  it('says a refused save out loud', async () => {
+    render(<RateCardPanel card={CARD} onSave={jest.fn()} />);
+    fireEvent.change(screen.getByDisplayValue('150.00'), { target: { value: 'free' } });
+    fireEvent.click(screen.getByText('billing_rate_card_save'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('billing_rate_card_invalid');
+  });
+
+  it('announces a saved card', async () => {
+    render(<RateCardPanel card={CARD} onSave={jest.fn().mockResolvedValue({})} />);
+    fireEvent.click(screen.getByText('billing_rate_card_save'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('billing_rate_card_saved'));
   });
 });
