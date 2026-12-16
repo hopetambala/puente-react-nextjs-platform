@@ -2,6 +2,7 @@
 
 import { yupResolver } from '@hookform/resolvers'
 import { AppShell, Button, Card, LanguageSwitcher, PageHeader, Spinner, Stack } from 'app/impacto-design-system'
+import { isRealOrganizationName } from 'app/modules/organization'
 import {
     retrieveCurrentUserAsyncFunction,
     retrieveSignInFunction,
@@ -108,7 +109,11 @@ function Management(props) {
                       <Stack isVertical fill key={attr}>
                         {/* Text, not a <label>: there is no input to label. */}
                         <span>{attr}</span>
-                        <p className={styles.readOnlyValue}>{user[attr]}</p>
+                        <p className={styles.readOnlyValue}>
+                          {isRealOrganizationName(user[attr])
+                            ? user[attr]
+                            : t('account_organization_unset')}
+                        </p>
                         <p
                           className={styles.readOnlyNote}
                           data-testid="organization-change-note"

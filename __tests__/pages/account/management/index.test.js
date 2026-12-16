@@ -136,6 +136,40 @@ describe('Organization is not self-service', () => {
   });
 });
 
+describe('Organization that is not a real name', () => {
+  // A broken signup filed accounts under the literal "[object Object]". Showing
+  // that string verbatim reads as a crash; say plainly that no organization is
+  // on file, and keep the note on how to get it fixed.
+  const withOrganization = (organization) => {
+    const { retrieveUserByObjectId } = require('app/modules/user');
+    retrieveUserByObjectId.mockResolvedValueOnce({
+      attributes: {
+        firstname: 'Michael', lastname: 'S', organization, phonenumber: '', email: 'm@example.org',
+      },
+    });
+  };
+
+  it.each([['[object Object]'], [''], [undefined]])(
+    'says no organization is on file instead of showing %p',
+    async (organization) => {
+      withOrganization(organization);
+      render(<ManagementWrapper />);
+
+      expect(await screen.findByText('account_organization_unset')).toBeInTheDocument();
+      expect(screen.queryByText('[object Object]')).toBeNull();
+      expect(screen.getByTestId('organization-change-note')).toBeInTheDocument();
+    },
+  );
+
+  it('still shows a real organization as it is stored', async () => {
+    withOrganization('Puente');
+    render(<ManagementWrapper />);
+
+    expect(await screen.findByText('Puente')).toBeInTheDocument();
+    expect(screen.queryByText('account_organization_unset')).toBeNull();
+  });
+});
+
 describe('Account Settings page — copy', () => {
   it('routes the breadcrumb, title and subtitle through t()', () => {
     render(<ManagementWrapper />);

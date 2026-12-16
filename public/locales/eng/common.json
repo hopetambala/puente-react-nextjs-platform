@@ -384,6 +384,7 @@
   "breadcrumb_settings": "Settings",
   "account_settings_title": "Account Settings",
   "account_settings_sub": "Manage your profile, credentials, and account preferences.",
+  "account_organization_unset": "No organization on file.",
   "account_update_user": "Update user",
   "account_delete_user": "Delete user",
   "account_reset_title": "Reset your account",
