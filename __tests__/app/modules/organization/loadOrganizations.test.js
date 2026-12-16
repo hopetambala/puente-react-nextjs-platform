@@ -53,6 +53,31 @@ describe('toOrganizationOptions', () => {
     expect(options.map((o) => o.shortCode)).toEqual(['puente']);
   });
 
+  it('omits an organization whose name is not a real name', () => {
+    // A signup that once sent the picker's option object instead of its name
+    // created an Organization literally called "[object Object]". Offered here,
+    // it sorts to the top, and anyone who picks it is filed under it - with
+    // none of their organization's records - as its administrator.
+    const options = toOrganizationOptions([
+      rec('a', 'Puente', 'puente'),
+      rec('b', '[object Object]', 'object-object'),
+    ]);
+
+    expect(options.map((o) => o.label)).toEqual(['Puente']);
+  });
+
+  it('omits blank and nameless organizations rather than failing the whole list', () => {
+    // A nameless row used to throw in the sort, which the loader reports as
+    // "organizations unavailable" - one bad row hid every organization.
+    const options = toOrganizationOptions([
+      rec('a', 'Puente', 'puente'),
+      rec('c', '   ', 'blank'),
+      rec('d', undefined, 'nameless'),
+    ]);
+
+    expect(options.map((o) => o.label)).toEqual(['Puente']);
+  });
+
   it('returns an empty list rather than throwing when nothing loaded', () => {
     expect(toOrganizationOptions([])).toEqual([]);
     expect(toOrganizationOptions(undefined)).toEqual([]);

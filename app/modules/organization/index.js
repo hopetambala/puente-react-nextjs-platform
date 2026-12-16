@@ -111,6 +111,19 @@ export function resolveOrganization({ pointer, name } = {}, organizations = []) 
 const NON_SELECTABLE_SHORT_CODES = new Set(['internal-test']);
 
 /**
+ * Whether a stored organization string is a name a person could have meant.
+ *
+ * Rejects blank values and a stringified object ("[object Object]"), which is
+ * what `String(option)` produced when a signup sent the picker's whole option
+ * instead of its name. One such Organization row exists, and an account filed
+ * under it belongs to no real organization.
+ */
+export function isRealOrganizationName(name) {
+  if (typeof name !== 'string' || name.trim() === '') return false;
+  return !/^\[object [A-Za-z]+\]$/.test(name.trim());
+}
+
+/**
  * Maps `Organization` records to the shape the picker expects, sorted by name.
  *
  * Sorting uses the same folding as `normalizeOrganizationName` so that
@@ -119,12 +132,14 @@ const NON_SELECTABLE_SHORT_CODES = new Set(['internal-test']);
  * past.
  *
  * Inactive organizations are omitted: a retired partner must not be offerable
- * to a new account.
+ * to a new account. So are rows without a real name (see isRealOrganizationName),
+ * which would otherwise sort to the top, or break the sort.
  */
 export function toOrganizationOptions(records = []) {
   return (records || [])
     .filter((r) => r.get('active') !== false)
     .filter((r) => !NON_SELECTABLE_SHORT_CODES.has(r.get('shortCode')))
+    .filter((r) => isRealOrganizationName(r.get('name')))
     .map((r) => ({ id: r.id, label: r.get('name'), shortCode: r.get('shortCode') }))
     .sort((a, b) => normalizeOrganizationName(a.label)
       .localeCompare(normalizeOrganizationName(b.label)));
