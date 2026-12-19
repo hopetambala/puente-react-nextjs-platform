@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 // ─── RED: wrong h1 title in account management (audit F-02) ──────────────────
 // The page currently renders <Text text="PUENTE" element="h1"> inside a Card —
@@ -30,7 +30,7 @@ jest.mock('app/modules/user', () => ({
   updateUser: jest.fn().mockResolvedValue({ username: 'hope', password: 'pass' }),
 }));
 
-jest.mock('@hookform/resolvers', () => ({ yupResolver: () => () => ({}) }));
+jest.mock('@hookform/resolvers', () => ({ yupResolver: () => (values) => ({ values, errors: {} }) }));
 jest.mock('yup', () => ({
   object: () => ({ shape: () => ({ required: () => ({}) }) }),
   string: () => ({ required: () => ({}) }),
@@ -54,7 +54,7 @@ jest.mock('app/impacto-design-system', () => ({
   Text: ({ text, element: El = 'span' }) => <El>{text}</El>,
 }));
 
-const { retrieveCurrentUserAsyncFunction } = require('app/modules/user');
+const { retrieveCurrentUserAsyncFunction, retrieveUserByObjectId, updateUser } = require('app/modules/user');
 const ManagementWrapper = require('pages/account/management/index').default;
 
 beforeEach(() => {
@@ -64,14 +64,53 @@ beforeEach(() => {
 });
 
 describe('Unauthenticated access', () => {
-  // /account/management is a public route in _app.js. When opened with no
-  // objectId param AND no signed-in user, the page must redirect to login
-  // instead of spinning forever.
+  // With no signed-in user the page must redirect to login instead of
+  // spinning forever.
   it('redirects to /account/login when there is no objectId and no current user', async () => {
     mockQuery = {};
     retrieveCurrentUserAsyncFunction.mockReturnValue(null);
     render(<ManagementWrapper />);
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/account/login'));
+  });
+
+  it('requires sign-in even when the URL names an account', async () => {
+    mockQuery = { objectId: 'user-456' };
+    retrieveCurrentUserAsyncFunction.mockReturnValue(null);
+    render(<ManagementWrapper />);
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/account/login'));
+    expect(retrieveUserByObjectId).not.toHaveBeenCalled();
+  });
+});
+
+describe('Whose account the page shows', () => {
+  // The page is "my account". Nobody - staff and organization admins included -
+  // edits someone else's profile here, so the URL never chooses the account.
+  it('loads the signed-in account', async () => {
+    mockQuery = {};
+    render(<ManagementWrapper />);
+
+    await waitFor(() => expect(retrieveUserByObjectId).toHaveBeenCalledWith('user-123'));
+  });
+
+  it('loads only the signed-in account when the URL names a different one', async () => {
+    mockQuery = { objectId: 'user-456' };
+    render(<ManagementWrapper />);
+
+    await waitFor(() => expect(retrieveUserByObjectId).toHaveBeenCalled());
+    expect(retrieveUserByObjectId).toHaveBeenCalledWith('user-123');
+    expect(retrieveUserByObjectId).not.toHaveBeenCalledWith('user-456');
+  });
+
+  it('saves to the signed-in account when the URL names a different one', async () => {
+    mockQuery = { objectId: 'user-456' };
+    const { container } = render(<ManagementWrapper />);
+    await waitFor(() => expect(container.querySelector('input[name="First Name"]')).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: 'account_update_user' }));
+
+    await waitFor(() => expect(updateUser).toHaveBeenCalled());
+    expect(updateUser.mock.calls[0][0]).toEqual('user-123');
   });
 });
 

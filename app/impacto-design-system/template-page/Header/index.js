@@ -6,7 +6,7 @@ import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import FormatListBulletedIcon from '@material-ui/icons/FormatListBulletedOutlined';
 import PersonOutline from '@material-ui/icons/PersonOutline';
 import StoreIcon from '@material-ui/icons/Store';
-import { retrieveCurrentUserAsyncFunction, retrieveSignOutFunction } from 'app/modules/user';
+import { retrieveSignOutFunction } from 'app/modules/user';
 import classNames from 'classnames';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
@@ -46,10 +46,7 @@ export default function Header({ children }) {
   const router = useRouter();
 
   const logout = () => retrieveSignOutFunction().then(() => router.push('/account/login'));
-  const manage = async () => {
-    const user = await retrieveCurrentUserAsyncFunction();
-    return router.push(`/account/management?objectId=${user.id}`);
-  };
+  const manage = () => router.push('/account/management');
 
   return (
     <div className={classes.root}>
