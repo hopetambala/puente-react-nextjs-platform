@@ -23,4 +23,8 @@ describe('Public paths', () => {
     expect(isPublicPath('/quick-start')).toBe(false);
     expect(isPublicPath('/organization-admin')).toBe(false);
   });
+
+  it('does not list the retired reset page, which redirects', () => {
+    expect(PUBLIC_PATHS).not.toContain('/account/reset');
+  });
 });

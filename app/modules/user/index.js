@@ -91,13 +91,14 @@ const updateUser = async (objectId, userObject) => new Promise((resolve, reject)
   });
 });
 
-const queryUser = async (username) => new Promise((resolve, reject) => {
-  Parse.Cloud.run('queryUser', { username }).then((user) => {
-    resolve(user);
-  }, (error) => {
-    reject(error);
-  });
-});
+/**
+ * Emails a password reset link to the account with this username, email or
+ * phone number. The server answers the same whether or not it found one.
+ */
+const requestPasswordReset = (username) => Parse.Cloud.run('requestPasswordReset', { username });
+
+/** Verifies a new account with the one-time token from its sign-up email. */
+const verifyAccountWithToken = (token) => Parse.Cloud.run('verifyAccountWithToken', { token });
 
 const parseUser = () => userSubject.asObservable();
 
@@ -106,7 +107,7 @@ const parseUserValue = () => userSubject.value;
 export {
   parseUser,
   parseUserValue,
-  queryUser,
+  requestPasswordReset,
   retrieveCurrentUserAsyncFunction,
   retrieveDeleteUserFunction,
   retrieveForgotPasswordFunction,
@@ -114,4 +115,5 @@ export {
   retrieveSignUpFunction,
   retrieveUserByObjectId,
   updateUser,
+  verifyAccountWithToken,
 };

@@ -7,7 +7,6 @@
  *   signup             — create a new user via cloud function
  *   retrieveUserByObjectId — fetch a user by their objectId
  *   updateUser         — patch fields on an existing user
- *   queryUser          — find a user by username
  *   deleteUser         — destroy a user record
  *
  * Parse.User.logIn / logOut / signUp (SDK-level) are covered separately in
@@ -157,38 +156,6 @@ describe('updateUser cloud function', () => {
     const user = await query.get(created.objectId, { useMasterKey: true });
     expect(user.get('name')).toBe('Changed');
     expect(user.get('organization')).toBe('keep-org');
-  });
-});
-
-// ─── queryUser cloud function ─────────────────────────────────────────────────
-// app/modules/user/index.js → Parse.Cloud.run('queryUser', { username })
-
-describe('queryUser cloud function', () => {
-  it('returns the user JSON for a matching username', async () => {
-    await Parse.Cloud.run(
-      'signup',
-      { username: 'mgmt_query', password: 'pass123' },
-      { useMasterKey: true },
-    );
-
-    const result = await Parse.Cloud.run(
-      'queryUser',
-      { username: 'mgmt_query' },
-      { useMasterKey: true },
-    );
-
-    expect(result).not.toBeNull();
-    expect(result.username).toBe('mgmt_query');
-  });
-
-  it('returns null when no user with that username exists', async () => {
-    const result = await Parse.Cloud.run(
-      'queryUser',
-      { username: 'mgmt_does_not_exist' },
-      { useMasterKey: true },
-    );
-
-    expect(result).toBeNull();
   });
 });
 

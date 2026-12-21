@@ -10,16 +10,17 @@ jest.mock('next-i18next/serverSideTranslations', () => ({
   serverSideTranslations: jest.fn().mockResolvedValue({ _nextI18Next: {} }),
 }));
 jest.mock('next/router', () => ({ useRouter: () => ({ push: jest.fn(), query: {} }) }));
-jest.mock('app/modules/cloud-code', () => ({
-  sendMessage: jest.fn().mockResolvedValue({}),
-}));
 jest.mock('app/modules/user', () => ({
-  queryUser: jest.fn().mockResolvedValue({}),
-  sendMessage: jest.fn().mockResolvedValue({}),
-  retrieveSignOutFunction: jest.fn(),
+  requestPasswordReset: jest.fn(),
 }));
 
+const { requestPasswordReset } = require('app/modules/user');
 const ResetLogin = require('pages/account/login/reset-login').default;
+
+beforeEach(() => {
+  requestPasswordReset.mockReset();
+  requestPasswordReset.mockResolvedValue({ ok: true });
+});
 
 describe('Reset login page — copy', () => {
   it('routes the heading and field label through t()', () => {
@@ -67,13 +68,45 @@ describe('Reset channel', () => {
     expect(screen.queryByText('account_reset_submit_text')).not.toBeInTheDocument();
   });
 
-  it('sends the reset by email', async () => {
-    const { sendMessage } = require('app/modules/cloud-code');
-    const { queryUser } = require('app/modules/user');
-    queryUser.mockResolvedValue({ objectId: 'u1' });
+  it('asks for a reset email with what the person typed', async () => {
     render(<ResetLogin />);
-    fireEvent.change(screen.getByLabelText(/account_reset_field/), { target: { value: 'ana@example.org' } });
-    fireEvent.click(screen.getByRole('button', { name: 'account_reset_submit_email' }));
-    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith({ objectId: 'u1' }, 'email'));
+    submit('ana@example.org');
+    await waitFor(() => expect(requestPasswordReset).toHaveBeenCalledWith('ana@example.org'));
+  });
+});
+
+const submit = (typed) => {
+  fireEvent.change(screen.getByLabelText(/account_reset_field/), { target: { value: typed } });
+  fireEvent.click(screen.getByRole('button', { name: 'account_reset_submit_email' }));
+};
+
+// The server gives one answer for every request, so the page does too: where
+// to look, and what to do if the account has no email. It stays on the page,
+// because it is the instructions for the next step.
+describe('After sending', () => {
+  it('says where to look and who to ask, in the page', async () => {
+    render(<ResetLogin />);
+    submit('8095550100');
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('account_reset_sent_body'));
+  });
+
+  it('says it was not sent when the request fails', async () => {
+    requestPasswordReset.mockRejectedValue(new Error('XMLHttpRequest failed'));
+    render(<ResetLogin />);
+    submit('8095550100');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('account_reset_failed');
+    expect(screen.queryByText('account_reset_sent_body')).not.toBeInTheDocument();
+  });
+
+  it('drops the last answer while a new request is being sent', async () => {
+    render(<ResetLogin />);
+    submit('8095550100');
+    await screen.findByText('account_reset_sent_body');
+
+    requestPasswordReset.mockReturnValue(new Promise(() => {}));
+    submit('8095550101');
+    await waitFor(() => expect(screen.queryByText('account_reset_sent_body')).not.toBeInTheDocument());
   });
 });

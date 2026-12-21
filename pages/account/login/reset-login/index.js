@@ -5,14 +5,12 @@ import {
   FormInput,
   Page, Stack,
   Text,
-  Toast,
 } from 'app/impacto-design-system';
-import { sendMessage } from 'app/modules/cloud-code';
-import { queryUser, retrieveSignOutFunction } from 'app/modules/user';
+import { requestPasswordReset } from 'app/modules/user';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 
 import styles from './index.module.scss';
@@ -31,19 +29,17 @@ function ResetLogin() {
   });
   const { handleSubmit, errors } = methods;
 
-  const retrieveUser = (username) => queryUser(username)
-    .then((user) => sendMessage(user, 'email'));
+  // null, 'sent' or 'failed'
+  const [outcome, setOutcome] = useState(null);
 
-  const onSubmit = (data) => {
-    const { usernameV } = data;
-    return retrieveUser(usernameV).then(() => toast(
-      <Toast text={t('account_reset_sent')} />,
-    )).catch(async (e) => {
-      await retrieveSignOutFunction();
-      return toast(
-        <Toast text={`${e.message}`} isError />,
-      );
-    });
+  const onSubmit = async ({ usernameV }) => {
+    setOutcome(null);
+    try {
+      await requestPasswordReset(usernameV);
+      setOutcome('sent');
+    } catch (e) {
+      setOutcome('failed');
+    }
   };
 
   return (
@@ -76,6 +72,16 @@ function ResetLogin() {
               text={t('account_reset_submit_email')}
               isFullWidth
             />
+            {/* In the page, not a toast: this is what to do next, so it has to
+                still be there when they come back from their inbox. The empty
+                region is always rendered so the text is announced. It reads the
+                same for every account, as the server's answer does. */}
+            <div role="status" className={styles.outcome}>
+              {outcome === 'sent' && <Text text={t('account_reset_sent_body')} />}
+            </div>
+            {outcome === 'failed' && (
+              <div role="alert" className={styles.outcome}><Text text={t('account_reset_failed')} /></div>
+            )}
           </Stack>
           </form>
         </Card>
