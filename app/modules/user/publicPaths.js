@@ -15,7 +15,6 @@ const PUBLIC_PATHS = [
   '/account/verify',
   '/account/verify/redirect',
   '/account/register',
-  '/account/reset',
 ];
 
 const isPublicPath = (url) => PUBLIC_PATHS.includes(stripLocalePrefix(url));

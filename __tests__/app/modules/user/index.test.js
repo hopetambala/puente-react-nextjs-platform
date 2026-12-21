@@ -94,3 +94,15 @@ describe('retrieveSignUpFunction — user normalization', () => {
     expect(parseUserValue().organization).toBe('TestOrg');
   });
 });
+
+describe('requestPasswordReset', () => {
+  it('sends what the person typed to the server and returns its answer', async () => {
+    const { Parse } = require('parse');
+    Parse.Cloud.run.mockResolvedValue({ ok: true });
+
+    const { requestPasswordReset } = require('app/modules/user');
+
+    await expect(requestPasswordReset('8095550100')).resolves.toEqual({ ok: true });
+    expect(Parse.Cloud.run).toHaveBeenCalledWith('requestPasswordReset', { username: '8095550100' });
+  });
+});

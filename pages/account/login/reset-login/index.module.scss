@@ -15,3 +15,8 @@
 .stack {
     padding-bottom: var(--spacer-l);
 }
+
+// The card fits its content, so a paragraph would stretch it across the page.
+.outcome {
+    max-width: 380px;
+}

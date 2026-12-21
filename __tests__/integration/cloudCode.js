@@ -11,7 +11,7 @@
  * cannot be mirrored here and are excluded.
  *
  * Covered functions: postObjectsToClass, updateObject (CRUD),
- *   signup, retrieveUserByObjectId, updateUser, queryUser, deleteUser (User).
+ *   signup, retrieveUserByObjectId, updateUser, deleteUser (User).
  */
 
 module.exports = function defineCloudFunctions(Parse) {
@@ -91,20 +91,6 @@ module.exports = function defineCloudFunctions(Parse) {
     Object.entries(userObject).forEach(([k, v]) => user.set(k, v));
     const saved = await user.save(null, { useMasterKey: true });
     return saved.toJSON();
-  });
-
-  /**
-   * queryUser
-   * Mirrors: user.definer.js — Parse.Cloud.define('queryUser', ...)
-   *
-   * Finds the first user matching the given username, or null if none found.
-   */
-  Parse.Cloud.define('queryUser', async (request) => {
-    const { username } = request.params;
-    const query = new Parse.Query(Parse.User);
-    query.equalTo('username', username);
-    const user = await query.first({ useMasterKey: true });
-    return user ? user.toJSON() : null;
   });
 
   /**
