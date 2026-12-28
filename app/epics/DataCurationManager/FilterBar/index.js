@@ -32,6 +32,10 @@ export default function FilterBar({ surveyors, communities, onFilterChange, load
   const [community, setCommunity] = useState('');
   const [status, setStatus] = useState('all');
   const [completeness, setCompleteness] = useState('all');
+  // Calendar days as the date inputs give them (YYYY-MM-DD), '' when unset.
+  // Which instants a day covers is decided where the query is built, not here.
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const debounceRef = useRef(null);
 
   const statusOptions = useMemo(
@@ -44,7 +48,9 @@ export default function FilterBar({ surveyors, communities, onFilterChange, load
   );
 
   function notify(patch) {
-    onFilterChange({ search, surveyor, community, status, completeness, ...patch });
+    onFilterChange({
+      search, surveyor, community, status, completeness, from: from || null, to: to || null, ...patch,
+    });
   }
 
   function handleSearch(e) {
@@ -64,6 +70,18 @@ export default function FilterBar({ surveyors, communities, onFilterChange, load
     const val = e.target.value;
     setCommunity(val);
     notify({ community: val });
+  }
+
+  function handleFrom(e) {
+    const val = e.target.value;
+    setFrom(val);
+    notify({ from: val || null });
+  }
+
+  function handleTo(e) {
+    const val = e.target.value;
+    setTo(val);
+    notify({ to: val || null });
   }
 
   function handleStatus(val) {
@@ -102,6 +120,33 @@ export default function FilterBar({ surveyors, communities, onFilterChange, load
           <option value="">{t('data_curation_all_communities')}</option>
           {communities.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
+
+        {/* Fixed ids are safe: the bar renders once per page (React 17 has no useId). */}
+        <div className={styles.dateField}>
+          <label htmlFor="data-curation-date-from" className={styles.dateLabel}>{t('data_curation_date_from')}</label>
+          <input
+            id="data-curation-date-from"
+            type="date"
+            className={styles.filterSelect}
+            value={from}
+            max={to || undefined}
+            onChange={handleFrom}
+            disabled={loading}
+          />
+        </div>
+
+        <div className={styles.dateField}>
+          <label htmlFor="data-curation-date-to" className={styles.dateLabel}>{t('data_curation_date_to')}</label>
+          <input
+            id="data-curation-date-to"
+            type="date"
+            className={styles.filterSelect}
+            value={to}
+            min={from || undefined}
+            onChange={handleTo}
+            disabled={loading}
+          />
+        </div>
       </div>
 
       <div className={styles.filterRight}>
