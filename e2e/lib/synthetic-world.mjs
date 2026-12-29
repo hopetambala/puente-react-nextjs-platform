@@ -20,7 +20,12 @@ import { BASE } from './harness.mjs';
 import { SIGNED_OUT_PATHS } from './routes.mjs';
 
 const iso = (d) => ({ __type: 'Date', iso: d });
-const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+// A suite's own stub can answer a request just as this world does. The request
+// has its answer, so the second one is dropped; unhandled, it killed the run
+// between checks. Every other failure still throws.
+const json = (route, body) => route
+  .fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+  .catch((e) => { if (!/Route is already handled/.test(e.message)) throw e; });
 
 export const USER = {
   objectId: 'USRs000001',
