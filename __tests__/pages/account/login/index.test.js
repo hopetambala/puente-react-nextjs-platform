@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import {
+  render, screen, waitFor, within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 jest.mock('app/services/parse', () => ({
@@ -184,8 +186,9 @@ describe('Keyboard and assistive technology', () => {
 describe('Legal and version footer', () => {
   it('links the privacy policy', () => {
     render(<Login />);
-    expect(screen.getByRole('link', { name: 'privacy_policy' }))
-      .toHaveAttribute('href', 'https://www.puente-dr.org/privacy-policy/');
+    // In the card, not the brand column's footer, which a phone doesn't show.
+    const link = within(screen.getByRole('main')).getByRole('link', { name: 'privacy_policy' });
+    expect(link).toHaveAttribute('href', 'https://www.puente-dr.org/privacy-policy/');
   });
 
   it('shows the version it is given, read from package.json at build time', async () => {

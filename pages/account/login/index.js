@@ -64,8 +64,6 @@ function Login({ appVersion }) {
           {appVersion && <span>{`v${appVersion}`}</span>}
           {appVersion && <span aria-hidden="true">·</span>}
           <span>{t('login_license')}</span>
-          <span aria-hidden="true">·</span>
-          <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">{t('privacy_policy')}</a>
         </>
       )}
     >
@@ -117,6 +115,12 @@ function Login({ appVersion }) {
       </div>
 
       <p className={styles.hint}>{t('login_collect_hint')}</p>
+
+      <div className={styles.altLinks}>
+        <a className={styles.altLink} href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
+          {t('privacy_policy')}
+        </a>
+      </div>
 
       {/* Settings is behind both sign-in and the current language, so this is
           the only place someone who can't read it can change it. */}
