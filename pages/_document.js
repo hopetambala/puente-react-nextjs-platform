@@ -1,10 +1,10 @@
-import { ServerStyleSheets } from '@material-ui/core/styles';
 import { toBcp47 } from 'app/modules/i18n/languages';
-import theme from 'app/modules/theme';
 import Document, {
     Head, Html, Main, NextScript,
 } from 'next/document';
 import React from 'react';
+
+const THEME_COLOR = '#1b5fdb';
 
 export default class MyDocument extends Document {
   render() {
@@ -17,13 +17,14 @@ export default class MyDocument extends Document {
     return (
       <Html lang={toBcp47(locale)}>
         <Head>
-          {/* PWA primary color */}
-          <meta name="theme-color" content={theme.palette.primary.main} />
+          {/* Browser chrome colour: dlite 0.4.0 Puente action-primary (blue-600).
+              A literal because <meta> can't read a CSS custom property. */}
+          <meta name="theme-color" content={THEME_COLOR} />
           {/* dlite brand typefaces: Plus Jakarta Sans (body + headings in-app) · Source Serif 4 (marketing/editorial only) · Source Code Pro (mono) */}
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
           <link
-            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,500;1,400;1,500&family=Source+Code+Pro:wght@400;500;600&family=Roboto:wght@300;400;500;700&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,500;1,400;1,500&family=Source+Code+Pro:wght@400;500;600&display=swap"
             rel="stylesheet"
           />
         </Head>
@@ -61,22 +62,11 @@ MyDocument.getInitialProps = async (ctx) => {
   // 3. app.render
   // 4. page.render
 
-  // Render app and page and get the context of the page with collected side effects.
-  // resetServerContext();
-  const sheets = new ServerStyleSheets();
-  const originalRenderPage = ctx.renderPage;
-
-  ctx.renderPage = () => originalRenderPage({
-    enhanceApp: (App) => (props) => sheets.collect(<App {...props} />),
-  });
-
   const initialProps = await Document.getInitialProps(ctx);
 
   return {
     ...initialProps,
     // Surfaced as a plain prop so render() can set <Html lang>.
     locale: ctx.locale,
-    // Styles fragment is rendered after the app and page rendering finish.
-    styles: [...React.Children.toArray(initialProps.styles), sheets.getStyleElement()],
   };
 };

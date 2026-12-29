@@ -5,6 +5,7 @@
     "next/core-web-vitals",
     "plugin:react/recommended",
     "airbnb",
+    "plugin:jsx-a11y/strict",
     "plugin:storybook/recommended",
     "plugin:@typescript-eslint/recommended",
     "prettier"
@@ -25,6 +26,41 @@
     "react/prop-types": "warn",
     "react/function-component-definition": "warn",
     "react/jsx-no-bind": "warn",
+    // plugin:jsx-a11y/strict switches this rule OFF, and coming after airbnb
+    // it would silently undo airbnb's "error". It is how an icon-only button
+    // or an empty table-cell control gets caught, so restore airbnb's setting.
+    "jsx-a11y/control-has-associated-label": [
+      "error",
+      {
+        "labelAttributes": ["label"],
+        "controlComponents": [],
+        "ignoreElements": ["audio", "canvas", "embed", "input", "textarea", "tr", "video"],
+        "ignoreRoles": ["grid", "listbox", "menu", "menubar", "radiogroup", "row", "tablist", "toolbar", "tree", "treegrid"],
+        "depth": 5
+      }
+    ],
+    // A horizontally scrollable region (a wide table) has to take keyboard
+    // focus so it can be scrolled without a mouse (WCAG 2.1.1; axe
+    // scrollable-region-focusable). Allowed only with role="region", which
+    // also requires an accessible name.
+    "jsx-a11y/no-noninteractive-tabindex": [
+      "error",
+      { "tags": [], "roles": ["tabpanel", "region"], "allowExpressionValues": true }
+    ],
+    // Explicit roles on table elements are deliberate in a table that can be
+    // restyled into stacked cards: changing `display` on table elements drops
+    // their native semantics in some browsers (WebKit with VoiceOver).
+    "jsx-a11y/no-redundant-roles": [
+      "error",
+      { "nav": ["navigation"], "table": ["table"], "tr": ["row"], "th": ["columnheader"], "td": ["cell"] }
+    ],
+    // Same reason as no-redundant-roles above: jsx-a11y maps <td> to an
+    // interactive grid cell, so the explicit role="cell" a stackable table
+    // needs reads as a downgrade. airbnb's own allowance (tr) is kept.
+    "jsx-a11y/no-interactive-element-to-noninteractive-role": [
+      "error",
+      { "tr": ["none", "presentation"], "td": ["cell"], "canvas": ["img"] }
+    ],
     "jsx-a11y/anchor-is-valid": [
       "error",
       {
@@ -68,6 +104,35 @@
     "@typescript-eslint/no-shadow": "error"
   },
   "overrides": [
+    // ── jsx-a11y BASELINE ───────────────────────────────────────────────────
+    // Violations that existed when plugin:jsx-a11y/strict went in (PR 1a).
+    // Each was an inline eslint-disable before; they now live here, scoped to
+    // one file and one rule, downgraded to "warn" so `yarn lint` still prints
+    // them. A NEW violation anywhere, or another rule in these files, is an
+    // error. Each PR named below deletes its block; nothing is ever added.
+    {
+      // TODO(PR 5): RecordsTable becomes stacked cards with a real button to
+      // open a record; the skeleton and flag cells stop being bare <td>s.
+      "files": ["app/epics/DataCurationManager/RecordsTable/index.js"],
+      "rules": { "jsx-a11y/control-has-associated-label": "warn" }
+    },
+    {
+      // TODO(PR 5): form-manager's expand rows get aria-expanded and a real
+      // <table> layout; the empty spacer cell goes away.
+      "files": ["app/epics/FormManager/Table/ExpandableTableRow/index.js"],
+      "rules": { "jsx-a11y/control-has-associated-label": "warn" }
+    },
+    {
+      // TODO(PR 3): react-toastify and this Toast are replaced by the
+      // live-region Toast primitive, whose dismiss button is labelled directly.
+      "files": ["app/impacto-design-system/toast/index.js"],
+      "rules": { "jsx-a11y/control-has-associated-label": "warn" }
+    },
+    {
+      // TODO(PR 7): landing page links get real URLs, or stop being links.
+      "files": ["pages/index.js"],
+      "rules": { "jsx-a11y/anchor-is-valid": "warn" }
+    },
     {
       // The E2E harness is Node + Playwright dev tooling, not app code, and it
       // was linted by nothing at all until now: `next lint` only reads the
@@ -76,7 +141,8 @@
       // script. Left on they reported 85 warnings and 15 errors that nobody
       // could ever act on, which is exactly how a lint report stops being
       // read. Everything else here stays an error.
-      "files": ["e2e/**/*.mjs"],
+      // scripts/ is the same kind of Node dev tooling (yarn lint:css).
+      "files": ["e2e/**/*.mjs", "scripts/**/*.mjs"],
       "rules": {
         // The harness's whole report — every check, every failure diagnosis —
         // is stdout. console IS the interface in this directory.

@@ -1,5 +1,5 @@
 import Button from 'app/impacto-design-system/button';
-import Toast from 'app/impacto-design-system/toast';
+import { toast } from 'app/impacto-design-system/toast/notify';
 import offersResearchExport from 'app/modules/data-export/offersResearchExport';
 import {
     CustomData, EnvironmentalHealth, EvaluationMedical, SurveyData, Vitals,
@@ -8,7 +8,6 @@ import { loadOrganizationIdentity } from 'app/modules/organization';
 import { useTranslation } from 'next-i18next';
 import { Parse } from 'parse';
 import { useState } from 'react';
-import { toast } from 'react-toastify';
 
 // U+FEFF, written as the bytes EF BB BF: how Excel recognises a UTF-8 CSV.
 const UTF8_BOM = '\uFEFF';
@@ -78,7 +77,7 @@ export default function CSVButtonWrapper({ form, surveyingOrganization, shortCod
       // A header-only CSV is NOT blank: zero rows is a real answer, and the
       // aggregator emits those deliberately.
       if (CSVData === undefined || String(CSVData).trim() === '') {
-        toast(<Toast text={t('export_empty')} />);
+        toast({ text: t('export_empty') });
         return;
       }
       // The UTF-8 byte-order mark first: Windows Excel reads a CSV without it
@@ -94,7 +93,7 @@ export default function CSVButtonWrapper({ form, surveyingOrganization, shortCod
       // instead of retrying.
       // A 401 is a session that expired or was revoked: retrying can't help,
       // signing in again does.
-      toast(<Toast text={t(error && error.status === 401 ? 'export_signed_out' : 'export_failed')} isError />);
+      toast({ text: t(error && error.status === 401 ? 'export_signed_out' : 'export_failed'), isError: true });
     } finally {
       setLoading(null);
     }

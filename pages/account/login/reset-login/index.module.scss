@@ -1,22 +1,18 @@
-.paper {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background:
-      linear-gradient(
-        135deg,
-        var(--tk-dlite-primitive-color-blue-100) 0%,
-        var(--tk-dlite-primitive-color-neutral-100) 50%,
-        var(--tk-dlite-primitive-color-yellow-100) 100%
-      );
+/* The reset card. The page frame is AuthLayout's. */
+.heading {
+  margin: 0 0 var(--tk-dlite-semantic-spacing-lg);
+  font-family: var(--font-family-heading);
+  font-size: clamp(var(--tk-dlite-semantic-typography-size-700), 1.25rem + 2vw, var(--tk-dlite-semantic-typography-size-800));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
-.stack {
-    padding-bottom: var(--spacer-l);
+.form {
+  display: grid;
+  gap: var(--tk-dlite-semantic-spacing-lg);
 }
 
-// The card fits its content, so a paragraph would stretch it across the page.
 .outcome {
-    max-width: 380px;
+  margin: 0;
 }

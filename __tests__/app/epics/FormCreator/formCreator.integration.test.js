@@ -234,3 +234,46 @@ describe('updateObject cloud function', () => {
     ).rejects.toThrow();
   });
 });
+
+// ─── A form built without dragging (earmark: Form Creator round trip) ─────────
+// Add and Move up/down are the keyboard and tap path (WCAG 2.5.7). Their pure
+// helpers build the fields array; this publishes it the way Form Creator does
+// and reads it back the way an edit reloads it: same order, same keys, and the
+// "Hide this question in Puente Collect" flag (active: false) intact.
+
+describe('Form Creator round trip without drag', () => {
+  // eslint-disable-next-line global-require
+  const { addBlock, moveBlock } = require('../../../../app/epics/FormCreator/_utils');
+
+  it('publishes the order Add and Move produced, and reloads it unchanged', async () => {
+    const palette = {
+      number: { id: 'p-number', textKey: 'form_creator_type_number', fieldType: 'numberInput' },
+      text: { id: 'p-text', textKey: 'form_creator_type_text', fieldType: 'input' },
+      single: { id: 'p-single', textKey: 'form_creator_type_single_select', fieldType: 'select' },
+    };
+    let fields = [];
+    fields = addBlock(fields, palette.text);
+    fields = addBlock(fields, palette.number);
+    fields = addBlock(fields, palette.single);
+    // Questions as a coordinator fills them in.
+    fields = fields.map((f, i) => ({
+      ...f, label: ['Name', 'Age', 'Water source'][i], formikKey: ['Name', 'Age', 'Water source'][i], active: true,
+    }));
+    fields = moveBlock(fields, fields[2].id, -2); // Water source to the top
+    fields = fields.map((f) => (f.label === 'Age' ? { ...f, active: false } : f)); // hidden in Collect
+
+    const { objectId } = await Parse.Cloud.run('postObjectsToClass', {
+      parseClass: 'FormSpecificationsV2',
+      localObject: {
+        fields, name: 'Household visit', organizations: ['Example Health Trust'], customForm: true, class: '', typeOfForm: ['Custom'],
+      },
+    }, { useMasterKey: true });
+
+    const saved = await new Parse.Query('FormSpecificationsV2').get(objectId, { useMasterKey: true });
+    const reloaded = saved.get('fields');
+    expect(reloaded.map((f) => f.formikKey)).toEqual(['Water source', 'Name', 'Age']);
+    expect(reloaded.map((f) => f.fieldType)).toEqual(['select', 'input', 'numberInput']);
+    expect(reloaded.find((f) => f.formikKey === 'Age').active).toBe(false);
+    expect(new Set(reloaded.map((f) => f.id)).size).toBe(3);
+  });
+});

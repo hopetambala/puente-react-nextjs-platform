@@ -13,8 +13,9 @@ jest.mock('app/modules/user/useCurrentUser', () => ({
   default: jest.fn(() => ({ organization: 'hook-org' })),
 }));
 jest.mock('app/epics/FormCreator', () => jest.fn(() => <div data-testid="form-creator-epic" />));
+const mockAppShell = jest.fn(({ children }) => <div>{children}</div>);
 jest.mock('app/impacto-design-system', () => ({
-  AppShell: ({ children }) => <div>{children}</div>,
+  AppShell: (props) => mockAppShell(props),
 }));
 jest.mock('next-i18next/serverSideTranslations', () => ({
   serverSideTranslations: jest.fn(() => Promise.resolve({})),
@@ -30,5 +31,14 @@ describe('Reactive user', () => {
       expect.objectContaining({ user: expect.objectContaining({ organization: 'hook-org' }) }),
       expect.anything(),
     );
+  });
+});
+
+// Design review C8: the page was full-bleed, so its heading sat flush against
+// the sidebar while every other page had a margin.
+describe('Page frame', () => {
+  it('keeps the page padding every other route has', () => {
+    render(<FormCreatorPage />);
+    expect(mockAppShell).toHaveBeenCalledWith(expect.not.objectContaining({ fullBleed: true }));
   });
 });

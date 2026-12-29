@@ -13,8 +13,11 @@ import userEvent from '@testing-library/user-event';
 // CTA in the app loses its visual meaning.
 
 jest.mock('app/impacto-design-system/icon', () => jest.fn(() => null));
+// Passes other attributes through, as the real Link does.
 jest.mock('app/impacto-design-system/Link', () =>
-  jest.fn(({ href, children, className }) => <a href={href} className={className}>{children}</a>));
+  jest.fn(({
+    href, children, className, 'aria-label': ariaLabel,
+  }) => <a href={href} className={className} aria-label={ariaLabel}>{children}</a>));
 jest.mock('app/impacto-design-system/spinner', () =>
   jest.fn(() => <div data-testid="spinner" />));
 jest.mock('app/impacto-design-system/text', () =>
@@ -110,5 +113,25 @@ describe('type', () => {
   it('can be a submit button', () => {
     render(<Button text="Sign in" type="submit" />);
     expect(screen.getByRole('button', { name: 'Sign in' })).toHaveAttribute('type', 'submit');
+  });
+});
+
+// A row of identical buttons ("Deactivate" on every member) needs each one to
+// say whose it is. The name must contain the words shown (WCAG 2.5.3), so a
+// voice-control user can still say what they see.
+describe('Button — accessibleName', () => {
+  it('names a button beyond its visible text', () => {
+    render(<Button text="Deactivate" accessibleName="Deactivate Ada Lovelace" onClick={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Deactivate Ada Lovelace' })).toHaveTextContent('Deactivate');
+  });
+
+  it('names a link the same way', () => {
+    render(<Button text="Open" href="/forms" accessibleName="Open Household visit" />);
+    expect(screen.getByRole('link', { name: 'Open Household visit' })).toBeInTheDocument();
+  });
+
+  it('keeps the visible text as the name when none is given', () => {
+    render(<Button text="Deactivate" onClick={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Deactivate' })).not.toHaveAttribute('aria-label');
   });
 });

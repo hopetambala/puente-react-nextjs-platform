@@ -1,14 +1,21 @@
-import { Card, Page, Text } from 'app/impacto-design-system';
+import { AuthLayout, Spinner } from 'app/impacto-design-system';
 import { verifyAccountWithToken } from 'app/modules/user';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useEffect, useState } from 'react';
 
-function Verify() {
+import styles from '../index.module.scss';
+
+/**
+ * /account/verify/redirect?objectId=…: the link in the sign-up email. Verifies
+ * the account, then moves on to /account/verify. A link that didn't work is
+ * said, in the reader's language, instead of leaving "Hold On" up forever.
+ */
+function VerifyRedirect() {
   const { t } = useTranslation('common');
   const router = useRouter();
-
   // The sign-up email puts a one-time token in this field, not an account id.
   const { objectId: token } = router.query;
   const [hasFailed, setHasFailed] = useState(false);
@@ -26,20 +33,23 @@ function Verify() {
   }, [router.isReady, token]);
 
   return (
-    <Page>
-      <Card padding="extraLarge">
-        {hasFailed
-          ? <div role="alert"><Text text={t('account_verify_failed')} /></div>
-          : <Text text={t('account_hold_on')} element="h1" />}
-      </Card>
-    </Page>
+    <AuthLayout title={t('account_hold_on')}>
+      <h1 className={styles.heading}>{t('account_hold_on')}</h1>
+      {hasFailed ? (
+        <>
+          <p role="alert" className={styles.body}>{t('account_verify_failed')}</p>
+          <Link href="/account/login" passHref>
+            <a className={styles.link}>{t('account_back_to_sign_in')}</a>
+          </Link>
+        </>
+      ) : <Spinner />}
+    </AuthLayout>
   );
 }
 
-export default Verify;
+export default VerifyRedirect;
 
-// Without this the page ships no catalog, so every `t()` under it — the shell's
-// navigation included — renders its own key instead of a word.
+// Without this the page ships no catalog, so every `t()` renders its own key.
 export async function getStaticProps({ locale }) {
   return { props: { ...(await serverSideTranslations(locale ?? 'eng', ['common'])) } };
 }

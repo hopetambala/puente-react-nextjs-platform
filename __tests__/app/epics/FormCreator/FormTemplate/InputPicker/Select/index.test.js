@@ -306,15 +306,14 @@ describe('Select block — copy', () => {
 
   // Both of these built an English sentence around a number with a template
   // literal, which no translator can reorder.
+  // Now the labels of their fields rather than headings above unlabelled ones.
   it('interpolates the option number rather than concatenating it', () => {
     renderType('select');
-    expect(screen.getByRole('heading', { name: 'form_creator_option_n(n=1)' })).toBeInTheDocument();
+    expect(screen.getByLabelText('form_creator_option_n(n=1)')).toBeInTheDocument();
   });
 
-  it('interpolates the option number into the follow-up question heading', () => {
+  it('interpolates the option number into the follow-up question label', () => {
     renderType('select', { text: true, textQuestion: '' });
-    expect(
-      screen.getByRole('heading', { name: 'form_creator_followup_question_n(n=1)' }),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText('form_creator_followup_question_n(n=1)')).toBeInTheDocument();
   });
 });

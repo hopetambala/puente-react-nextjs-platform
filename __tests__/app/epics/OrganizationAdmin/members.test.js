@@ -54,7 +54,7 @@ describe('MembersPanel', () => {
     const onSetOrgAdmin = jest.fn().mockResolvedValue({});
     renderPanel({ onSetOrgAdmin });
 
-    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_promote' }));
+    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_promote Ada Lovelace' }));
 
     expect(onSetOrgAdmin).toHaveBeenCalledWith({ userId: 'u1', isAdmin: true });
   });
@@ -63,16 +63,18 @@ describe('MembersPanel', () => {
     const onSetOrgAdmin = jest.fn().mockResolvedValue({});
     renderPanel({ members: [member({ isOrgAdmin: true })], onSetOrgAdmin });
 
-    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_demote' }));
+    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_demote Ada Lovelace' }));
 
     expect(onSetOrgAdmin).toHaveBeenCalledWith({ userId: 'u1', isAdmin: false });
   });
 
-  it('deactivates a member', () => {
+  it('deactivates a member once the admin confirms', () => {
     const onSetUserActive = jest.fn().mockResolvedValue({});
     renderPanel({ onSetUserActive });
 
-    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_deactivate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_deactivate Ada Lovelace' }));
+    expect(onSetUserActive).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'org_admin_deactivate_action' }));
 
     expect(onSetUserActive).toHaveBeenCalledWith({ userId: 'u1', active: false });
   });
@@ -81,7 +83,7 @@ describe('MembersPanel', () => {
     const onSetUserActive = jest.fn().mockResolvedValue({});
     renderPanel({ members: [member({ deactivated: true })], onSetUserActive });
 
-    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_reactivate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_reactivate Ada Lovelace' }));
 
     expect(onSetUserActive).toHaveBeenCalledWith({ userId: 'u1', active: true });
   });
@@ -94,7 +96,7 @@ describe('MembersPanel', () => {
     );
     renderPanel({ members: [member({ isOrgAdmin: true })], onSetOrgAdmin });
 
-    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_demote' }));
+    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_demote Ada Lovelace' }));
 
     expect(await screen.findByTestId('member-error-u1'))
       .toHaveTextContent('Cannot demote the last admin');
@@ -113,5 +115,44 @@ describe('MembersPanel', () => {
     renderPanel({ members: [], unavailable: false });
 
     expect(screen.getByTestId('members-empty')).toBeInTheDocument();
+  });
+});
+
+// Design review C17 / X12: every member row had a filled red Deactivate, five
+// alarms on a page of five, and one click locked a person out.
+describe('MembersPanel — deactivation', () => {
+  it('names whose button each one is', () => {
+    renderPanel({ members: [member(), member({ objectId: 'u2', firstname: 'Grace', lastname: 'Hopper' })] });
+    expect(screen.getByRole('button', { name: 'org_admin_member_deactivate Grace Hopper' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'org_admin_member_promote Grace Hopper' })).toBeInTheDocument();
+  });
+
+  it('keeps Deactivate quiet: not a red button on every row', () => {
+    renderPanel();
+    expect(screen.getByRole('button', { name: 'org_admin_member_deactivate Ada Lovelace' }).className).not.toMatch(/danger/);
+  });
+
+  it('asks before deactivating, and Cancel changes nothing', () => {
+    const onSetUserActive = jest.fn();
+    renderPanel({ onSetUserActive });
+    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_deactivate Ada Lovelace' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('org_admin_deactivate_confirm');
+    fireEvent.click(screen.getByRole('button', { name: 'action_cancel' }));
+    expect(onSetUserActive).not.toHaveBeenCalled();
+  });
+
+  it('reactivates without asking: it gives access back', () => {
+    const onSetUserActive = jest.fn().mockResolvedValue({});
+    renderPanel({ members: [member({ deactivated: true })], onSetUserActive });
+    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_reactivate Ada Lovelace' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onSetUserActive).toHaveBeenCalled();
+  });
+
+  it('says a refusal out loud', async () => {
+    const onSetOrgAdmin = jest.fn().mockRejectedValue(new Error('Cannot demote the last admin.'));
+    renderPanel({ members: [member({ isOrgAdmin: true })], onSetOrgAdmin });
+    fireEvent.click(screen.getByRole('button', { name: 'org_admin_member_demote Ada Lovelace' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cannot demote the last admin');
   });
 });

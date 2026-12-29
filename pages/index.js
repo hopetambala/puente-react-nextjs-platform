@@ -46,10 +46,13 @@ export async function getStaticProps() {
 export default function Homepage({ appVersion }) {
   return (
     <div className={styles.page}>
+      {/* The first stop: this page has no app shell, so it carries its own
+          skip link and <main> (WCAG 2.4.1). */}
+      <a href="#main" className={styles.skipLink}>Skip to content</a>
       {/* ── top nav ── */}
-      <nav className={styles.nav}>
+      <header>
+      <nav className={styles.nav} aria-label="Puente">
         <Link href="/" passHref>
-          {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
           <a className={styles.navBrand}>
             <div className={styles.navBrandMark}>P</div>
             <span className={styles.navBrandName}>Puente</span>
@@ -57,13 +60,14 @@ export default function Homepage({ appVersion }) {
         </Link>
         <div className={styles.navLinks}>
           <Link href="/account/login" passHref>
-            {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
             <a className={styles.navLink}>Sign in to Manage →</a>
           </Link>
           <a href="https://apps.apple.com/us/app/puente-collect/id1362371696" target="_blank" rel="noreferrer" className={styles.navLink}>Download Collect</a>
         </div>
       </nav>
+      </header>
 
+      <main id="main">
       {/* ── hero ── */}
       <section className={styles.hero}>
         <div className={styles.container}>
@@ -81,7 +85,6 @@ export default function Homepage({ appVersion }) {
               </p>
               <div className={styles.heroCta}>
                 <Link href="/account/login" passHref>
-                  {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
                   <a className={`${styles.btn} ${styles.btnPrimary}`}>Open Puente Manage →</a>
                 </Link>
                 <a href="https://apps.apple.com/us/app/puente-collect/id1362371696" target="_blank" rel="noreferrer" className={`${styles.btn} ${styles.btnGhost}`}>Download Collect</a>
@@ -92,7 +95,9 @@ export default function Homepage({ appVersion }) {
               </div>
             </div>
 
-            <div className={styles.heroIllustration}>
+            {/* Decorative mock screens: their figures are illustration, not data,
+                so screen readers skip them. */}
+            <div className={styles.heroIllustration} aria-hidden="true">
               <div className={styles.heroIllustrationInner}>
                 {/* dashboard window mock */}
                 <div className={styles.previewWindow}>
@@ -184,7 +189,9 @@ export default function Homepage({ appVersion }) {
               <div className={styles.pillarNum}>02 / Collect</div>
               <div className={`${styles.pillarIcon} ${styles.pillarIconCollect}`}>C</div>
               <div className={styles.pillarTitle}>The surveyor</div>
-              <div className={styles.pillarPlatform} style={{ color: 'var(--tk-dlite-primitive-color-yellow-700)' }}>Works in Collect · iOS & Android</div>
+              {/* Yellow text failed contrast (and the brand keeps yellow for
+                  fields, never text): the platform label reads like the others. */}
+              <div className={styles.pillarPlatform}>Works in Collect · iOS & Android</div>
               <p className={styles.pillarBody}>
                 Picks up a phone, runs the survey door-to-door, captures households even when
                 there&apos;s no signal. Syncs the moment they&apos;re back online.
@@ -230,7 +237,7 @@ export default function Homepage({ appVersion }) {
                 </div>
                 <h3 className={styles.moduleTitle}>{m.title}</h3>
                 <p className={styles.moduleDesc}>{m.desc}</p>
-                <a href={m.link} className={styles.moduleLink}>{m.linkLabel}</a>
+                {m.link && <a href={m.link} className={styles.moduleLink}>{m.linkLabel}</a>}
               </div>
             ))}
           </div>
@@ -253,7 +260,7 @@ export default function Homepage({ appVersion }) {
               <div className={styles.companionFeatures}>
                 {COMPANION_FEATURES.map((f) => (
                   <div key={f.title} className={styles.companionFeature}>
-                    <div className={styles.companionFeatureIcon}>{f.icon}</div>
+                    <div className={styles.companionFeatureIcon} aria-hidden="true">{f.icon}</div>
                     <div className={styles.companionFeatureText}>
                       <span className={styles.companionFeatureTitle}>{f.title}</span>
                       <span className={styles.companionFeatureDesc}>{f.desc}</span>
@@ -281,7 +288,7 @@ export default function Homepage({ appVersion }) {
               </div>
             </div>
 
-            <div className="cl-dlite-flex cl-dlite-justify-center">
+            <div className="cl-dlite-flex cl-dlite-justify-center" aria-hidden="true">
               <div className={styles.phoneLarge}>
                 <div className={styles.phoneLargeTitle}>Home</div>
                 <div className={styles.phoneLargeWelcome}>Welcome back, Yolanda</div>
@@ -351,7 +358,6 @@ export default function Homepage({ appVersion }) {
           </p>
           <div className={styles.ctaButtons}>
             <Link href="/account/login" passHref>
-              {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
               <a className={`${styles.btn} ${styles.btnPrimary}`}>Sign in to Manage</a>
             </Link>
             <a href={DOCS_URL} className={`${styles.btn} ${styles.btnGhost} ${styles.ctaBtnGhost}`}>
@@ -360,6 +366,8 @@ export default function Homepage({ appVersion }) {
           </div>
         </div>
       </section>
+
+      </main>
 
       {/* ── footer ── */}
       <footer className={styles.footer}>
@@ -376,7 +384,7 @@ export default function Homepage({ appVersion }) {
               </p>
             </div>
             <div>
-              <h5 className={styles.footerColTitle}>Product</h5>
+              <h2 className={styles.footerColTitle}>Product</h2>
               <ul className={styles.footerLinks}>
                 {[
                   { label: 'Collect', href: 'https://apps.apple.com/us/app/puente-collect/id1362371696' },
@@ -396,7 +404,7 @@ export default function Homepage({ appVersion }) {
               </ul>
             </div>
             <div>
-              <h5 className={styles.footerColTitle}>Resources</h5>
+              <h2 className={styles.footerColTitle}>Resources</h2>
               <ul className={styles.footerLinks}>
                 {[
                   { label: 'Documentation', href: DOCS_URL },
@@ -417,7 +425,7 @@ export default function Homepage({ appVersion }) {
               </ul>
             </div>
             <div>
-              <h5 className={styles.footerColTitle}>Organization</h5>
+              <h2 className={styles.footerColTitle}>Organization</h2>
               <ul className={styles.footerLinks}>
                 {[
                   { label: 'puente-dr.org', href: 'https://www.puente-dr.org/', external: true },
