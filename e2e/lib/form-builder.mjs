@@ -1,4 +1,8 @@
+import { readFileSync } from 'fs';
+
 import { sweepProgress } from './harness-lib.mjs';
+
+const catalog = JSON.parse(readFileSync(new URL('../../public/locales/eng/common.json', import.meta.url), 'utf8'));
 
 /**
  * Driving the Form Creator's block palette.
@@ -24,8 +28,8 @@ import { sweepProgress } from './harness-lib.mjs';
  * sweep cannot drift apart — they did once already, and the copies disagreeing
  * is what let a stale wait survive in one file after being fixed in another.
  *
- * "SurveyData" is one of the four BUILT-IN form names, hardcoded in a local
- * const in app/epics/FormManager/index.js. It is not organization data, so no
+ * This is one of the four BUILT-IN forms' names, read from the English catalog
+ * so a rewording can't strand the suites. It is not organization data, so no
  * rename or deletion in the database can move it. And it renders only inside
  * that component's `!loading` branch, which is what makes waiting on it mean
  * "the custom-form fetch has settled" rather than merely "a page appeared".
@@ -39,12 +43,16 @@ import { sweepProgress } from './harness-lib.mjs';
  * so this signal means "settled", not "succeeded". A suite that counts rows
  * after it cannot tell an empty organization from a broken request.
  */
-export const MANAGER_LOADED = { text: /SurveyData/ };
+export const MANAGER_LOADED = { text: new RegExp(`^${catalog.data_curation_source_eval_medical}$`) };
 
 /** Drag handles, in palette order, with their visible labels. */
 export async function paletteBlocks(page) {
   return page.locator('[data-rbd-drag-handle-draggable-id]')
-    .evaluateAll((ns) => ns.map((n, i) => ({ index: i, label: n.innerText.replace(/\s+/g, ' ').trim() })));
+    // The palette's handle is an icon named by aria-label; a canvas block's is text.
+    .evaluateAll((ns) => ns.map((n, i) => ({
+      index: i,
+      label: (n.getAttribute('aria-label') || n.innerText).replace(/\s+/g, ' ').trim(),
+    })));
 }
 
 /**
@@ -58,13 +66,10 @@ export async function addBlock(page, nameRe, { steps = 2 } = {}) {
   const count = await handles.count();
   if (count === 0) throw new Error('No drag handles found — the block palette did not render.');
 
-  let target = null;
-  let label = '';
-  for (let i = 0; i < count; i += 1) {
-    const text = (await handles.nth(i).innerText()).replace(/\s+/g, ' ').trim();
-    if (nameRe.test(text)) { target = handles.nth(i); label = text; break; }
-  }
-  if (!target) throw new Error(`No palette block matching ${nameRe}. Available: ${(await paletteBlocks(page)).map((b) => b.label).join(' | ')}`);
+  const blocks = await paletteBlocks(page);
+  const found = blocks.find((b) => nameRe.test(b.label));
+  const target = found && handles.nth(found.index);
+  if (!target) throw new Error(`No palette block matching ${nameRe}. Available: ${blocks.map((b) => b.label).join(' | ')}`);
 
   await target.focus();
   await page.keyboard.press('Space');
@@ -78,7 +83,7 @@ export async function addBlock(page, nameRe, { steps = 2 } = {}) {
   }
   await page.keyboard.press('Space');
   await page.waitForLoadState('networkidle').catch(() => {});
-  return label;
+  return found.label;
 }
 
 /**
