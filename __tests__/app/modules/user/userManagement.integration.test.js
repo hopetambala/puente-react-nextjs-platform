@@ -41,10 +41,10 @@ describe('signup cloud function', () => {
     const result = await Parse.Cloud.run(
       'signup',
       {
-        username: 'mgmt_alice',
+        phonenumber: 'mgmt_alice',
         password: 'password123',
-        email: 'mgmt_alice@example.com',
-        name: 'Alice Test',
+        firstname: 'Alice',
+        lastname: 'Test',
         organization: 'puente-dr',
       },
       { useMasterKey: true },
@@ -56,7 +56,7 @@ describe('signup cloud function', () => {
   it('persists the user so they can subsequently log in', async () => {
     await Parse.Cloud.run(
       'signup',
-      { username: 'mgmt_bob', password: 'bobpass456', email: 'mgmt_bob@example.com' },
+      { phonenumber: 'mgmt_bob', password: 'bobpass456' },
       { useMasterKey: true },
     );
 
@@ -65,19 +65,21 @@ describe('signup cloud function', () => {
     await Parse.User.logOut();
   });
 
-  it('stores optional fields (name, organization) on the user', async () => {
+  it('stores the name and organization fields the register page sends', async () => {
     const result = await Parse.Cloud.run(
       'signup',
       {
-        username: 'mgmt_carol',
+        phonenumber: 'mgmt_carol',
         password: 'carolpass',
-        name: 'Carol Test',
+        firstname: 'Carol',
+        lastname: 'Test',
         organization: 'test-org',
       },
       { useMasterKey: true },
     );
 
-    expect(result.name).toBe('Carol Test');
+    expect(result.firstname).toBe('Carol');
+    expect(result.lastname).toBe('Test');
     expect(result.organization).toBe('test-org');
   });
 });
@@ -90,7 +92,7 @@ describe('retrieveUserByObjectId cloud function', () => {
     // Create a user to retrieve
     const created = await Parse.Cloud.run(
       'signup',
-      { username: 'mgmt_retrieve', password: 'pass123', email: 'mgmt_r@example.com' },
+      { phonenumber: 'mgmt_retrieve', password: 'pass123' },
       { useMasterKey: true },
     );
 
@@ -122,7 +124,7 @@ describe('updateUser cloud function', () => {
   it('patches the specified fields and returns updated user JSON', async () => {
     const created = await Parse.Cloud.run(
       'signup',
-      { username: 'mgmt_update', password: 'pass123', name: 'Original Name' },
+      { phonenumber: 'mgmt_update', password: 'pass123', name: 'Original Name' },
       { useMasterKey: true },
     );
 
@@ -142,7 +144,7 @@ describe('updateUser cloud function', () => {
   it('preserves fields not included in the update', async () => {
     const created = await Parse.Cloud.run(
       'signup',
-      { username: 'mgmt_preserve', password: 'pass123', name: 'Keep This', organization: 'keep-org' },
+      { phonenumber: 'mgmt_preserve', password: 'pass123', name: 'Keep This', organization: 'keep-org' },
       { useMasterKey: true },
     );
 
@@ -167,7 +169,7 @@ describe('queryUser cloud function', () => {
   it('returns the user JSON for a matching username', async () => {
     await Parse.Cloud.run(
       'signup',
-      { username: 'mgmt_query', password: 'pass123' },
+      { phonenumber: 'mgmt_query', password: 'pass123' },
       { useMasterKey: true },
     );
 
@@ -199,7 +201,7 @@ describe('deleteUser cloud function', () => {
   it('returns { deleted: true } and the objectId', async () => {
     const created = await Parse.Cloud.run(
       'signup',
-      { username: 'mgmt_delete', password: 'pass123' },
+      { phonenumber: 'mgmt_delete', password: 'pass123' },
       { useMasterKey: true },
     );
 
@@ -216,7 +218,7 @@ describe('deleteUser cloud function', () => {
   it('the user is gone from Parse after deletion', async () => {
     const created = await Parse.Cloud.run(
       'signup',
-      { username: 'mgmt_gone', password: 'pass123' },
+      { phonenumber: 'mgmt_gone', password: 'pass123' },
       { useMasterKey: true },
     );
 

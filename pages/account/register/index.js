@@ -1,21 +1,21 @@
 import { yupResolver } from '@hookform/resolvers';
 import {
-    Button,
-    FormInput,
-    Stack,
-    Text,
-    Toast,
+  AuthLayout,
+  Button,
+  FormInput,
+  Stack,
 } from 'app/impacto-design-system';
-import FormSelectAutoComplete from 'app/impacto-design-system/form-controls/select-autocomplete';
+import FormSelect from 'app/impacto-design-system/form-controls/select';
+import { toast } from 'app/impacto-design-system/toast/notify';
 import { loadOrganizations, selectedOrganizationName } from 'app/modules/organization';
 import { retrieveSignUpFunction } from 'app/modules/user';
+import { authErrorKey } from 'app/modules/user/authErrors';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { Parse } from 'parse';
 import { useEffect, useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 
 import styles from './index.module.scss';
@@ -42,7 +42,8 @@ export function buildRegisterSchema(t) {
       .required(t('register_error_email_required')),
     // This read 'Password is required' — a copy-paste that told people their
     // phone number was a password. Nothing tested the schema, so nothing caught it.
-    phonenumber: yup.string().matches(phoneRegExp, t('register_error_phone')),
+    // Optional: an empty field is no phone number, not a malformed one.
+    phonenumber: yup.string().matches(phoneRegExp, { message: t('register_error_phone'), excludeEmptyString: true }),
     password: yup.string().required(t('register_error_password')),
     passwordconfirmation: yup.string()
       .oneOf([yup.ref('password'), null], t('register_error_password_match')),
@@ -78,37 +79,22 @@ function Register() {
   const { handleSubmit, errors } = methods;
 
   const onSubmit = async (user) => {
-    // The picker yields a react-select option object; signup stores
-    // String(organization), so an object lands as "[object Object]".
+    // The picker (a native select) submits the organization's name. Normalized
+    // anyway: signup stores String(organization), so an option object would
+    // land as "[object Object]".
     const payload = {
       ...user,
       organization: selectedOrganizationName(user.organization),
     };
     await retrieveSignUpFunction(payload, notificationType).then(() => {
       router.push('/quick-start');
-    }).catch((e) => toast(
-      <Toast text={`${e.message}`} isError />,
-    ));
+    }).catch((e) => toast({ text: t(authErrorKey(e)), isError: true }));
   };
 
   return (
-    <div className={styles.auth}>
-      {/* ── left column: brand ── */}
-      <div className={styles.left} data-testid="auth-brand">
-        <div className={styles.leftBrand}>
-          {/* Brand mark and product name — not copy, never translated. */}
-          <div className={styles.leftBrandMark}>P</div>
-          <span className={styles.leftBrandName}>Puente</span>
-        </div>
-      </div>
-
-      {/* ── right column: form ── */}
-      <div className={styles.right} data-testid="auth-form">
-        <div className={styles.card}>
-          <Stack isVertical spacing="medium">
-            <Text text={t('register_heading')} element="h2" />
-            <Text text={t('register_required_note')} element="p" />
-          </Stack>
+    <AuthLayout title={t('register_heading')}>
+          <h1 className={styles.heading}>{t('register_heading')}</h1>
+          <p className={styles.requiredNote}>{t('register_required_note')}</p>
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <FormProvider {...methods}>
             <Stack isVertical className={styles.stack}>
@@ -127,16 +113,14 @@ function Register() {
               {organizations.unavailable ? (
                 // Text takes a fixed prop list and does not forward data-* or
                 // arbitrary attributes, so the test hook lives on the wrapper.
-                <div data-testid="organization-unavailable">
-                  <Text
-                    element="p"
-                    color="red"
-                    text={t('register_org_unavailable')}
-                  />
-                </div>
+                // An alert, so it is announced when it replaces the picker
+                // (WCAG 4.1.3), not only seen.
+                <p data-testid="organization-unavailable" role="alert" className={styles.unavailable}>
+                  {t('register_org_unavailable')}
+                </p>
               ) : (
                 <>
-                  <FormSelectAutoComplete
+                  <FormSelect
                     name="organization"
                     label={t('register_field_organization')}
                     required
@@ -232,9 +216,7 @@ function Register() {
             />
           </Stack>
           </form>
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }
 

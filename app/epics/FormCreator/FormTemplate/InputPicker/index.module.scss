@@ -1,23 +1,65 @@
 .block {
-    box-sizing: border-box;
-    border-radius: var(--tk-dlite-semantic-border-radius-md);
-    background-color: var(--tk-dlite-primitive-color-white);
-    border: 1px solid var(--tk-dlite-semantic-color-action-primary);
-    box-shadow: var(--tk-dlite-semantic-elevation-medium);
-    margin: var(--tk-dlite-semantic-spacing-300)
+  box-sizing: border-box;
+  margin: var(--tk-dlite-semantic-spacing-sm) 0;
+  padding: var(--tk-dlite-semantic-spacing-xs) var(--tk-dlite-semantic-spacing-sm) var(--tk-dlite-semantic-spacing-sm);
+  border: 1px solid var(--tk-dlite-semantic-color-border-control);
+  border-radius: var(--tk-dlite-semantic-border-radius-md);
+  background-color: var(--tk-dlite-semantic-color-surface-base);
+  box-shadow: var(--tk-dlite-semantic-elevation-medium);
+}
+
+// Drag handle, then Move up / Move down: the two ways to reorder, side by side.
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-dlite-semantic-spacing-xxs);
+}
+
+.dragHandle,
+.moveButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tk-dlite-semantic-sizing-target-comfortable);
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+  padding: 0;
+  border: 0;
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
+  background: none;
+  color: var(--tk-dlite-semantic-color-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--tk-dlite-semantic-color-background);
+    color: var(--tk-dlite-semantic-color-text-primary);
+  }
 }
 
 .dragHandle {
-    cursor: grab;
-    opacity: 0.4;
-    padding: var(--tk-dlite-semantic-spacing-100);
-    user-select: none;
+  cursor: grab;
+  user-select: none;
 
-    &:hover {
-        opacity: 0.8;
-    }
+  &:active {
+    cursor: grabbing;
+  }
+}
 
-    &:active {
-        cursor: grabbing;
-    }
+// Pushed to the far end of the toolbar, away from the reorder controls.
+.settingsButton {
+  margin-inline-start: auto;
+}
+
+.moveButtons {
+  display: inline-flex;
+  gap: var(--tk-dlite-semantic-spacing-xxs);
+}
+
+// At an end: still focusable (focus stays put), visibly unavailable.
+.moveButton[aria-disabled='true'] {
+  color: var(--tk-dlite-semantic-color-text-tertiary);
+  cursor: not-allowed;
+
+  &:hover {
+    background: none;
+  }
 }

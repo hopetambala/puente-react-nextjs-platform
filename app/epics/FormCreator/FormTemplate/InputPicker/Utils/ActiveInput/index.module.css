@@ -1,0 +1,21 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-dlite-semantic-spacing-sm);
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+  margin-top: var(--tk-dlite-semantic-spacing-xs);
+}
+
+/* At least 24px, the target minimum (WCAG 2.5.8). */
+.box {
+  flex-shrink: 0;
+  width: var(--tk-dlite-semantic-sizing-target-min);
+  height: var(--tk-dlite-semantic-sizing-target-min);
+  margin: 0;
+  accent-color: var(--tk-dlite-semantic-color-action-primary);
+}
+
+.label {
+  color: var(--tk-dlite-semantic-color-text-primary);
+  cursor: pointer;
+}

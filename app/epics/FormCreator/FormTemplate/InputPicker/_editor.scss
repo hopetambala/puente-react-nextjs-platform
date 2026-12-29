@@ -1,0 +1,70 @@
+// Shared by every question editor in the form builder (Input, Select, Header,
+// Geolocation, Loop). One copy: the five had drifted, and every one drew its
+// fields with no border at all (WCAG 1.4.11 needs a visible boundary).
+
+.element {
+  margin-top: var(--tk-dlite-semantic-spacing-xs);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--tk-dlite-semantic-typography-size-300);
+  font-weight: 700;
+  color: var(--tk-dlite-semantic-color-text-primary);
+}
+
+.fieldLabel {
+  display: block;
+  margin: var(--tk-dlite-semantic-spacing-sm) 0 var(--tk-dlite-semantic-spacing-xxs);
+  font-size: var(--tk-dlite-semantic-typography-size-200);
+  font-weight: 600;
+  color: var(--tk-dlite-semantic-color-text-secondary);
+}
+
+// Font size from the global input rule (16px on touch); focus ring global.
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+  padding: 0 var(--tk-dlite-semantic-spacing-sm);
+  border: 1px solid var(--tk-dlite-semantic-color-border-control);
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
+  background: var(--tk-dlite-semantic-color-surface-base);
+  font-family: var(--font-family);
+  color: var(--tk-dlite-semantic-color-text-primary);
+}
+
+.input::placeholder {
+  color: var(--tk-dlite-semantic-color-text-tertiary);
+}
+
+// The design system's danger Button already draws it red.
+.remove {
+  flex-shrink: 0;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-dlite-semantic-spacing-sm);
+  margin-top: var(--tk-dlite-semantic-spacing-xs);
+}
+
+.option {
+  padding-inline-start: var(--tk-dlite-semantic-spacing-sm);
+  border-inline-start: 2px solid var(--tk-dlite-semantic-color-border);
+}
+
+.error {
+  margin: var(--tk-dlite-semantic-spacing-sm) 0 0;
+  padding: var(--tk-dlite-semantic-spacing-xs) var(--tk-dlite-semantic-spacing-sm);
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
+  background: var(--tk-dlite-semantic-color-feedback-danger-bg);
+  color: var(--tk-dlite-semantic-color-feedback-danger-active);
+}
+
+.repeatList {
+  margin: 0;
+  padding-inline-start: var(--tk-dlite-semantic-spacing-lg);
+}

@@ -2,10 +2,8 @@ import Badge from './badge';
 import Button from './button';
 import Card from './card';
 import CardAlt from './card-alt';
-import CardGroup from './card-group';
 import EmptyState from './empty-state';
 import FormInput from './form-controls/input';
-import RadioGroup from './form-controls/radio-group';
 import Icon from './icon';
 import LanguageSwitcher from './language-switcher';
 import Link from './Link';
@@ -22,13 +20,16 @@ import Toast from './toast';
 import Tooltip from './tooltip';
 
 export { AppShell, PageHeader } from './AppShell';
+export { default as AuthLayout } from './auth-layout';
+export { default as Sheet } from './sheet';
+export { dismiss, toast } from './toast/notify';
+export { default as ToastRegion } from './toast/ToastRegion';
 
 export {
   Badge,
   Button,
   Card,
   CardAlt,
-  CardGroup,
   EmptyState,
   FormInput,
   Icon,
@@ -37,7 +38,6 @@ export {
   Modal,
   Page,
   Panel,
-  RadioGroup,
   SegmentedControl,
   Skeleton,
   Spinner,

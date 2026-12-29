@@ -1,7 +1,7 @@
 import Billing from 'app/epics/Billing/Billing';
 import { loadBilling } from 'app/epics/Billing/loadBilling';
 import RateCardPanel from 'app/epics/Billing/RateCardPanel';
-import { AppShell } from 'app/impacto-design-system';
+import { AppShell, PageHeader } from 'app/impacto-design-system';
 import {
   getRateCard, listInvoices, myOrganizationAccess, setOrganizationBilling, updateRateCard,
 } from 'app/modules/cloud-code';
@@ -28,6 +28,7 @@ export default function BillingPage() {
   const [isStaff, setIsStaff] = useState(null);
   const [data, setData] = useState(null);
   const [card, setCard] = useState(null);
+  const [cardLoading, setCardLoading] = useState(true);
 
   useEffect(() => {
     let ignore = false;
@@ -39,14 +40,25 @@ export default function BillingPage() {
       if (!staff) router.push('/');
       else {
         setData(await loadBilling({ Parse, listInvoices }));
-        setCard(await getRateCard());
+        // A failed read leaves the card null, which the panel says it could
+        // not read. It was uncaught: the rejection escaped the effect.
+        setCard(await getRateCard().catch(() => null));
+        setCardLoading(false);
       }
     }
     check();
     return () => { ignore = true; };
   }, [router]);
 
-  if (!isStaff) return null;
+  // Checking access, or redirecting someone who isn't staff: say so rather
+  // than render nothing (design review X13).
+  if (!isStaff) {
+    return (
+      <AppShell breadcrumb={[t('billing_title')]}>
+        <p role="status">{t('billing_checking_access')}</p>
+      </AppShell>
+    );
+  }
 
   return (
     // `breadcrumb` is REQUIRED, and TopBar maps over it - passing `title`
@@ -54,6 +66,7 @@ export default function BillingPage() {
     // (reading 'map')". The component tests mocked the design system away, so
     // they never touched the shell; only driving the real page found it.
     <AppShell breadcrumb={[t('billing_title')]}>
+      <PageHeader title={t('billing_title')} />
       {data ? (
         <>
           <Billing
@@ -69,6 +82,7 @@ export default function BillingPage() {
           />
           <RateCardPanel
             card={card}
+            loading={cardLoading}
             onSave={async (next) => {
               await updateRateCard(next);
               setCard(await getRateCard());
@@ -76,9 +90,7 @@ export default function BillingPage() {
           />
         </>
       ) : (
-        // Never null: `children` is required, and a null child is the second
-        // propType violation this page was emitting.
-        <span />
+        <p role="status">{t('billing_loading')}</p>
       )}
     </AppShell>
   );

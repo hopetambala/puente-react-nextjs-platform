@@ -25,18 +25,54 @@ jest.mock('app/impacto-design-system', () => ({
   ),
   EmptyState: ({ message }) => <p data-testid="empty-state">{message}</p>,
   PageHeader: ({ title, actions }) => <div data-testid="page-header"><h1>{title}</h1>{actions}</div>,
-  Toast: ({ message }) => message ? <div data-testid="toast">{message}</div> : null,
+  Sheet: ({
+    open, onClose, title, children,
+  }) => (open ? (
+    <div role="dialog" aria-label={title}>
+      {children}
+      <button type="button" onClick={onClose}>sheet-close</button>
+    </div>
+  ) : null),
+  Modal: ({ open, text, actionText, action, handleClose }) => (open ? (
+    <div role="dialog">
+      <p>{text}</p>
+      <button type="button" onClick={action}>{actionText}</button>
+      <button type="button" onClick={handleClose}>modal-cancel</button>
+    </div>
+  ) : null),
 }));
 
+// Desktop by default; the narrow-layout tests switch it.
+let mockWide = true;
+jest.mock('app/impacto-design-system/hooks/useMinWidth', () => () => mockWide);
+
+const mockToast = jest.fn();
+jest.mock('app/impacto-design-system/toast/notify', () => ({ toast: (o) => mockToast(o) }));
+
 // Heavy sub-components — render nothing; only the epic's own logic is under test
+// FormBlocks exposes Add as buttons, the way the real palette does.
 jest.mock('app/epics/FormCreator/FormBlocks', () =>
-  jest.fn(() => null));
+  jest.fn(({ items, onAdd }) => (
+    <div>
+      {items.map((item) => (
+        <button key={item.textKey} type="button" onClick={() => onAdd(item)}>{`palette-add ${item.textKey}`}</button>
+      ))}
+    </div>
+  )));
 
 // FormTemplate captures onSelectBlock so tests can simulate a user clicking a block
 let capturedOnSelectBlock = null;
+let capturedOnMove = null;
+let capturedOnOpenDetails;
+let capturedFormItems = [];
 jest.mock('app/epics/FormCreator/FormTemplate', () =>
-  jest.fn(({ onSelectBlock }) => {
+  jest.fn(({
+    onSelectBlock, onMove, formItems, onOpenDetails,
+  }) => {
     capturedOnSelectBlock = onSelectBlock;
+    capturedOnMove = onMove;
+    capturedOnOpenDetails = onOpenDetails;
+    capturedFormItems = formItems;
     return null;
   }));
 
@@ -634,5 +670,110 @@ describe('Allow research export', () => {
     await userEvent.click(screen.getByText('form_creator_publish'));
     await waitFor(() => expect(updateObject).toHaveBeenCalled());
     expect(savedObject(updateObject)).not.toHaveProperty('allowResearchExport');
+  });
+});
+
+// ─── Building without dragging (WCAG 2.5.7) ─────────────────────────────────
+describe('FormCreator — add and move without dragging', () => {
+  const { act } = require('@testing-library/react');
+
+  it('adds a palette block to the end of the form and says so', async () => {
+    render(<FormCreator context={makeContext()} user={mockUser} />);
+    await userEvent.click(screen.getByRole('button', { name: 'palette-add form_creator_type_number' }));
+    expect(capturedFormItems.map((i) => i.fieldType)).toEqual(['numberInput']);
+    expect(screen.getByTestId('builder-announcement')).toHaveTextContent('form_creator_block_added');
+  });
+
+  it('moves a question and says where it went', async () => {
+    // Two saved questions with their own ids (the uuid mock repeats itself).
+    const fields = [
+      { id: 'q1', fieldType: 'input', label: 'Name' },
+      { id: 'q2', fieldType: 'input', label: 'Age' },
+    ];
+    render(<FormCreator context={makeContext({ action: 'edit', data: { name: 'F', fields } })} user={mockUser} />);
+    act(() => capturedOnMove('q2', -1));
+    expect(capturedFormItems.map((i) => i.id)).toEqual(['q2', 'q1']);
+    expect(screen.getByTestId('builder-announcement')).toHaveTextContent('form_creator_block_moved');
+  });
+});
+
+// ─── Header actions (design review C8, X12) ─────────────────────────────────
+describe('FormCreator — reset and publish', () => {
+  it('keeps Reset quiet: not the red, first action in the row', () => {
+    render(<FormCreator context={makeContext()} user={mockUser} />);
+    const reset = screen.getByRole('button', { name: 'form_creator_reset' });
+    expect(reset).not.toHaveAttribute('data-intent', 'danger');
+    const header = screen.getByTestId('page-header');
+    const buttons = Array.from(header.querySelectorAll('button')).map((b) => b.textContent);
+    expect(buttons[buttons.length - 1]).toBe('form_creator_publish');
+  });
+
+  it('asks before clearing the form, and Cancel keeps it', async () => {
+    render(<FormCreator context={makeContext({ action: 'edit', data: { name: 'Lecturas', fields: [] } })} user={mockUser} />);
+    await userEvent.click(screen.getByRole('button', { name: 'form_creator_reset' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('form_creator_reset_confirm');
+    await userEvent.click(screen.getByRole('button', { name: 'modal-cancel' }));
+    expect(screen.getByDisplayValue('Lecturas')).toBeInTheDocument();
+  });
+
+  it('clears the form once the reset is confirmed', async () => {
+    render(<FormCreator context={makeContext({ action: 'edit', data: { name: 'Lecturas', fields: [] } })} user={mockUser} />);
+    await userEvent.click(screen.getByRole('button', { name: 'form_creator_reset' }));
+    await userEvent.click(screen.getByRole('button', { name: 'form_creator_reset_action' }));
+    expect(screen.queryByDisplayValue('Lecturas')).not.toBeInTheDocument();
+  });
+
+  // A failed publish was a console.log: the form looked saved and wasn't.
+  it('says so, and keeps the form, when publishing fails', async () => {
+    postObjectsToClass.mockRejectedValueOnce(new Error('offline'));
+    render(<FormCreator context={makeContext()} user={mockUser} />);
+    await userEvent.type(screen.getByLabelText('form_creator_form_name'), 'Lecturas');
+    await userEvent.click(screen.getByRole('button', { name: 'form_creator_publish' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('form_creator_publish_failed');
+    expect(screen.getByDisplayValue('Lecturas')).toBeInTheDocument();
+  });
+
+  it('announces a published form through the shared toast', async () => {
+    render(<FormCreator context={makeContext()} user={mockUser} />);
+    await userEvent.click(screen.getByRole('button', { name: 'form_creator_publish' }));
+    await waitFor(() => expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ text: 'form_creator_success' })));
+  });
+});
+
+// Below xl the side panel stacks under the canvas, so an Inspector there would
+// open a screen away from the question being edited. It opens as a sheet, and
+// only from the question's own Settings button: selecting follows focus, and a
+// modal sheet popping over the field someone just tapped into would block it.
+describe('FormCreator — Inspector on a narrow screen', () => {
+  const { act } = require('@testing-library/react');
+  beforeEach(() => { mockWide = false; });
+  afterEach(() => { mockWide = true; });
+
+  it('does not open a sheet just because a question got focus', () => {
+    render(<FormCreator context={makeContext()} user={mockUser} />);
+    act(() => capturedOnSelectBlock({ id: 'q1', label: 'Age', formikKey: 'Age' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it("opens the Inspector in a sheet from the question's Settings", () => {
+    render(<FormCreator context={makeContext()} user={mockUser} />);
+    act(() => capturedOnOpenDetails({ id: 'q1', label: 'Age', formikKey: 'Age' }));
+    expect(screen.getByRole('dialog', { name: 'form_creator_inspector' })).toContainElement(screen.getByTestId('inspector-panel'));
+  });
+
+  it('closes the sheet and keeps the page', async () => {
+    render(<FormCreator context={makeContext()} user={mockUser} />);
+    act(() => capturedOnOpenDetails({ id: 'q1', label: 'Age', formikKey: 'Age' }));
+    await userEvent.click(screen.getByRole('button', { name: 'sheet-close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('offers no Settings buttons on a wide screen, where the Inspector is docked', () => {
+    mockWide = true;
+    render(<FormCreator context={makeContext()} user={mockUser} />);
+    expect(capturedOnOpenDetails).toBeUndefined();
+    act(() => capturedOnSelectBlock({ id: 'q1', label: 'Age', formikKey: 'Age' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByTestId('inspector-panel')).toBeInTheDocument();
   });
 });
