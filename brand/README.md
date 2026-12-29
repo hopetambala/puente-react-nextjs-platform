@@ -10,7 +10,7 @@
 - [Brand vision](BRAND_VISION.md): why today's Manage feels borrowed, the system, the neighbourhood check, the ledger of keep, change and retire, and what's next.
 - [Voice](voice.md): rules, writing in three languages, the Yes/No table, the glossary, surface names.
 - [Colour palette](color-palette.md), [mark concepts](logo-concepts.md), [first-round guidelines](guidelines.md) and [outward lines](marketing-ideas.md).
-- [Illustration](illustration.md): how the website's scenes were made, the style, the rules for new ones, and the first two drawn for Manage in [illustrations/](illustrations/).
+- [Illustration](illustration.md): the method for Manage's scenes. How the website's were made, what Manage's are for and where they may appear, the parts (colours, hills, houses, pins, people, objects), the rules, a step-by-step from brief to product, and briefs for the scenes still to draw. The first two are in [illustrations/](illustrations/).
 - References: [peer tools](references/peer-tools.md), [type shortlist](references/free-font-shortlist.md), [sources](references/sources.md), and [Puente's logo](references/puente-logo-black.png) as a reference only (redraw from the master vector).
 
 The structure follows the method of Hope's Altadena Bagel Co. brand brief: a brief, a vision that argues one direction and supersedes the rest, creative direction, references, and a ledger.

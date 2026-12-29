@@ -3,6 +3,7 @@ import {
   AppShell, Button, Card, FormInput, LanguageSwitcher, Modal, PageHeader, Spinner,
 } from 'app/impacto-design-system';
 import { toast } from 'app/impacto-design-system/toast/notify';
+import { isRealOrganizationName } from 'app/modules/organization';
 import {
   retrieveCurrentUserAsyncFunction,
   retrieveSignInFunction,
@@ -128,7 +129,11 @@ function Management() {
                     staff action. Text, not a <label>: there is no input. */}
                 <div className={styles.readOnly}>
                   <span className={styles.readOnlyLabel}>{t('register_field_organization')}</span>
-                  <p className={styles.readOnlyValue}>{stored.organization}</p>
+                  <p className={styles.readOnlyValue}>
+                    {isRealOrganizationName(stored.organization)
+                      ? stored.organization
+                      : t('account_organization_unset')}
+                  </p>
                   <p className={styles.readOnlyNote} data-testid="organization-change-note">
                     {t('account_org_change_note')}
                   </p>
