@@ -7,6 +7,7 @@ import {
 } from 'app/impacto-design-system';
 import FormSelect from 'app/impacto-design-system/form-controls/select';
 import { toast } from 'app/impacto-design-system/toast/notify';
+import { PRIVACY_POLICY_URL } from 'app/modules/legal';
 import { loadOrganizations, selectedOrganizationName } from 'app/modules/organization';
 import { retrieveSignUpFunction } from 'app/modules/user';
 import { authErrorKey } from 'app/modules/user/authErrors';
@@ -216,6 +217,11 @@ function Register() {
             />
           </Stack>
           </form>
+      <p className={styles.legal}>
+        <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
+          {t('privacy_policy')}
+        </a>
+      </p>
     </AuthLayout>
   );
 }

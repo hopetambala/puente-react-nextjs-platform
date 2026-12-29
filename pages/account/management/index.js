@@ -45,15 +45,14 @@ export function buildManagementSchema(t) {
 function Management() {
   const { t } = useTranslation('common');
   const router = useRouter();
-  const { objectId } = router.query;
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const schema = useMemo(() => buildManagementSchema(t), [t]);
   const methods = useForm({ resolver: yupResolver(schema) });
   const { reset, handleSubmit, getValues, errors } = methods;
 
-  // The URL's objectId if present, otherwise the signed-in user. With neither
-  // (it is a public route), go to sign-in instead of spinning forever.
-  const userId = objectId || retrieveCurrentUserAsyncFunction()?.id;
+  // Always the signed-in person's own account, whatever the URL says. Signed
+  // out, go to sign-in instead of spinning forever.
+  const userId = retrieveCurrentUserAsyncFunction()?.id;
   const {
     account: stored, errorKey, retry,
   } = useAccount(userId, [...EDITABLE, 'organization']);

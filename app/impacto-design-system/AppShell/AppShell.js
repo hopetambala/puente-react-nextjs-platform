@@ -25,6 +25,7 @@ function deriveActiveRoute(pathname) {
   if (pathname.startsWith('/forms/form-manager')) return 'forms';
   if (pathname.startsWith('/data/data-curation')) return 'data';
   if (pathname.startsWith('/account/management')) return 'settings';
+  if (pathname.startsWith('/organization-admin')) return 'organization-admin';
   return null;
 }
 

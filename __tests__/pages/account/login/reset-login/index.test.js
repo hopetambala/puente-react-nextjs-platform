@@ -24,24 +24,14 @@ jest.mock('next-i18next/serverSideTranslations', () => ({
 jest.mock('next/head', () => function MockHead({ children }) {
   return <div data-testid="head">{children}</div>;
 });
-jest.mock('app/impacto-design-system/toast/notify', () => ({ toast: jest.fn() }));
-jest.mock('app/modules/user', () => ({
-  queryUser: jest.fn(),
-  retrieveSignOutFunction: jest.fn().mockResolvedValue(),
-}));
-jest.mock('app/modules/cloud-code', () => ({ sendMessage: jest.fn() }));
+jest.mock('app/modules/user', () => ({ requestPasswordReset: jest.fn() }));
 
-const { queryUser, retrieveSignOutFunction } = require('app/modules/user');
-const { sendMessage } = require('app/modules/cloud-code');
-const { toast } = require('app/impacto-design-system/toast/notify');
+const { requestPasswordReset } = require('app/modules/user');
 const ResetLogin = require('pages/account/login/reset-login').default;
-
-const USER = { objectId: 'USR1', firstname: 'Ada', email: 'ada@example.org' };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  queryUser.mockResolvedValue(USER);
-  sendMessage.mockResolvedValue({});
+  requestPasswordReset.mockResolvedValue({ ok: true });
 });
 
 describe('Reset login — page structure', () => {
@@ -71,7 +61,7 @@ describe('Reset login — email only', () => {
   });
 });
 
-describe('Reset login — submitting (queryUser → sendMessage contract)', () => {
+describe('Reset login — submitting (requestPasswordReset contract)', () => {
   const field = () => screen.getByLabelText(/Phone Number or Email Address/);
 
   it('explains an empty field in the reader\'s language and sends nothing', async () => {
@@ -79,27 +69,40 @@ describe('Reset login — submitting (queryUser → sendMessage contract)', () =
     await userEvent.click(screen.getByRole('button', { name: 'Send reset email' }));
     await waitFor(() => expect(field()).toHaveAttribute('aria-invalid', 'true'));
     expect(field()).toHaveAccessibleDescription('Enter your email or phone number.');
-    expect(queryUser).not.toHaveBeenCalled();
+    expect(requestPasswordReset).not.toHaveBeenCalled();
   });
 
-  it('looks the account up, by phone number too, and sends the reset by email, then confirms', async () => {
+  it('asks for a reset email with what the person typed, a phone number too', async () => {
     render(<ResetLogin />);
     await userEvent.type(field(), '8095550100{enter}');
-    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith(USER, 'email'));
-    expect(queryUser).toHaveBeenCalledWith('8095550100');
-    expect(toast).toHaveBeenCalledWith({ text: 'Request Sent!' });
+    await waitFor(() => expect(requestPasswordReset).toHaveBeenCalledWith('8095550100'));
   });
 
-  it('signs out and explains a failure in the reader\'s language, not Parse\'s', async () => {
-    queryUser.mockRejectedValueOnce(Object.assign(new Error('Object not found.'), { code: 101 }));
+  // The server gives one answer for every request, so the page does too: where
+  // to look, and what to do if the account has no email. It stays on the page,
+  // because it is the instructions for the next step.
+  it('says where to look and who to ask, in the page', async () => {
     render(<ResetLogin />);
-    await userEvent.type(field(), 'nobody@example.org{enter}');
-    await waitFor(() => expect(toast).toHaveBeenCalledWith({
-      text: "That email, phone number or password isn't right. Check them and try again.",
-      isError: true,
-    }));
-    expect(retrieveSignOutFunction).toHaveBeenCalled();
-    expect(sendMessage).not.toHaveBeenCalled();
+    await userEvent.type(field(), '8095550100{enter}');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('If this account has an email address, a reset link is on its way.'));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('says it was not sent when the request fails, not in Parse\'s English', async () => {
+    requestPasswordReset.mockRejectedValueOnce(new Error('XMLHttpRequest failed'));
+    render(<ResetLogin />);
+    await userEvent.type(field(), '8095550100{enter}');
+    expect(await screen.findByRole('alert')).toHaveTextContent("The request wasn't sent. Check your connection and try again.");
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('drops the last answer while a new request is being sent', async () => {
+    render(<ResetLogin />);
+    await userEvent.type(field(), '8095550100{enter}');
+    await waitFor(() => expect(screen.getByRole('status')).not.toBeEmptyDOMElement());
+    requestPasswordReset.mockReturnValueOnce(new Promise(() => {}));
+    await userEvent.type(field(), '1{enter}');
+    await waitFor(() => expect(screen.getByRole('status')).toBeEmptyDOMElement());
   });
 });
 

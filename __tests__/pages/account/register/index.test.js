@@ -297,6 +297,14 @@ describe('form semantics', () => {
   });
 });
 
+describe('Legal', () => {
+  it('links the privacy policy', () => {
+    render(<Register />);
+    expect(screen.getByRole('link', { name: 'Privacy Policy' }))
+      .toHaveAttribute('href', 'https://www.puente-dr.org/privacy-policy/');
+  });
+});
+
 
 // ─── The shared signed-out frame and its errors (overhaul PR 4) ─────────────
 describe('Register — page structure', () => {

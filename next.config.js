@@ -9,6 +9,10 @@ module.exports = withImages({
   // system. It reported green over a dead `else if` in the Form Creator.
   eslint: { dirs: ['pages', 'app'] },
   async redirects() {
-    return [];
+    return [
+      // Reset emails link to Parse's own page now, so the old one is gone. An
+      // old link lands where the person can ask for a new one.
+      { source: '/account/reset', destination: '/account/login/reset-login', permanent: false },
+    ];
   },
 });

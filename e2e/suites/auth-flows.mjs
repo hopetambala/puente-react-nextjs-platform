@@ -1,5 +1,5 @@
 /**
- * Auth flows: sign-in, register, reset-login, account details, verify and
+ * Auth flows: sign-in, register, reset-login, old reset links, verify and
  * account deactivation, in English and Spanish, at a phone (375) and a desktop
  * (1440) width.
  *
@@ -40,6 +40,8 @@ const GRACE = {
   email: 'grace@example.org',
 };
 const TYPED_PASSWORD = 'Example-pass-42';
+// What a sign-up email's link carries: a one-time token, never an account id.
+const LINK_TOKEN = 'exampleLinkToken0123456789';
 
 // ── Small helpers ───────────────────────────────────────────────────────────
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -308,8 +310,7 @@ const EXPECTED_NET = /status of (400|404)|Failed to load resource|net::ERR_/i;
       console.log('  reset-login');
       await s.go('/account/login/reset-login', { role: 'heading', name: exactly(c.account_reset_title) }, `open reset-login ${at}`);
       {
-        const queryUser = await stub(page, fn('queryUser'), (r) => json(r, 200, { result: GRACE }));
-        const sendMessage = await stub(page, fn('sendMessage'), (r) => json(r, 200, { result: 'sent' }));
+        const reset = await stub(page, fn('requestPasswordReset'), (r) => json(r, 200, { result: { ok: true } }));
         try {
           // Email only: no channel choice, and no text message to pick.
           const radios = await page.getByRole('radio').count();
@@ -319,63 +320,34 @@ const EXPECTED_NET = /status of (400|404)|Failed to load resource|net::ERR_/i;
 
           await page.getByLabel(starts(c.account_reset_field)).fill(GRACE.username);
           await page.keyboard.press('Enter');
-          const toast = page.getByRole('region', { name: exactly(c.notifications_label) })
-            .getByRole('status').filter({ hasText: c.account_reset_sent });
-          const announced = await holds(expect(toast).toBeVisible({ timeout: 15000 }));
-          await s.check(`reset-login: the success toast is announced in the notifications status region ${at}`, announced,
-            announced ? c.account_reset_sent : 'no status with the catalog text');
-          const sent = sendMessage.calls[0] ?? {};
-          await s.check(`reset-login: Enter sends the reset by email ${at}`,
-            queryUser.calls[0]?.username === GRACE.username && sent.restParamsData?.path === 'email',
-            `queryUser(${JSON.stringify(queryUser.calls[0]?.username)}), sendMessage path=${JSON.stringify(sent.restParamsData?.path)}`);
-        } finally { await queryUser.off(); await sendMessage.off(); }
+          const status = page.getByRole('main').getByRole('status').filter({ hasText: c.account_reset_sent_body });
+          const announced = await holds(expect(status).toBeVisible({ timeout: 15000 }));
+          await s.check(`reset-login: what to do next is announced and stays in the page ${at}`, announced,
+            announced ? 'status shown' : 'no status with the catalog text');
+          await s.check(`reset-login: Enter asks the server for a reset with what was typed ${at}`,
+            reset.calls.length === 1 && reset.calls[0].username === GRACE.username,
+            `${reset.calls.length} call(s), username=${JSON.stringify(reset.calls[0]?.username)}`);
+        } finally { await reset.off(); }
       }
 
-      // ── 4. ACCOUNT DETAILS (/account/reset?objectId=…) ───────────────────
-      console.log('  account details');
       {
-        const lookup = await stub(page, fn('retrieveUserByObjectId'), (r) => json(r, 200, { result: parseUserObject(GRACE) }));
-        const update = await stub(page, fn('updateUser'), (r, body) => json(r, 200, { result: { ...GRACE, ...body.userObject } }));
-        const login = await stub(page, LOGIN, (r) => json(r, 200, loginBody(GRACE)));
+        const reset = await stub(page, fn('requestPasswordReset'), (r) => json(r, 400, { code: 141, error: 'Example failure' }));
         try {
-          await s.go(`/account/reset?objectId=${GRACE.objectId}`, { label: starts(c.register_field_first_name) }, `open account details ${at}`);
-          const prefills = [
-            [c.register_field_first_name, GRACE.firstname],
-            [c.register_field_last_name, GRACE.lastname],
-            [c.register_field_organization, GRACE.organization],
-            [c.register_field_phone, GRACE.phonenumber],
-            [c.register_field_email, GRACE.email],
-          ];
-          const wrong = [];
-          for (const [label, value] of prefills) {
-            const field = page.getByLabel(starts(label));
-            if (!await holds(expect(field).toHaveValue(value, { timeout: 10000 }))) {
-              wrong.push(`${label}=${JSON.stringify(await field.inputValue().catch(() => null))}`);
-            }
-          }
-          await s.check(`account details: fields are prefilled from the link's account ${at}`,
-            wrong.length === 0 && lookup.calls[0]?.objectId === GRACE.objectId,
-            wrong.length ? wrong.join('; ') : `retrieveUserByObjectId(${lookup.calls[0]?.objectId})`);
-
-          const pw = page.getByLabel(starts(c.register_field_password));
-          const type = await pw.getAttribute('type').catch(() => null);
-          await s.check(`account details: the new password input is type=password ${at}`, type === 'password', `type=${type}`);
-
-          await pw.fill(TYPED_PASSWORD);
-          await page.getByRole('button', { name: exactly(c.continue) }).click();
-          const landed = await waitPath('/quick-start');
-          const upd = update.calls[0] ?? {};
-          await s.check(`account details: submit sends updateUser for the link's account ${at}`,
-            update.calls.length === 1 && upd.objectId === GRACE.objectId && upd.userObject?.password === TYPED_PASSWORD
-              && upd.userObject?.email === GRACE.email,
-            `${update.calls.length} call(s), objectId=${upd.objectId}`);
-          const li = login.calls[0] ?? {};
-          await s.check(`account details: then signs in with the typed password ${at}`,
-            login.calls.length === 1 && li.username === GRACE.username && li.password === TYPED_PASSWORD,
-            `${login.calls.length} /login request(s), username=${JSON.stringify(li.username)}, typed password sent=${li.password === TYPED_PASSWORD}`);
-          await s.check(`account details: and goes to /quick-start ${at}`, landed, new URL(page.url()).pathname);
-        } finally { await lookup.off(); await update.off(); await login.off(); }
+          let shown = false;
+          await s.withExpectedErrors(EXPECTED_NET, async () => {
+            await page.getByLabel(starts(c.account_reset_field)).fill(GRACE.username);
+            await page.keyboard.press('Enter');
+            shown = await holds(expect(alertWith(c.account_reset_failed)).toBeVisible({ timeout: 15000 }));
+          });
+          await s.check(`reset-login: a request that failed says so ${at}`, shown, `alert=${shown}`);
+        } finally { await reset.off(); }
       }
+
+      // ── 4. OLD RESET LINKS (/account/reset) ──────────────────────────────
+      console.log('  old reset links');
+      await s.go(`/account/reset?objectId=${GRACE.objectId}`, { role: 'heading', name: exactly(c.account_reset_title) }, `open an old reset link ${at}`);
+      await s.check(`old reset link: lands on the page that asks for a new one ${at}`,
+        onPath('/account/login/reset-login'), new URL(page.url()).pathname);
 
       // ── 5. VERIFY / VERIFY-REDIRECT ──────────────────────────────────────
       console.log('  verify');
@@ -394,31 +366,30 @@ const EXPECTED_NET = /status of (400|404)|Failed to load resource|net::ERR_/i;
         await holds(expect(alertWith(c.account_verify_missing_body)).toBeVisible({ timeout: 10000 })), c.account_verify_missing_title);
 
       {
-        const update = await stub(page, fn('updateUser'), (r) => json(r, 200, { result: { ...GRACE, adminVerified: true } }));
+        const verify = await stub(page, fn('verifyAccountWithToken'), (r) => json(r, 200, { result: { ok: true } }));
         try {
-          await s.go(`/account/verify/redirect?objectId=${GRACE.objectId}`, { role: 'heading' }, `open verify-redirect ${at}`);
+          await s.go(`/account/verify/redirect?objectId=${LINK_TOKEN}`, { role: 'heading' }, `open verify-redirect ${at}`);
           const arrived = await waitPath('/account/verify');
           const query = new URL(page.url()).searchParams.get('objectId');
           const shown = arrived && await holds(expect(page.getByRole('status').filter({ hasText: c.account_verified_title })).toBeVisible({ timeout: 10000 }));
-          const u = update.calls[0] ?? {};
-          await s.check(`verify-redirect: admin verification marks the account and shows verified ${at}`,
-            update.calls.length >= 1 && u.objectId === GRACE.objectId && u.userObject?.adminVerified === true && shown && query === GRACE.objectId,
-            `${update.calls.length} updateUser call(s); ended on ${new URL(page.url()).pathname}${new URL(page.url()).search}`);
-        } finally { await update.off(); }
+          await s.check(`verify-redirect: the emailed link's token verifies the account and shows verified ${at}`,
+            verify.calls.length >= 1 && verify.calls[0].token === LINK_TOKEN && shown && query === LINK_TOKEN,
+            `${verify.calls.length} verifyAccountWithToken call(s); ended on ${new URL(page.url()).pathname}`);
+        } finally { await verify.off(); }
       }
 
       {
-        const update = await stub(page, fn('updateUser'), (r) => json(r, 400, { code: 141, error: 'Example failure' }));
+        const verify = await stub(page, fn('verifyAccountWithToken'), (r) => json(r, 400, { code: 141, error: 'Example failure' }));
         try {
           let shown = false;
           await s.withExpectedErrors(EXPECTED_NET, async () => {
-            await s.go(`/account/verify/redirect?objectId=${GRACE.objectId}`, { role: 'heading', name: exactly(c.account_hold_on) }, `open verify-redirect (failing) ${at}`);
-            shown = await holds(expect(alertWith(c.auth_error_generic)).toBeVisible({ timeout: 15000 }));
+            await s.go(`/account/verify/redirect?objectId=${LINK_TOKEN}`, { role: 'heading', name: exactly(c.account_hold_on) }, `open verify-redirect (failing) ${at}`);
+            shown = await holds(expect(alertWith(c.account_verify_failed)).toBeVisible({ timeout: 15000 }));
           });
-          await s.check(`verify-redirect: a failed admin verification shows the alert instead of hanging ${at}`,
+          await s.check(`verify-redirect: a link that no longer works shows the alert instead of hanging ${at}`,
             shown && onPath('/account/verify/redirect'),
-            `${update.calls.length} updateUser call(s); alert=${shown}; on ${new URL(page.url()).pathname}`);
-        } finally { await update.off(); }
+            `${verify.calls.length} verifyAccountWithToken call(s); alert=${shown}; on ${new URL(page.url()).pathname}`);
+        } finally { await verify.off(); }
       }
 
       // ── 6. ACCOUNT SETTINGS: DEACTIVATION ────────────────────────────────

@@ -6,6 +6,7 @@ import {
   LanguageSwitcher,
 } from 'app/impacto-design-system';
 import { toast } from 'app/impacto-design-system/toast/notify';
+import { PRIVACY_POLICY_URL } from 'app/modules/legal';
 import { retrieveSignInFunction } from 'app/modules/user';
 import { authErrorKey } from 'app/modules/user/authErrors';
 import parseService from 'app/services/parse';
@@ -13,10 +14,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import PropTypes from 'prop-types';
 import { useEffect, useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
+import packageJson from '../../../package.json';
 import styles from './index.module.scss';
 
 // Built from the catalog, so an empty field is explained in the reader's
@@ -26,7 +29,7 @@ const buildSchema = (t) => yup.object().shape({
   passwordV: yup.string().required(t('login_error_password_required')),
 });
 
-function Login() {
+function Login({ appVersion }) {
   const { t } = useTranslation('common');
   const router = useRouter();
   const schema = useMemo(() => buildSchema(t), [t]);
@@ -58,8 +61,8 @@ function Login() {
       tagline={t('login_tagline')}
       footer={(
         <>
-          <span>v0.1.2</span>
-          <span aria-hidden="true">·</span>
+          {appVersion && <span>{`v${appVersion}`}</span>}
+          {appVersion && <span aria-hidden="true">·</span>}
           <span>{t('login_license')}</span>
         </>
       )}
@@ -113,6 +116,12 @@ function Login() {
 
       <p className={styles.hint}>{t('login_collect_hint')}</p>
 
+      <div className={styles.altLinks}>
+        <a className={styles.altLink} href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
+          {t('privacy_policy')}
+        </a>
+      </div>
+
       {/* Settings is behind both sign-in and the current language, so this is
           the only place someone who can't read it can change it. */}
       <LanguageSwitcher className={styles.languageSwitcher} />
@@ -123,9 +132,19 @@ function Login() {
 export async function getStaticProps({ locale }) {
   return {
     props: {
+      // Read at build time, like the landing page, instead of a typed number.
+      appVersion: packageJson.version,
       ...(await serverSideTranslations(locale, ['common'])),
     },
   };
 }
+
+Login.defaultProps = {
+  appVersion: null,
+};
+
+Login.propTypes = {
+  appVersion: PropTypes.string,
+};
 
 export default Login;

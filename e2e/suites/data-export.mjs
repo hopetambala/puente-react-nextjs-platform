@@ -41,7 +41,7 @@ const PRE_EXISTING = /supplied to `Stack`|headerActions|does not recognize the/;
   await s.withExpectedErrors(PRE_EXISTING, async () => {
     await s.go('/forms/form-manager', MANAGER_LOADED, 'open Form Manager');
 
-    const row = s.page.locator('tr', { hasText: /SurveyData/ }).first();
+    const row = s.page.locator('tr', { hasText: /People Records/ }).first();
     const exportBtn = row.getByRole('button', { name: /export/i }).first();
     await s.check('the SurveyData row offers an Export action', await exportBtn.count() > 0);
 
@@ -53,7 +53,7 @@ const PRE_EXISTING = /supplied to `Stack`|headerActions|does not recognize the/;
 
     // An export is slow and out-of-process. The button must not look idle while
     // it runs, or it gets clicked four more times — four more aggregator jobs.
-    const busy = await s.page.locator('tr', { hasText: /SurveyData/ })
+    const busy = await s.page.locator('tr', { hasText: /People Records/ })
       .evaluate((n) => /export(ing)?…|loading|please wait/i.test(n.innerText)
         || !!n.querySelector('[aria-busy="true"], [role="progressbar"]'))
       .catch(() => false);

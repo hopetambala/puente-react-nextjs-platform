@@ -92,6 +92,7 @@ describe('FormMarketplace — copy', () => {
       expect(screen.getByTestId('empty-state')).toHaveTextContent('form_marketplace_empty');
     });
   });
+
 });
 
 // Design review X13: a failed load left the spinner up forever (the promise

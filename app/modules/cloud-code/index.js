@@ -15,7 +15,6 @@ import {
   retrievePuenteFormModifications,
   retrieveUniqueListOfOrganizations,
 } from './custom-data-retrieval';
-import sendMessage from './messaging';
 import {
   createOrganization,
   editOrganizationAliases,
@@ -49,7 +48,6 @@ export {
   retrieveCustomData,
   retrievePuenteFormModifications,
   retrieveUniqueListOfOrganizations,
-  sendMessage,
   setOrgAdmin,
   setUserActive,
   updateObject,

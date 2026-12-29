@@ -135,9 +135,19 @@ export function isRealOrganizationName(name) {
  * to a new account. So are rows without a real name (see isRealOrganizationName),
  * which would otherwise sort to the top, or break the sort.
  */
+/**
+ * A name someone could recognise and join. Signup once stored
+ * String(react-select option) as an organization, so "[object Object]" exists
+ * as data and showed at the top of the registration picker.
+ */
+function isUsableOrganizationName(name) {
+  return typeof name === 'string' && name.trim() !== '' && name !== '[object Object]';
+}
+
 export function toOrganizationOptions(records = []) {
   return (records || [])
     .filter((r) => r.get('active') !== false)
+    .filter((r) => isUsableOrganizationName(r.get('name')))
     .filter((r) => !NON_SELECTABLE_SHORT_CODES.has(r.get('shortCode')))
     .filter((r) => isRealOrganizationName(r.get('name')))
     .map((r) => ({ id: r.id, label: r.get('name'), shortCode: r.get('shortCode') }))

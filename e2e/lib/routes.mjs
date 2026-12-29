@@ -11,7 +11,6 @@ export const ROUTES = [
   { path: '/account/login', signedIn: false },
   { path: '/account/login/reset-login', signedIn: false },
   { path: '/account/register', signedIn: false },
-  { path: '/account/reset', signedIn: false },
   { path: '/account/verify', signedIn: false },
   { path: '/account/verify/redirect', signedIn: false },
   { path: '/account/management', signedIn: true },

@@ -1,20 +1,13 @@
 import { yupResolver } from '@hookform/resolvers';
 import { AuthLayout, Button, FormInput } from 'app/impacto-design-system';
-import { toast } from 'app/impacto-design-system/toast/notify';
-import { sendMessage } from 'app/modules/cloud-code';
-import { queryUser, retrieveSignOutFunction } from 'app/modules/user';
-import { authErrorKey } from 'app/modules/user/authErrors';
+import { requestPasswordReset } from 'app/modules/user';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
 import styles from './index.module.scss';
-
-// Resets go by email only. Text message was offered too, though register
-// already said SMS isn't supported; it was removed (Hope, 2026-12-10).
-const CHANNEL = 'email';
 
 const buildSchema = (t) => yup.object().shape({
   usernameV: yup.string().required(t('login_error_username_required')),
@@ -22,7 +15,8 @@ const buildSchema = (t) => yup.object().shape({
 
 /**
  * /account/login/reset-login: "I can't sign in." The person names their
- * account (email or phone number) and the reset is emailed to it.
+ * account (email or phone number) and the server emails it a reset link. Email
+ * only: text message was removed (Hope, 2026-12-10).
  */
 function ResetLogin() {
   const { t } = useTranslation('common');
@@ -30,14 +24,18 @@ function ResetLogin() {
   const methods = useForm({ resolver: yupResolver(schema) });
   const { handleSubmit, errors } = methods;
 
-  const onSubmit = ({ usernameV }) => queryUser(usernameV)
-    .then((user) => sendMessage(user, CHANNEL))
-    .then(() => toast({ text: t('account_reset_sent') }))
-    .catch(async (e) => {
-      await retrieveSignOutFunction();
-      // What the person can act on, in their language, not Parse's English.
-      toast({ text: t(authErrorKey(e)), isError: true });
-    });
+  // null, 'sent' or 'failed'
+  const [outcome, setOutcome] = useState(null);
+
+  const onSubmit = async ({ usernameV }) => {
+    setOutcome(null);
+    try {
+      await requestPasswordReset(usernameV);
+      setOutcome('sent');
+    } catch (e) {
+      setOutcome('failed');
+    }
+  };
 
   return (
     <AuthLayout title={t('account_reset_title')}>
@@ -52,6 +50,14 @@ function ResetLogin() {
             errorobj={errors}
           />
           <Button type="submit" intent="primary" text={t('account_reset_submit_email')} isFullWidth />
+          {/* In the page, not a toast: this is what to do next, so it has to
+              still be there when they come back from their inbox. The empty
+              region is always rendered so the text is announced. It reads the
+              same for every account, as the server's answer does. */}
+          <div role="status">
+            {outcome === 'sent' && <p className={styles.outcome}>{t('account_reset_sent_body')}</p>}
+          </div>
+          {outcome === 'failed' && <p role="alert" className={styles.outcome}>{t('account_reset_failed')}</p>}
         </form>
       </FormProvider>
     </AuthLayout>
