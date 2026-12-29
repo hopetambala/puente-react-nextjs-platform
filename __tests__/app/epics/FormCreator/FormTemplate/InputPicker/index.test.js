@@ -165,6 +165,42 @@ describe('move without dragging', () => {
     expect(onMove).not.toHaveBeenCalled();
   });
 
+  // Reordering can drop focus, so it is put back a frame later. By then, on a
+  // slow phone, the person may already be somewhere else.
+  describe('focus after a move', () => {
+    let frame;
+    beforeEach(() => {
+      jest.spyOn(window, 'requestAnimationFrame').mockImplementation((f) => { frame = f; return 1; });
+    });
+    afterEach(() => window.requestAnimationFrame.mockRestore());
+
+    const setup = () => {
+      renderComponent(jest.fn(), { ...props(1, 3), onOpenDetails: jest.fn() });
+      return {
+        down: screen.getByRole('button', { name: 'form_creator_move_down Test question' }),
+        settings: screen.getByRole('button', { name: 'form_creator_question_settings Test question' }),
+      };
+    };
+
+    it('returns to the button when the move dropped it', () => {
+      const { down } = setup();
+      down.focus();
+      fireEvent.click(down);
+      down.blur();
+      frame();
+      expect(down).toHaveFocus();
+    });
+
+    it('stays where the person has gone since', () => {
+      const { down, settings } = setup();
+      down.focus();
+      fireEvent.click(down);
+      settings.focus();
+      frame();
+      expect(settings).toHaveFocus();
+    });
+  });
+
   it('names an untitled question by its type', () => {
     render(
       <PaperInputPicker

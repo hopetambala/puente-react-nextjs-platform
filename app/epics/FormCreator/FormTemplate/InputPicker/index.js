@@ -32,12 +32,16 @@ const PaperInputPicker = (props) => {
   const moveButtonId = (delta) => `move-${delta < 0 ? 'up' : 'down'}-${item.id}`;
 
   // Reordering moves this block's DOM node, which drops focus in some browsers;
-  // focus goes back to the button just pressed, wherever the block now is.
+  // focus goes back to the button just pressed, wherever the block now is. Only
+  // if it was dropped: on a slow device the person can reach another control
+  // before this frame runs, and taking focus back sent their next key press here.
   const move = (delta, allowed) => (event) => {
     event.stopPropagation();
     if (!allowed || !onMove) return;
     onMove(item.id, delta);
     requestAnimationFrame(() => {
+      const focused = document.activeElement;
+      if (focused && focused !== document.body) return;
       const button = document.getElementById(moveButtonId(delta));
       if (button) button.focus();
     });
