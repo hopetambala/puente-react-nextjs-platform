@@ -4,10 +4,6 @@ import { render } from '@testing-library/react';
 import MyDocument from 'pages/_document';
 import React from 'react';
 
-jest.mock('@material-ui/core/styles', () => ({
-  ServerStyleSheets: class { collect(x) { return x; } getStyleElement() { return null; } },
-}));
-jest.mock('app/modules/theme', () => ({ palette: { primary: { main: '#000' } } }));
 jest.mock('next/document', () => {
   const Real = require('react');
   class Document extends Real.Component {}
@@ -52,5 +48,13 @@ describe('_document getInitialProps', () => {
     };
     const props = await MyDocument.getInitialProps(ctx);
     expect(props.locale).toBe('hat');
+  });
+});
+
+// The browser-chrome colour came from the Material-UI theme, which is gone.
+describe('_document theme colour', () => {
+  it("is dlite's Puente action-primary", () => {
+    const { container } = render(<MyDocument locale="eng" />);
+    expect(container.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#1b5fdb');
   });
 });

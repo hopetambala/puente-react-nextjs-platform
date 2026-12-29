@@ -1,41 +1,55 @@
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  render, screen, waitFor, within,
+} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
-jest.mock('next-i18next', () => ({ useTranslation: () => ({ t: (k) => k }) }));
+import { axe } from '../../../../../__test-utils__/axe';
 
-jest.mock('app/impacto-design-system', () => ({
-  ...jest.requireActual('app/impacto-design-system'),
-}));
-jest.mock('next-i18next/serverSideTranslations', () => ({
-  serverSideTranslations: jest.fn().mockResolvedValue({ _nextI18Next: {} }),
-}));
+// /account/login/reset-login: "I can't sign in." The person names their account
+// and the reset is emailed to it.
+//
+// Real react-hook-form, yup and design-system fields (the earlier test mocked the
+// design system away). The reset goes by email only.
+
 jest.mock('next/router', () => ({ useRouter: () => ({ push: jest.fn(), query: {} }) }));
-jest.mock('app/modules/cloud-code', () => ({
-  sendMessage: jest.fn().mockResolvedValue({}),
+jest.mock('next-i18next', () => {
+  // eslint-disable-next-line global-require
+  const catalog = require('../../../../../public/locales/eng/common.json');
+  return { useTranslation: () => ({ t: (key) => catalog[key] ?? key }) };
+});
+jest.mock('next-i18next/serverSideTranslations', () => ({
+  serverSideTranslations: jest.fn(async () => ({ _nextI18Next: {} })),
 }));
+jest.mock('next/head', () => function MockHead({ children }) {
+  return <div data-testid="head">{children}</div>;
+});
+jest.mock('app/impacto-design-system/toast/notify', () => ({ toast: jest.fn() }));
 jest.mock('app/modules/user', () => ({
-  queryUser: jest.fn().mockResolvedValue({}),
-  sendMessage: jest.fn().mockResolvedValue({}),
-  retrieveSignOutFunction: jest.fn(),
+  queryUser: jest.fn(),
+  retrieveSignOutFunction: jest.fn().mockResolvedValue(),
 }));
+jest.mock('app/modules/cloud-code', () => ({ sendMessage: jest.fn() }));
 
+const { queryUser, retrieveSignOutFunction } = require('app/modules/user');
+const { sendMessage } = require('app/modules/cloud-code');
+const { toast } = require('app/impacto-design-system/toast/notify');
 const ResetLogin = require('pages/account/login/reset-login').default;
 
-describe('Reset login page — copy', () => {
-  it('routes the heading and field label through t()', () => {
-    render(<ResetLogin />);
-    expect(screen.getByText('account_reset_title')).toBeInTheDocument();
-    expect(screen.getByText('account_reset_field')).toBeInTheDocument();
-  });
+const USER = { objectId: 'USR1', firstname: 'Ada', email: 'ada@example.org' };
 
-  // The submit button read `Send reset ${notificationType}` — an English word
-  // concatenated with a stored code. It rendered "Send reset email" in Spanish,
-  // beneath two correctly translated buttons. The channel picks a whole key,
-  // rather than being interpolated, because "email"/"text" are codes and the
-  // two sentences do not share a shape across languages.
-  it('routes the submit button through t(), defaulting to the email channel', () => {
+beforeEach(() => {
+  jest.clearAllMocks();
+  queryUser.mockResolvedValue(USER);
+  sendMessage.mockResolvedValue({});
+});
+
+describe('Reset login — page structure', () => {
+  it('uses the shared signed-out frame with an h1 and its own title', () => {
     render(<ResetLogin />);
-    expect(screen.getByText('account_reset_submit_email')).toBeInTheDocument();
+    expect(within(screen.getByRole('main')).getByRole('heading', { level: 1, name: 'Reset your account' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute('href', '#main');
+    expect(screen.getByTestId('head')).toHaveTextContent('Reset your account · Puente');
   });
 
   it('loads the common catalog server-side', async () => {
@@ -45,35 +59,53 @@ describe('Reset login page — copy', () => {
   });
 });
 
-// Every account form submits like a form: its main action is the form's submit
-// button, so Enter works and nothing depends on a click handler. The sign-in
-// page shipped without this and Enter silently did nothing.
-describe('form semantics', () => {
-  it('the send button is the submit button of a form', async () => {
+describe('Reset login — email only', () => {
+  // Text-message reset is gone (Hope, 2026-12-10): register already said SMS
+  // isn't supported, and a choice that can't work is worse than none.
+  it('offers no channel choice and no text message', () => {
     render(<ResetLogin />);
-    const button = await screen.findByRole('button', { name: 'account_reset_submit_email' });
-    expect(button).toHaveAttribute('type', 'submit');
-    expect(button.closest('form')).not.toBeNull();
+    expect(screen.queryByRole('group', { name: 'Send the reset by' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.queryByText('Text message')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send reset email' })).toHaveAttribute('type', 'submit');
   });
 });
 
-// Reset by text message went to Puente's SMS functions, which were retired in
-// October 2026 (serverless/README.md), so choosing it sent nothing while the
-// page said the message was on its way. Email is the only channel offered.
-describe('Reset channel', () => {
-  it('offers no text-message option', () => {
+describe('Reset login — submitting (queryUser → sendMessage contract)', () => {
+  const field = () => screen.getByLabelText(/Phone Number or Email Address/);
+
+  it('explains an empty field in the reader\'s language and sends nothing', async () => {
     render(<ResetLogin />);
-    expect(screen.queryByText('account_reset_send_text')).not.toBeInTheDocument();
-    expect(screen.queryByText('account_reset_submit_text')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Send reset email' }));
+    await waitFor(() => expect(field()).toHaveAttribute('aria-invalid', 'true'));
+    expect(field()).toHaveAccessibleDescription('Enter your email or phone number.');
+    expect(queryUser).not.toHaveBeenCalled();
   });
 
-  it('sends the reset by email', async () => {
-    const { sendMessage } = require('app/modules/cloud-code');
-    const { queryUser } = require('app/modules/user');
-    queryUser.mockResolvedValue({ objectId: 'u1' });
+  it('looks the account up, by phone number too, and sends the reset by email, then confirms', async () => {
     render(<ResetLogin />);
-    fireEvent.change(screen.getByLabelText(/account_reset_field/), { target: { value: 'ana@example.org' } });
-    fireEvent.click(screen.getByRole('button', { name: 'account_reset_submit_email' }));
-    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith({ objectId: 'u1' }, 'email'));
+    await userEvent.type(field(), '8095550100{enter}');
+    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith(USER, 'email'));
+    expect(queryUser).toHaveBeenCalledWith('8095550100');
+    expect(toast).toHaveBeenCalledWith({ text: 'Request Sent!' });
+  });
+
+  it('signs out and explains a failure in the reader\'s language, not Parse\'s', async () => {
+    queryUser.mockRejectedValueOnce(Object.assign(new Error('Object not found.'), { code: 101 }));
+    render(<ResetLogin />);
+    await userEvent.type(field(), 'nobody@example.org{enter}');
+    await waitFor(() => expect(toast).toHaveBeenCalledWith({
+      text: "That email, phone number or password isn't right. Check them and try again.",
+      isError: true,
+    }));
+    expect(retrieveSignOutFunction).toHaveBeenCalled();
+    expect(sendMessage).not.toHaveBeenCalled();
+  });
+});
+
+describe('Reset login — accessibility', () => {
+  it('has no axe violations', async () => {
+    const { container } = render(<ResetLogin />);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

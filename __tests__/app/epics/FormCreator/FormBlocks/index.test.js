@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+
+import { axe } from '../../../../../__test-utils__/axe';
 
 jest.mock('next-i18next', () => ({ useTranslation: () => ({ t: (k) => k }) }));
 
@@ -32,9 +34,40 @@ describe('FormBlocks — palette copy', () => {
     expect(screen.getByText('form_creator_type_geolocation')).toBeInTheDocument();
   });
 
-  it('routes each block tooltip through t()', () => {
+  // It was an info icon inside a hover-only MUI tooltip: touch and keyboard
+  // users never saw it, and the icon button sat inside the draggable block,
+  // which axe reports as nested-interactive.
+  it('says what each block is for in visible text', () => {
     render(<FormBlocks items={items} />);
-    // MUI's Tooltip forwards `title` to the child button as a title attribute.
-    expect(screen.getByTitle('form_creator_hint_number')).toBeInTheDocument();
+    expect(screen.getByText('form_creator_hint_number')).toBeVisible();
+    expect(screen.queryByTitle('form_creator_hint_number')).not.toBeInTheDocument();
+  });
+});
+
+// WCAG 2.5.7: dragging was the only way to put a question on the form.
+describe('FormBlocks — add without dragging', () => {
+  it('offers an Add button per block, named for the block', () => {
+    render(<FormBlocks items={items} onAdd={jest.fn()} />);
+    expect(screen.getByRole('button', { name: 'form_creator_add_block form_creator_type_number' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'form_creator_add_block form_creator_type_geolocation' })).toBeInTheDocument();
+  });
+
+  it('adds that block when pressed', () => {
+    const onAdd = jest.fn();
+    render(<FormBlocks items={items} onAdd={onAdd} />);
+    fireEvent.click(screen.getByRole('button', { name: 'form_creator_add_block form_creator_type_geolocation' }));
+    expect(onAdd).toHaveBeenCalledWith(items[1]);
+  });
+
+  it('keeps the drag handle a sibling of the Add button, not a wrapper around it', () => {
+    render(<FormBlocks items={items} onAdd={jest.fn()} />);
+    const handle = screen.getByRole('button', { name: 'form_creator_drag_block form_creator_type_number' });
+    const add = screen.getByRole('button', { name: 'form_creator_add_block form_creator_type_number' });
+    expect(handle).not.toContainElement(add);
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = render(<FormBlocks items={items} onAdd={jest.fn()} />);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

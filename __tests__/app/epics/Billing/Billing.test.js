@@ -7,8 +7,10 @@ jest.mock('app/impacto-design-system', () => ({
   // `text`. Mocking it with the wrong API is how a badge that rendered
   // completely empty passed every test in this file.
   Badge: ({ children }) => <span>{children}</span>,
-  Button: ({ text, onClick, isDisabled }) => (
-    <button type="button" onClick={onClick} disabled={isDisabled}>{text}</button>
+  Button: ({
+    text, onClick, isDisabled, accessibleName,
+  }) => (
+    <button type="button" onClick={onClick} disabled={isDisabled} aria-label={accessibleName || undefined}>{text}</button>
   ),
   // The REAL EmptyState takes `message` and `sub`, not title/description.
   // Mocking the wrong API is how a required prop stayed undefined in production
@@ -149,7 +151,7 @@ describe('Billing — staff can set plan and billing contact', () => {
 
   it('shows an organization with no contact as empty, not as a guess', () => {
     render(<Billing organizations={[{ shortCode: 'michigan', name: 'Michigan' }]} invoices={[]} onSaveOrg={jest.fn()} />);
-    const field = screen.getByPlaceholderText('billing_email_placeholder');
+    const field = screen.getAllByLabelText('billing_email_label')[0];
     expect(field.value).toBe('');
   });
 
@@ -183,5 +185,32 @@ describe('Billing — creating an invoice', () => {
     // that can only fail.
     render(<Billing organizations={[{ shortCode: 'michigan', name: 'Michigan' }]} invoices={[]} stripeConfigured />);
     expect(screen.queryByTestId('create-invoice:michigan')).not.toBeInTheDocument();
+  });
+});
+
+// Design review C16: placeholder labels that truncated, a "no plan" badge the
+// height of the Save button beside it (so it read as a button), and a Save on
+// every row with the same name.
+describe('Billing — organization rows', () => {
+  it('labels plan and billing email with visible labels', () => {
+    render(<Billing organizations={ORGS} invoices={[]} />);
+    screen.getAllByLabelText('billing_plan_label').forEach((f) => expect(f.labels).toHaveLength(1));
+    screen.getAllByLabelText('billing_email_label').forEach((f) => expect(f.labels).toHaveLength(1));
+  });
+
+  it("names each Save for its organization", () => {
+    render(<Billing organizations={ORGS} invoices={[]} />);
+    expect(screen.getByRole('button', { name: 'billing_save_org Michigan' })).toBeInTheDocument();
+  });
+
+  it('puts the plan badge with the organization, not among the buttons', () => {
+    render(<Billing organizations={ORGS} invoices={[]} />);
+    expect(within(screen.getByTestId('org-identity:michigan')).getByText('billing_no_plan')).toBeInTheDocument();
+  });
+
+  it('says a failed save out loud', async () => {
+    render(<Billing organizations={ORGS} invoices={[]} onSaveOrg={jest.fn().mockRejectedValue(new Error('Only puente_staff may do this'))} />);
+    fireEvent.click(screen.getByRole('button', { name: 'billing_save_org WOF' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('puente_staff');
   });
 });

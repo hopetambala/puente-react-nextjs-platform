@@ -1,18 +1,13 @@
 import { Badge, Button, EmptyState, Panel } from 'app/impacto-design-system';
 import { summarizeOutstanding } from 'app/modules/billing/whoOwesWhat';
+// Stripe amounts are integer minor units; formatMoney divides by 100 for
+// display only, in the interface's language (design review X18).
+import { formatMoney } from 'app/modules/i18n/format';
 import { useTranslation } from 'next-i18next';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 
 import styles from './Billing.module.css';
-
-/**
- * Stripe amounts are integer minor units. Dividing by 100 for display is the
- * only place that conversion happens; the value itself never becomes a float.
- */
-const formatMoney = (minorUnits, currency) => new Intl.NumberFormat(undefined, {
-  style: 'currency', currency: (currency || 'usd').toUpperCase(),
-}).format((minorUnits || 0) / 100);
 
 /**
  * The billing surface — who owes what, and what each organization is on.
@@ -27,7 +22,7 @@ const formatMoney = (minorUnits, currency) => new Intl.NumberFormat(undefined, {
 export default function Billing({
   organizations, invoices, now, onSaveOrg, stripeConfigured,
 }) {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   // Deliberately NOT persisted. Age is re-asserted as the default on every
   // load, so the screen cannot quietly come up amount-sorted one morning and
   // change which invoice someone chases. Sorting is an act, not a setting.
@@ -61,7 +56,7 @@ export default function Billing({
           <>
             <div className={styles.totals}>
               <span className={styles.total}>
-                {formatMoney(outstanding.total, outstanding.currency)}
+                {formatMoney(outstanding.total, outstanding.currency, i18n?.language)}
               </span>
               <span className="cl-dlite-flex-1" />
               {/* Two controls rather than a toggle: the current order must be
@@ -93,7 +88,7 @@ export default function Billing({
                   </span>
                 </div>
                 <span className={styles.amount}>
-                  {formatMoney(invoice.amountDue, invoice.currency)}
+                  {formatMoney(invoice.amountDue, invoice.currency, i18n?.language)}
                 </span>
                 {invoice.daysOverdue > 0 && (
                   <span className={styles.overdue}>
@@ -120,7 +115,7 @@ export default function Billing({
       </Panel>
 
       <Panel title={t('billing_organizations')}>
-        {orgError && <p className={styles.unavailable}>{orgError}</p>}
+        {orgError && <p className={styles.unavailable} role="alert">{orgError}</p>}
         {!stripeConfigured && (
           <p className={styles.meta}>{t('billing_stripe_not_configured')}</p>
         )}
@@ -145,32 +140,46 @@ export default function Billing({
           };
           return (
             <div key={org.shortCode} className={styles.row}>
-              <div className={`${styles.rowMain} cl-dlite-flex-1`}>
+              {/* The plan sits with the organization it describes. Beside the
+                  Save button, at the same height, it read as a button (design
+                  review C16). No plan is a decision nobody has made, not a
+                  free customer. */}
+              <div className={`${styles.rowMain} cl-dlite-flex-1`} data-testid={`org-identity:${org.shortCode}`}>
                 <span className={styles.orgName}>{org.name || org.shortCode}</span>
                 <span className={styles.meta}>{org.shortCode}</span>
+                <span className={styles.planBadge}>
+                  <Badge variant={plan ? 'blue' : 'yellow'}>
+                    {plan || t('billing_no_plan')}
+                  </Badge>
+                </span>
               </div>
-              <input
-                className={styles.planInput}
-                type="text"
-                aria-label={t('billing_plan_label')}
-                placeholder={t('billing_plan_placeholder')}
-                value={plan}
-                onChange={change('plan')}
-              />
-              <input
-                className={styles.emailInput}
-                type="email"
-                aria-label={t('billing_email_label')}
-                placeholder={t('billing_email_placeholder')}
-                value={email}
-                onChange={change('billingEmail')}
-              />
-              {/* No plan is a decision nobody has made, not a free customer. */}
-              <Badge variant={plan ? 'blue' : 'yellow'}>
-                {plan || t('billing_no_plan')}
-              </Badge>
+              <label className={styles.orgField} htmlFor={`plan-${org.shortCode}`}>
+                <span className={styles.meta}>{t('billing_plan_label')}</span>
+                <input
+                  id={`plan-${org.shortCode}`}
+                  className={styles.planInput}
+                  type="text"
+                  value={plan}
+                  onChange={change('plan')}
+                />
+              </label>
+              <label className={styles.orgField} htmlFor={`email-${org.shortCode}`}>
+                <span className={styles.meta}>{t('billing_email_label')}</span>
+                <input
+                  id={`email-${org.shortCode}`}
+                  className={styles.emailInput}
+                  type="email"
+                  autoComplete="off"
+                  value={email}
+                  onChange={change('billingEmail')}
+                />
+              </label>
               <span data-testid={`save-org:${org.shortCode}`}>
-                <Button text={t('billing_save_org')} onClick={save} />
+                <Button
+                  text={t('billing_save_org')}
+                  accessibleName={`${t('billing_save_org')} ${org.name || org.shortCode}`}
+                  onClick={save}
+                />
               </span>
               {/* Offered only when there is a plan. The composer would refuse an
                   unpriced organization anyway, and a button that can only fail
@@ -179,6 +188,7 @@ export default function Billing({
                 <span data-testid={`create-invoice:${org.shortCode}`}>
                   <Button
                     text={t('billing_create_invoice')}
+                    accessibleName={`${t('billing_create_invoice')} ${org.name || org.shortCode}`}
                     isDisabled={!stripeConfigured}
                   />
                 </span>
