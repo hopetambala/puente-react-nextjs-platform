@@ -311,32 +311,22 @@ const EXPECTED_NET = /status of (400|404)|Failed to load resource|net::ERR_/i;
         const queryUser = await stub(page, fn('queryUser'), (r) => json(r, 200, { result: GRACE }));
         const sendMessage = await stub(page, fn('sendMessage'), (r) => json(r, 200, { result: 'sent' }));
         try {
-          const emailRadio = page.getByRole('radio', { name: exactly(c.account_reset_channel_email) });
-          const textRadio = page.getByRole('radio', { name: exactly(c.account_reset_channel_text) });
-          const submitFor = (key) => page.getByRole('button', { name: exactly(c[key]) });
-          const startedOnEmail = await emailRadio.isChecked();
-          await emailRadio.focus();
-          await page.keyboard.press('ArrowDown');
-          const down = await holds(expect(textRadio).toBeChecked({ timeout: 3000 }))
-            && await holds(expect(submitFor('account_reset_submit_text')).toBeVisible({ timeout: 3000 }));
-          await page.keyboard.press('ArrowUp');
-          const up = await holds(expect(emailRadio).toBeChecked({ timeout: 3000 }))
-            && await holds(expect(submitFor('account_reset_submit_email')).toBeVisible({ timeout: 3000 }));
-          await s.check(`reset-login: arrow keys switch the channel radios ${at}`, startedOnEmail && down && up,
-            `starts on email=${startedOnEmail}, ArrowDown→text=${down}, ArrowUp→email=${up}`);
+          // Email only: no channel choice, and no text message to pick.
+          const radios = await page.getByRole('radio').count();
+          const textOffered = await page.getByText('Text message', { exact: true }).count();
+          await s.check(`reset-login: offers no channel choice and no text message ${at}`, radios === 0 && textOffered === 0,
+            `${radios} radio(s), "Text message" shown ${textOffered} time(s)`);
 
-          // Send by text, chosen with the keyboard, and confirm it is the channel sent.
-          await page.keyboard.press('ArrowDown');
           await page.getByLabel(starts(c.account_reset_field)).fill(GRACE.username);
-          await submitFor('account_reset_submit_text').click();
+          await page.keyboard.press('Enter');
           const toast = page.getByRole('region', { name: exactly(c.notifications_label) })
             .getByRole('status').filter({ hasText: c.account_reset_sent });
           const announced = await holds(expect(toast).toBeVisible({ timeout: 15000 }));
           await s.check(`reset-login: the success toast is announced in the notifications status region ${at}`, announced,
             announced ? c.account_reset_sent : 'no status with the catalog text');
           const sent = sendMessage.calls[0] ?? {};
-          await s.check(`reset-login: the reset goes by the channel picked with the keyboard ${at}`,
-            queryUser.calls[0]?.username === GRACE.username && sent.restParamsData?.path === 'text',
+          await s.check(`reset-login: Enter sends the reset by email ${at}`,
+            queryUser.calls[0]?.username === GRACE.username && sent.restParamsData?.path === 'email',
             `queryUser(${JSON.stringify(queryUser.calls[0]?.username)}), sendMessage path=${JSON.stringify(sent.restParamsData?.path)}`);
         } finally { await queryUser.off(); await sendMessage.off(); }
       }

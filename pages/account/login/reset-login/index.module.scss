@@ -12,36 +12,3 @@
   display: grid;
   gap: var(--tk-dlite-semantic-spacing-lg);
 }
-
-.channels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tk-dlite-semantic-spacing-sm) var(--tk-dlite-semantic-spacing-lg);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.legend {
-  width: 100%;
-  margin-bottom: var(--tk-dlite-semantic-spacing-xs);
-  padding: 0;
-  font-size: var(--tk-dlite-semantic-typography-size-300);
-  font-weight: 600;
-}
-
-/* The whole label is the target, at least the comfortable touch size. */
-.channel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tk-dlite-semantic-spacing-sm);
-  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
-  cursor: pointer;
-}
-
-.channel input {
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 0;
-  accent-color: var(--tk-dlite-semantic-color-action-primary);
-}

@@ -7,11 +7,10 @@ import userEvent from '@testing-library/user-event';
 import { axe } from '../../../../../__test-utils__/axe';
 
 // /account/login/reset-login: "I can't sign in." The person names their account
-// and picks how the reset reaches them.
+// and the reset is emailed to it.
 //
 // Real react-hook-form, yup and design-system fields (the earlier test mocked the
-// design system away). The channel choice was two buttons whose only sign of
-// selection was colour (WCAG 1.4.1, 4.1.2); it is a fieldset of radios now.
+// design system away). The reset goes by email only.
 
 jest.mock('next/router', () => ({ useRouter: () => ({ push: jest.fn(), query: {} }) }));
 jest.mock('next-i18next', () => {
@@ -60,20 +59,15 @@ describe('Reset login — page structure', () => {
   });
 });
 
-describe('Reset login — choosing how the reset arrives', () => {
-  it('is a labelled group of radios, email chosen by default', () => {
+describe('Reset login — email only', () => {
+  // Text-message reset is gone (Hope, 2026-12-10): register already said SMS
+  // isn't supported, and a choice that can't work is worse than none.
+  it('offers no channel choice and no text message', () => {
     render(<ResetLogin />);
-    const group = screen.getByRole('group', { name: 'Send the reset by' });
-    expect(within(group).getByRole('radio', { name: 'Email' })).toBeChecked();
-    expect(within(group).getByRole('radio', { name: 'Text message' })).not.toBeChecked();
-  });
-
-  it('switches the channel and the submit button\'s wording together', async () => {
-    render(<ResetLogin />);
+    expect(screen.queryByRole('group', { name: 'Send the reset by' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.queryByText('Text message')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send reset email' })).toHaveAttribute('type', 'submit');
-    await userEvent.click(screen.getByRole('radio', { name: 'Text message' }));
-    expect(screen.getByRole('radio', { name: 'Text message' })).toBeChecked();
-    expect(screen.getByRole('button', { name: 'Send reset text' })).toBeInTheDocument();
   });
 });
 
@@ -88,11 +82,10 @@ describe('Reset login — submitting (queryUser → sendMessage contract)', () =
     expect(queryUser).not.toHaveBeenCalled();
   });
 
-  it('looks the account up and sends the reset on the chosen channel, then confirms', async () => {
+  it('looks the account up, by phone number too, and sends the reset by email, then confirms', async () => {
     render(<ResetLogin />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Text message' }));
     await userEvent.type(field(), '8095550100{enter}');
-    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith(USER, 'text'));
+    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith(USER, 'email'));
     expect(queryUser).toHaveBeenCalledWith('8095550100');
     expect(toast).toHaveBeenCalledWith({ text: 'Request Sent!' });
   });
