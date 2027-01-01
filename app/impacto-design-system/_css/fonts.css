@@ -1,34 +1,18 @@
-/* dlite brand typefaces: Plus Jakarta Sans (heading), Source Serif 4 (body)
-   loaded via Google Fonts in _app.js <Head>.
-   Roboto kept as local fallback. */
-
-@font-face {
-  font-family: 'Roboto';
-  font-weight: 500;
-  src: url('../../../public/assets/fonts/Roboto-Black.ttf') format('truetype'),
-    url('../../../public/assets/fonts/Roboto-Black.ttf') format('truetype');
-}
-
-@font-face {
-  font-family: 'Roboto';
-  font-style: italic;
-  font-weight: 500;
-  src: url('../../../public/assets/fonts/Roboto-BlackItalic.ttf') format('truetype'),
-    url('../../../public/assets/fonts/Roboto-BlackItalic.ttf') format('truetype');
-}
+/* Roboto's upright weights (400, 500, 600, 700) come from dlite's fonts.css,
+   which its reset.css imports. These are the italics dlite doesn't ship. */
 
 @font-face {
   font-family: 'Roboto';
   font-style: italic;
   font-weight: 400;
-  src: url('../../../public/assets/fonts/Roboto-Italic.ttf') format('truetype'),
-    url('../../../public/assets/fonts/Roboto-Italic.ttf') format('truetype');
+  font-display: swap;
+  src: url('../../../public/assets/fonts/Roboto-Italic.ttf') format('truetype');
 }
 
 @font-face {
   font-family: 'Roboto';
-  font-weight: 400;
-  src: url('../../../public/assets/fonts/Roboto-Regular.ttf') format('truetype'),
-    url('../../../public/assets/fonts/Roboto-Regular.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../../../public/assets/fonts/Roboto-BoldItalic.ttf') format('truetype');
 }
-

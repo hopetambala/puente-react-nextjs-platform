@@ -23,7 +23,7 @@ component structure, class names, and copy.
 | Design system components: Badge, SegmentedControl, RadioGroup, EmptyState, Panel | ✅ |
 | i18n via next-i18next; all new keys in `public/locales/*/common.json` | ✅ |
 | Yellow pulse dot on Surveyors nav item (audit F-07) | ✅ |
-| `--font-family` set to Plus Jakarta Sans app-wide (audit F-08) | ✅ |
+| Roboto app-wide, from the dlite font tokens (`__tests__/tokens/brand-font.test.js`) | ✅ |
 | RadioGroup replaces card-clicks in data-visualization (audit F-11) | ✅ |
 | FormManager filter strip — search + view toggle unified | ✅ |
 | Form Creator Inspector panel (right panel, toggles, options, hint box) | ✅ |
@@ -278,8 +278,7 @@ Use `<PageHeader title="..." eyebrow="..." sub="..." />` for page-level headings
 Use Panel `title` prop or a `.sectionLabel` class for section headings.
 
 ### Typography
-- **Plus Jakarta Sans** — all in-app UI (body, labels, headings)
-- **Source Serif 4** — marketing landing (`pages/index.module.scss`) and login editorial quote (`pages/account/login/index.module.scss`) **only**
+- **Roboto** — everything: landing, sign-in and in-app. Use `var(--font-family)` or `var(--font-family-heading)`, never a family name
 - **Source Code Pro** — record IDs, formikKeys, mono values
 
 ### Build gate

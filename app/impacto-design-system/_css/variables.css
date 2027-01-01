@@ -2,10 +2,10 @@
   /* TYPOGRAPHY — dlite brand typefaces
   /* =============================================================== */
 
-  /* F-08: Plus Jakarta Sans everywhere in-app. The dlite body token resolves to
-     Source Serif 4 (editorial/marketing use only), so we bypass it here. */
-  --font-family: 'Plus Jakarta Sans', 'Roboto', helvetica, sans-serif;
-  --font-family-heading: var(--tk-dlite-semantic-typography-font-heading), 'Plus Jakarta Sans', 'Roboto', sans-serif;
+  /* Roboto, Puente's typeface, from dlite. Don't name a family here or in a
+     component: __tests__/tokens/brand-font.test.js. */
+  --font-family: var(--tk-dlite-semantic-typography-font-body), helvetica, sans-serif;
+  --font-family-heading: var(--tk-dlite-semantic-typography-font-heading), helvetica, sans-serif;
   --font-family-mono: var(--tk-dlite-semantic-typography-font-mono), 'Source Code Pro', monospace;
   --font-weight-regular: var(--tk-dlite-primitive-fontWeight-regular, 400);
   --font-weight-medium: var(--tk-dlite-primitive-fontWeight-medium, 500);

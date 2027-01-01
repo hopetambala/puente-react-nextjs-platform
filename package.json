@@ -60,7 +60,7 @@
     "rxjs": "^7.5.1",
     "sass": "1.74.1",
     "sequelize": "^6.32.1",
-    "style-dictionary-dlite-tokens": "^0.4.0",
+    "style-dictionary-dlite-tokens": "^0.6.1",
     "underscore": "^1.12.0",
     "uuid": "9.0.1",
     "yup": "^0.29.3"
