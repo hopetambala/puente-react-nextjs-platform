@@ -89,7 +89,7 @@
     flex-direction: column;
     justify-content: center;
     margin: 0;
-    font-family: 'Source Serif 4', Georgia, serif;
+    font-family: var(--font-family);
     font-size: var(--tk-dlite-semantic-typography-size-600);
     font-style: italic;
     line-height: 1.5;

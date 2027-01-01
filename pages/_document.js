@@ -17,14 +17,14 @@ export default class MyDocument extends Document {
     return (
       <Html lang={toBcp47(locale)}>
         <Head>
-          {/* Browser chrome colour: dlite 0.4.0 Puente action-primary (blue-600).
+          {/* Browser chrome colour: dlite's Puente action-primary (blue-600).
               A literal because <meta> can't read a CSS custom property. */}
           <meta name="theme-color" content={THEME_COLOR} />
-          {/* dlite brand typefaces: Plus Jakarta Sans (body + headings in-app) · Source Serif 4 (marketing/editorial only) · Source Code Pro (mono) */}
+          {/* Source Code Pro (mono). Roboto, the brand typeface, is served by the app: dlite's fonts.css. */}
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
           <link
-            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,500;1,400;1,500&family=Source+Code+Pro:wght@400;500;600&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&display=swap"
             rel="stylesheet"
           />
         </Head>
