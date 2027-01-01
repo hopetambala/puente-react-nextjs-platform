@@ -105,6 +105,40 @@ describe('Landing page — Form Creator copy matches the palette', () => {
   });
 });
 
+// Puente's voice guide: say who uses the tools and what they do with them, in
+// plain words, and call the products and the people by their names.
+describe('Landing page — Puente\'s voice', () => {
+  const copy = () => render(<Homepage />).container.textContent;
+
+  it('says in the headline what people do with Puente Manage', () => {
+    render(<Homepage />);
+    expect(screen.getByRole('heading', { level: 1 }))
+      .toHaveTextContent('Build forms, review records, and see what came back from the field.');
+  });
+
+  it.each([
+    /last mile/i, /field-grade/i, /ship the insights/i, /humanitarian data/i,
+    /surveyors?/i, /field (workers?|teams?)/i, /\bWaSH\b/,
+  ])('does not say %s', (words) => {
+    expect(copy()).not.toMatch(words);
+  });
+
+  it('names community health workers', () => {
+    expect(copy()).toMatch(/community health workers \(CHWs\)/i);
+  });
+
+  it('never shortens Puente Manage or Puente Collect', () => {
+    const { container } = render(<Homepage />);
+    container.querySelectorAll('[aria-hidden="true"]').forEach((el) => el.remove());
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    const short = [];
+    while (walker.nextNode()) {
+      if (/(?<!Puente )\b(Manage|Collect)\b/.test(walker.currentNode.data)) short.push(walker.currentNode.data);
+    }
+    expect(short).toEqual([]);
+  });
+});
+
 // PR 7 of docs/responsive-a11y-overhaul.md: the landing page doesn't use the
 // app shell, so it had no skip link, no <main>, footer h5s with no h2 above
 // them, "#" links, and mock screens whose invented figures ("Welcome,

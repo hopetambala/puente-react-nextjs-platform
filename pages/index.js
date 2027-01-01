@@ -10,30 +10,30 @@ const DOCS_URL = 'https://puente-dr.github.io/docs/';
 const CHART_BARS = [40, 65, 30, 80, 55, 90, 45, 70, 35, 60];
 
 const PILLAR_MANAGE_FEATURES = ['Form Creator', 'Form Manager', 'Form Marketplace', 'Consent & GDPR'];
-const PILLAR_COLLECT_FEATURES = ['Offline-first data collection', 'Household geolocation', 'Supplementary configs', 'GDPR consent capture'];
-const PILLAR_CURATE_FEATURES = ['Duplicate detection & merge', 'Completeness scoring', 'Community-name auditing', 'Inline record editing & CSV export'];
+const PILLAR_COLLECT_FEATURES = ['Works without internet', 'Household locations', 'Extra forms for each visit', 'GDPR consent'];
+const PILLAR_CURATE_FEATURES = ['Find and merge duplicates', 'See what is missing', 'Check community names', 'Edit records and export to CSV'];
 
 const MODULES = [
-  { platform: 'Manage · Web', mobile: false, title: 'Form Creator', desc: 'Drag & drop blocks like headers, text and number inputs, selects and geolocation into surveys field workers can run on Collect.', link: '/forms/form-creator', linkLabel: 'Open Form Creator →' },
-  { platform: 'Manage · Web', mobile: false, title: 'Form Manager', desc: 'Browse submitted records as cards or tables. Drill in, expand rows, export to CSV.', link: '/forms/form-manager', linkLabel: 'Open Form Manager →' },
-  { platform: 'Manage · Web', mobile: false, title: 'Marketplace', desc: 'Community-published form templates for medical evaluation, vitals and environmental health. Install in one click.', link: '/forms/form-marketplace', linkLabel: 'Browse marketplace →' },
-  { platform: 'Collect · Mobile', mobile: true, title: 'Data Collection', desc: 'Identification forms, supplementary configs and GDPR consent, all queued locally and synced when online.', link: '#collect', linkLabel: 'Get the app →' },
-  { platform: 'Collect · Mobile', mobile: true, title: 'Find Records', desc: 'Search and edit existing household records in the field, on the same data model as the web side.', link: `${DOCS_URL}collect/find-records/`, linkLabel: 'See how it works →' },
-  { platform: 'Manage · Web', mobile: false, title: 'Data Curation', desc: 'Find duplicates, score completeness, audit community names and fix records inline before the data is used, then export it clean.', link: '/data/data-curation', linkLabel: 'Open Data Curation →' },
+  { platform: 'Puente Manage · Web', mobile: false, title: 'Form Creator', desc: 'Add questions to a form: text, numbers, choices and locations. Then publish it to Puente Collect.', link: '/forms/form-creator', linkLabel: 'Open Form Creator →' },
+  { platform: 'Puente Manage · Web', mobile: false, title: 'Form Manager', desc: 'See the records that came back for each form, as cards or a table. Export them to CSV.', link: '/forms/form-manager', linkLabel: 'Open Form Manager →' },
+  { platform: 'Puente Manage · Web', mobile: false, title: 'Marketplace', desc: 'Copy forms that other organizations have shared, such as medical evaluation, vitals and environmental health.', link: '/forms/form-marketplace', linkLabel: 'Browse marketplace →' },
+  { platform: 'Puente Collect · Mobile', mobile: true, title: 'Data Collection', desc: 'Register a household and fill in its forms. Records stay on the phone until there is signal.', link: '#collect', linkLabel: 'Get the app →' },
+  { platform: 'Puente Collect · Mobile', mobile: true, title: 'Find Records', desc: 'Look up a household you have already visited, and edit its record.', link: `${DOCS_URL}collect/find-records/`, linkLabel: 'See how it works →' },
+  { platform: 'Puente Manage · Web', mobile: false, title: 'Data Curation', desc: 'Find duplicates, see what is missing and fix records before anyone uses the data.', link: '/data/data-curation', linkLabel: 'Open Data Curation →' },
 ];
 
 const COMPANION_FEATURES = [
-  { icon: '⌁', title: 'Offline by default', desc: 'Records, households & forms all cached on device. Queue syncs on reconnect.' },
-  { icon: '⏚', title: 'Configurable forms', desc: 'Forms designed in Manage publish straight to phones, no rebuild needed.' },
-  { icon: '◉', title: 'Geolocation + Assets', desc: 'Pin households, link them to records, view on a map back on the web.' },
-  { icon: '⛨', title: 'Consent on record', desc: 'GDPR consent captured at every household. Exportable for audit, deletable on request.' },
+  { icon: '⌁', title: 'Offline by default', desc: 'Forms and records are saved on the phone. They sync when there is signal.' },
+  { icon: '⏚', title: 'Your own forms', desc: 'Publish a form in Puente Manage, and it appears on your team\'s phones.' },
+  { icon: '◉', title: 'Locations', desc: 'Save where a household is, and link it to its records.' },
+  { icon: '⛨', title: 'Consent on record', desc: 'Ask for GDPR consent at each household, and keep the answer with the record.' },
 ];
 
 const USE_CASES = [
-  { tag: 'Health', title: 'Community medical clinics', desc: 'Triage forms, vitals and follow-up records, synced from mobile clinics in remote areas.', colorClass: 'useCaseBlue' },
-  { tag: 'Environment', title: 'Water & sanitation surveys', desc: 'Household-level WaSH data: water source, treatment, sanitation infrastructure.', colorClass: 'useCaseYellow' },
-  { tag: 'Disaster response', title: 'Rapid needs assessment', desc: 'Asset mapping & damage triage right after a hurricane, no signal required.', colorClass: 'useCaseGreen' },
-  { tag: 'Custom', title: 'Your program', desc: 'Any field-collected dataset: design the form, publish to mobile, ship the insights.', colorClass: null },
+  { tag: 'Health', title: 'Community medical clinics', desc: 'Vitals, medical evaluations and follow-up visits, recorded at the clinic.', colorClass: 'useCaseBlue' },
+  { tag: 'Environment', title: 'Water & sanitation surveys', desc: 'Where each household gets its water, how it is treated, and what sanitation it has.', colorClass: 'useCaseYellow' },
+  { tag: 'Disaster response', title: 'Rapid needs assessment', desc: 'Record damage and needs after a hurricane, even without signal.', colorClass: 'useCaseGreen' },
+  { tag: 'Custom', title: 'Your program', desc: 'Build a form for what you need to know, publish it to phones, and review what comes back.', colorClass: null },
 ];
 
 export async function getStaticProps() {
@@ -60,9 +60,9 @@ export default function Homepage({ appVersion }) {
         </Link>
         <div className={styles.navLinks}>
           <Link href="/account/login" passHref>
-            <a className={styles.navLink}>Sign in to Manage →</a>
+            <a className={styles.navLink}>Sign in →</a>
           </Link>
-          <a href="https://apps.apple.com/us/app/puente-collect/id1362371696" target="_blank" rel="noreferrer" className={styles.navLink}>Download Collect</a>
+          <a href="https://apps.apple.com/us/app/puente-collect/id1362371696" target="_blank" rel="noreferrer" className={styles.navLink}>Download Puente Collect</a>
         </div>
       </nav>
       </header>
@@ -73,21 +73,21 @@ export default function Homepage({ appVersion }) {
         <div className={styles.container}>
           <div className={styles.heroGrid}>
             <div>
-              <span className={styles.eyebrow}>Humanitarian data platform</span>
+              <span className={styles.eyebrow}>Puente Manage</span>
               <h1 className={styles.heroHeadline}>
-                Field-grade data collection,{' '}
-                <em>built for the last mile.</em>
+                Build forms, review records, and{' '}
+                <em>see what came back from the field.</em>
               </h1>
               <p className={styles.heroSub}>
-                Puente helps grassroots organizations design surveys, send them into the field
-                offline, and turn the results into{' '}
-                <span className={styles.heroHighlight}>decisions that reach people</span>.
+                Puente is the bridge between data and development. We train residents to collect
+                data about their own communities, then use it to plan, fund and track{' '}
+                <span className={styles.heroHighlight}>the projects that matter most to them</span>.
               </p>
               <div className={styles.heroCta}>
                 <Link href="/account/login" passHref>
                   <a className={`${styles.btn} ${styles.btnPrimary}`}>Open Puente Manage →</a>
                 </Link>
-                <a href="https://apps.apple.com/us/app/puente-collect/id1362371696" target="_blank" rel="noreferrer" className={`${styles.btn} ${styles.btnGhost}`}>Download Collect</a>
+                <a href="https://apps.apple.com/us/app/puente-collect/id1362371696" target="_blank" rel="noreferrer" className={`${styles.btn} ${styles.btnGhost}`}>Download Puente Collect</a>
               </div>
               <div className={styles.heroMeta}>
                 <span className={styles.heroMetaItem}>Service operational</span>
@@ -106,10 +106,10 @@ export default function Homepage({ appVersion }) {
                     <div className={styles.previewChromeDot} />
                     <div className={styles.previewChromeDot} />
                   </div>
-                  <div className={styles.previewTitle}>Manage · Data Curation</div>
+                  <div className={styles.previewTitle}>Puente Manage · Data Curation</div>
                   <div className={styles.previewH3}>Environmental health · record review</div>
                   <div className={styles.previewStats}>
-                    {[['1,284', 'Records'], ['62%', 'Treated water'], ['14', 'Surveyors']].map(([num, label]) => (
+                    {[['1,284', 'Records'], ['62%', 'Treated water'], ['14', 'Communities']].map(([num, label]) => (
                       <div key={label} className={styles.previewStat}>
                         <div className={styles.previewStatNum}>{num}</div>
                         <div className={styles.previewStatLabel}>{label}</div>
@@ -165,20 +165,18 @@ export default function Homepage({ appVersion }) {
               One workflow, <em>three people.</em>
             </h2>
             <p className={styles.sectionSub}>
-              A survey passes through three pairs of hands. Manage and Collect each exist
-              to make one of those hands faster.
+              One builds the form, one visits households, and one reviews the records.
             </p>
           </div>
 
           <div className={styles.pillars}>
             <div className={styles.pillar}>
-              <div className={styles.pillarNum}>01 / Design</div>
+              <div className={styles.pillarNum}>01 / Build</div>
               <div className={styles.pillarIcon}>M</div>
-              <div className={styles.pillarTitle}>The program manager</div>
-              <div className={styles.pillarPlatform}>Works in Manage · Web</div>
+              <div className={styles.pillarTitle}>The organization lead</div>
+              <div className={styles.pillarPlatform}>Works in Puente Manage · Web</div>
               <p className={styles.pillarBody}>
-                Designs the survey, publishes it to the field team, watches submissions roll
-                in from the browser.
+                Builds the form, publishes it to phones, and sees records as they arrive.
               </p>
               <ul className={styles.pillarFeatures}>
                 {PILLAR_MANAGE_FEATURES.map((f) => <li key={f} className={styles.pillarFeature}>{f}</li>)}
@@ -186,15 +184,15 @@ export default function Homepage({ appVersion }) {
             </div>
 
             <div className={styles.pillar}>
-              <div className={styles.pillarNum}>02 / Collect</div>
+              <div className={styles.pillarNum}>02 / Survey</div>
               <div className={`${styles.pillarIcon} ${styles.pillarIconCollect}`}>C</div>
-              <div className={styles.pillarTitle}>The surveyor</div>
+              <div className={styles.pillarTitle}>The community health worker</div>
               {/* Yellow text failed contrast (and the brand keeps yellow for
                   fields, never text): the platform label reads like the others. */}
-              <div className={styles.pillarPlatform}>Works in Collect · iOS & Android</div>
+              <div className={styles.pillarPlatform}>Works in Puente Collect · iOS & Android</div>
               <p className={styles.pillarBody}>
-                Picks up a phone, runs the survey door-to-door, captures households even when
-                there&apos;s no signal. Syncs the moment they&apos;re back online.
+                Community health workers (CHWs) go house to house and fill in the form on a phone,
+                even without signal. Records sync when they are back online.
               </p>
               <ul className={styles.pillarFeatures}>
                 {PILLAR_COLLECT_FEATURES.map((f) => <li key={f} className={styles.pillarFeature}>{f}</li>)}
@@ -202,14 +200,13 @@ export default function Homepage({ appVersion }) {
             </div>
 
             <div className={styles.pillar}>
-              <div className={styles.pillarNum}>03 / Curate</div>
+              <div className={styles.pillarNum}>03 / Review</div>
               <div className={`${styles.pillarIcon} ${styles.pillarIconAnalyze}`}>D</div>
-              <div className={styles.pillarTitle}>The data steward</div>
-              <div className={styles.pillarPlatform}>Back in Manage · Web</div>
+              <div className={styles.pillarTitle}>The data manager</div>
+              <div className={styles.pillarPlatform}>Back in Puente Manage · Web</div>
               <p className={styles.pillarBody}>
-                Reviews what came back from the field, merges duplicates, fixes gaps
-                and standardizes community names, then exports a clean dataset for
-                whoever can act on it.
+                Merges duplicates, fills gaps and corrects community names, then exports the
+                records for the people who will use them.
               </p>
               <ul className={styles.pillarFeatures}>
                 {PILLAR_CURATE_FEATURES.map((f) => <li key={f} className={styles.pillarFeature}>{f}</li>)}
@@ -223,10 +220,10 @@ export default function Homepage({ appVersion }) {
       <section className={styles.modules}>
         <div className={styles.container}>
           <div className={styles.modulesHead}>
-            <h2>Every part of the platform <em>is built around the field worker.</em></h2>
+            <h2>One set of tools <em>for the whole team.</em></h2>
             <p>
-              Designed to feel coherent whether you&apos;re at a desk in San Juan or on a moto
-              outside Las Matas, because it&apos;s the same team using both.
+              Use Puente Manage at a desk in San Juan, and Puente Collect house to house
+              outside Las Matas.
             </p>
           </div>
           <div className={styles.modulesGrid}>
@@ -251,11 +248,11 @@ export default function Homepage({ appVersion }) {
             <div>
               <span className={styles.eyebrow}>Puente Collect · iOS & Android</span>
               <h2 className={styles.companionTitle}>
-                The phone in <em>a surveyor&apos;s hand</em> is half of the platform.
+                Survey households <em>without internet.</em>
               </h2>
               <p className={styles.companionSub}>
-                Built on Expo, optimized for offline. Same dlite design tokens as the web,
-                so a form looks like itself everywhere it appears.
+                Puente Collect is our phone app for community health workers. Use it in English,
+                Spanish or Kreyòl.
               </p>
               <div className={styles.companionFeatures}>
                 {COMPANION_FEATURES.map((f) => (
@@ -328,7 +325,7 @@ export default function Homepage({ appVersion }) {
           <div className={styles.useCasesHead}>
             <span className={styles.eyebrow}>Built for</span>
             <h2 className={styles.sectionTitle}>
-              Programs that need the data <em>more than the dashboard.</em>
+              Health, water <em>and disaster response.</em>
             </h2>
           </div>
           <div className={styles.useCasesGrid}>
@@ -351,14 +348,13 @@ export default function Homepage({ appVersion }) {
       {/* ── cta band ── */}
       <section className={styles.ctaBand}>
         <div className={styles.container}>
-          <h2 className={styles.ctaTitle}>Less software. <em>More fieldwork.</em></h2>
+          <h2 className={styles.ctaTitle}>Ready to <em>build a form?</em></h2>
           <p className={styles.ctaSub}>
-            Open Manage in your browser, sketch a form, hand your team a phone.
-            You can be collecting by tomorrow.
+            Sign in to Puente Manage, build your form, and publish it to your team&apos;s phones.
           </p>
           <div className={styles.ctaButtons}>
             <Link href="/account/login" passHref>
-              <a className={`${styles.btn} ${styles.btnPrimary}`}>Sign in to Manage</a>
+              <a className={`${styles.btn} ${styles.btnPrimary}`}>Sign in to Puente Manage</a>
             </Link>
             <a href={DOCS_URL} className={`${styles.btn} ${styles.btnGhost} ${styles.ctaBtnGhost}`}>
               Read the docs
@@ -379,15 +375,15 @@ export default function Homepage({ appVersion }) {
                 Puente
               </div>
               <p className={styles.footerTagline}>
-                Humanitarian data management platform.
-                Source-available, BSL-licensed, built by and for grassroots organizations.
+                Puente Desarrollo Internacional is a 501(c)(3) nonprofit. This software is
+                source-available under the BSL 1.1 license.
               </p>
             </div>
             <div>
               <h2 className={styles.footerColTitle}>Product</h2>
               <ul className={styles.footerLinks}>
                 {[
-                  { label: 'Collect', href: 'https://apps.apple.com/us/app/puente-collect/id1362371696' },
+                  { label: 'Puente Collect', href: 'https://apps.apple.com/us/app/puente-collect/id1362371696' },
                   { label: 'dlite tokens', href: 'https://github.com/hopetambala/style-dictionary-dlite' },
                 ].map((link) => (
                   <li key={link.label}>
