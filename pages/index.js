@@ -17,13 +17,13 @@ const MODULES = [
   { platform: 'Puente Manage · Web', mobile: false, title: 'Form Creator', desc: 'Add questions to a form: text, numbers, choices and locations. Then publish it to Puente Collect.', link: '/forms/form-creator', linkLabel: 'Open Form Creator →' },
   { platform: 'Puente Manage · Web', mobile: false, title: 'Form Manager', desc: 'See the records that came back for each form, as cards or a table. Export them to CSV.', link: '/forms/form-manager', linkLabel: 'Open Form Manager →' },
   { platform: 'Puente Manage · Web', mobile: false, title: 'Marketplace', desc: 'Copy forms that other organizations have shared, such as medical evaluation, vitals and environmental health.', link: '/forms/form-marketplace', linkLabel: 'Browse marketplace →' },
-  { platform: 'Puente Collect · Mobile', mobile: true, title: 'Data Collection', desc: 'Register a household and fill in its forms. Records stay on the phone until there is signal.', link: '#collect', linkLabel: 'Get the app →' },
+  { platform: 'Puente Collect · Mobile', mobile: true, title: 'Data Collection', desc: 'Register a household and fill in its forms. Records stay on the phone until they are sent.', link: '#collect', linkLabel: 'Get the app →' },
   { platform: 'Puente Collect · Mobile', mobile: true, title: 'Find Records', desc: 'Look up a household you have already visited, and edit its record.', link: `${DOCS_URL}collect/find-records/`, linkLabel: 'See how it works →' },
   { platform: 'Puente Manage · Web', mobile: false, title: 'Data Curation', desc: 'Find duplicates, see what is missing and fix records before anyone uses the data.', link: '/data/data-curation', linkLabel: 'Open Data Curation →' },
 ];
 
 const COMPANION_FEATURES = [
-  { icon: '⌁', title: 'Offline by default', desc: 'Forms and records are saved on the phone. They sync when there is signal.' },
+  { icon: '⌁', title: 'Offline by default', desc: 'Forms and records are saved on the phone. Send them when there is signal.' },
   { icon: '⏚', title: 'Your own forms', desc: 'Publish a form in Puente Manage, and it appears on your team\'s phones.' },
   { icon: '◉', title: 'Locations', desc: 'Save where a household is, and link it to its records.' },
   { icon: '⛨', title: 'Consent on record', desc: 'Ask for GDPR consent at each household, and keep the answer with the record.' },
@@ -192,7 +192,7 @@ export default function Homepage({ appVersion }) {
               <div className={styles.pillarPlatform}>Works in Puente Collect · iOS & Android</div>
               <p className={styles.pillarBody}>
                 Community health workers (CHWs) go house to house and fill in the form on a phone,
-                even without signal. Records sync when they are back online.
+                even without signal. Once they are back online, they tap Retry to send their records.
               </p>
               <ul className={styles.pillarFeatures}>
                 {PILLAR_COLLECT_FEATURES.map((f) => <li key={f} className={styles.pillarFeature}>{f}</li>)}

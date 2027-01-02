@@ -123,6 +123,12 @@ describe('Landing page — Puente\'s voice', () => {
     expect(copy()).not.toMatch(words);
   });
 
+  // Puente Collect sends a record saved offline only when someone taps Retry.
+  it('does not promise that offline records sync by themselves', () => {
+    expect(copy()).not.toMatch(/records sync when|they sync when|until there is signal|sync(s|ed)? automatically/i);
+    expect(copy()).toMatch(/tap Retry to send their records/);
+  });
+
   it('names community health workers', () => {
     expect(copy()).toMatch(/community health workers \(CHWs\)/i);
   });
