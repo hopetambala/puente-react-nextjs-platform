@@ -107,22 +107,11 @@ Update status to `🔄 in progress` or `✅ done` as each phase is completed.
 
 ---
 
-### Phase 2 — Dashboard: Org-Scoped Real Stats
+### Phase 2 — Dashboard (done, replaced January 2027)
 
-**Goal:** All 3 stat cards show real numbers scoped to `user.get('organization')`.
-
-**RED tests first** (`__tests__/pages/quick-start/index.test.js`):
-- Active Surveyors shows a number (not `–`) when `distinct` mock returns an array
-- Households shows a number (not `–`) when `count` mock returns a value
-- `mockQueryChain.equalTo` called with `('surveyingOrganization', 'TestOrg')`
-- `mockQueryChain.distinct` called with `'surveyingUser'`
-
-**Implement** `pages/quick-start/index.tsx`:
-- Capture `user.get('organization')` → `org` state in the existing firstName useEffect
-- Add `activeSurveyors` and `households` state (`number | null`)
-- New `fetchStats` useEffect with `[org]` dep — queries: Records today (count + org filter), Active surveyors (distinct + org + 7-day filter), Households (count + org filter)
-- Remove hardcoded `"No live data"` and `"of – in territory"` meta text
-- Scope activity feed query to org
+`/quick-start` gets every number from one Cloud function, `organizationDashboard`, in
+puente-node-cloudcode. Do not add record counts that run in the browser. The design and its
+rules are in `docs/design-direction.md` §11.0.
 
 ---
 

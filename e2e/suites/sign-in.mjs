@@ -6,7 +6,7 @@
  */
 import { openSession } from '../lib/harness.mjs';
 
-const DASHBOARD = { role: 'link', name: /unresolved household|missing key fields|records/i };
+const DASHBOARD = { role: 'heading', name: /what your team is collecting/i };
 const LOGIN_FORM = { role: 'button', name: /sign in|login/i };
 
 (async () => {
@@ -19,7 +19,7 @@ const LOGIN_FORM = { role: 'button', name: /sign in|login/i };
     /account\/login|\/$/.test(new URL(s.page.url()).pathname), s.page.url());
   const leaked = (await s.page.locator('body').innerText()).replace(/\s+/g, ' ');
   await s.check('no record data rendered before authentication',
-    !/of \d+ records|missing key fields|quiet \d/i.test(leaked), `${leaked.length} chars`);
+    !/of \d+ records|records? in the last 30 days|have no community/i.test(leaked), `${leaked.length} chars`);
 
   // ── WRONG CREDENTIALS ARE REFUSED ────────────────────────────────────────
   console.log('\n[REJECT] a bad password does not get in');
