@@ -40,6 +40,11 @@ the English string rather than a raw key name. The failure was invisible by
 construction. Prose alone did not prevent it; the test is what makes it
 unforgettable, and this section is what explains the test.
 
+### Spanish says "usted"
+
+Both apps address people as *usted*, never *tú*. Decided January 2027.
+`__tests__/locales/spanishRegister.test.js` fails when a string uses *tú*.
+
 ## What shipped
 
 Manage now ships **English (`eng`), Spanish (`spa`), and Haitian Creole
