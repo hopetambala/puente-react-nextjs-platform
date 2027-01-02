@@ -14,6 +14,9 @@ const ON_CURATION = { text: /on this page|no records|data source/i };
 (async () => {
   const s = await openSession({ suite: 'dashboard-features' });
   await s.login();
+  // Signing in lands on the dashboard, which asks for its own summary. Let that
+  // visit finish, so only the visit below is counted.
+  await s.see(LOADED);
 
   console.log('\n[COST] one request carries the page');
   const calls = [];
