@@ -129,6 +129,12 @@ describe('Landing page — Puente\'s voice', () => {
     expect(copy()).toMatch(/tap Retry to send their records/);
   });
 
+  // Puente Collect shows a consent form, but does not save the answer.
+  it('does not say that consent is kept with the record', () => {
+    expect(copy()).not.toMatch(/consent on record|keep the answer/i);
+    expect(copy()).toMatch(/Show each resident a consent form before you start/);
+  });
+
   it('names community health workers', () => {
     expect(copy()).toMatch(/community health workers \(CHWs\)/i);
   });

@@ -235,7 +235,7 @@ Slow 3G.
 
 | Surface | Must earn |
 |---|---|
-| **Dashboard** (`/quick-start`) | Answers "what needs my attention today", in rows I can click into. Not four KPI tiles and a chart. Every number states its denominator and its freshness. |
+| **Dashboard** (`/quick-start`) | Answers "is our data arriving, what is it, and what needs fixing", across every record type, in rows I can click into. Every number comes from one server-side count, never a sample, and says so when it could not be read. |
 | **Records table** (Form Manager) | Scanning at three densities, provenance strip per row, needs-attention default sort, honest totals, no blanking between pages. |
 | **Data curation** | The correction workbench. Duplicate pairs shown as two aligned records, not two list rows. Annotate-and-supersede, never delete. Quality states named in words. |
 | **Record inspector** | The full provenance expansion + the edit surface. Enough friction that correcting field data feels deliberate. |
@@ -298,7 +298,47 @@ makes it good; the gate proves it.
 product. It gets its own section because it is where the north star either holds
 or collapses.
 
-### 11.1 What is there now, and why it fails
+### 11.0 The dashboard since January 2027
+
+The triage dashboard specified below was replaced. What is on screen now is this
+section. 11.1 to 11.5 are kept as the record of the version it replaced.
+
+**What was wrong with the triage version**
+
+- It read people records only. A partner syncing vitals every day would be
+  told its last sync was months ago.
+- "Missing key fields" matched nearly every record, so it said nothing.
+- "Possible duplicate households" counted two people in one household on one day,
+  which is what registering a family looks like.
+- Community coverage sorted quietest first, so one-off misspellings filled it.
+- It fired eight collection reads from the browser on every visit, several of
+  them samples.
+
+**What it does now, in reading order**
+
+1. When the last record of *any* type arrived, in Dominican Republic time.
+2. The last 30 days against the 30 before, and the total.
+3. Records per month for twelve months. This is the trend question 11.3 was
+   waiting for: some partners sync all year and some work in bursts, and no
+   single number shows which.
+4. Every record type and form, busiest now first, each linking to its records
+   (`/data/data-curation?source=…`).
+5. Where people are registered, with how many ways each name is typed, and what
+   to fix (`?signal=no-community`, `unresolved-parent`, `registered-twice`).
+
+**Rules it keeps**
+
+- One request: the `organizationDashboard` Cloud function in
+  puente-node-cloudcode, the option 11.4 recommended. It scans one class at a
+  time. Do not add browser-side counts beside it.
+- `null` means "could not be read". It is never shown as zero, and "Nothing to
+  fix" appears only when every check ran.
+- Say "arrived", not "collected": `createdAt` is when a record was synced.
+- A count and the list it links to use the same rule. The curation half is in
+  `app/modules/data-quality`; change both together.
+- "Registered more than once" means the same full name and date of birth.
+
+### 11.1 The version before that, and why it failed
 
 Read [pages/quick-start/index.tsx](../pages/quick-start/index.tsx) alongside this.
 Current shape: a greeting, two stat cards, a 50-row activity feed, a forms list.

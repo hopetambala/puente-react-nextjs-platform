@@ -8,9 +8,9 @@ node e2e/run-e2e.mjs --repeat 3
 
 ```
 run-e2e.mjs                       every suite, one run
-run-e2e.mjs craft                 one suite
+run-e2e.mjs dashboard             one suite
 run-e2e.mjs --repeat 3            the stability gate — required before trusting a result
-run-e2e.mjs sign-in dashboard     several
+run-e2e.mjs sign-in features      several
 ```
 
 Needs a dev server (`preview_start`, never `yarn dev` in Bash). Credentials
@@ -21,9 +21,8 @@ Artifacts land in `.e2e-artifacts/` (gitignored).
 | --- | --- | --- |
 | `sign-in` | no | The gate, refusal of a bad password, session across reload, logout |
 | `sign-up` | **opt-in** | Registration form, field types, password-mismatch refusal. The write is behind a flag — see below |
-| `dashboard` | no | Quantities and denominators, hover, dispatch, Spanish, narrow viewport |
-| `craft` | no | Keyboard, focus ring, colour-independence, signature, hierarchy, composition, failed-connection state |
-| `features` | no | Round-trip cost, every queue row's dispatch, rail affordance, nav, reload, unmount leak |
+| `dashboard` | no (stubbed) | The dashboard for a steady, a bursty, a new and a partly unreadable partner, and a failed load; the chart by pointer and keyboard; where every link lands; phone width; eng and spa |
+| `features` | no | The dashboard on staging's real Cloud function: one request, every row opens something that works, unmount leak |
 | `form-create` | **yes** | Build → publish → find → delete, and sweeps leftover `e2e-*` forms |
 | `form-edit` | **yes** | Create, edit in a fresh session, verify against the server, confirm no duplicate, delete |
 | `data-export` | reads real data | Really downloads the CSV, checks it is not an error body, deletes it |
@@ -95,8 +94,8 @@ behavioural query**, and three false failures in a single session.
 `go`, `click` and `step` require an `expect` and throw without one.
 
 ```js
-await s.go('/quick-start', { role: 'link', name: /missing key fields/i });
-await s.click({ role: 'link', name: /unresolved household/i }, { text: /curation/i }, 'open curation');
+await s.go('/quick-start', { role: 'heading', name: /what your team is collecting/i });
+await s.click({ role: 'link', name: /have no community/i }, { text: /curation/i }, 'open curation');
 ```
 
 **Choose an `expect` that proves the thing you need.** This is the mistake that
@@ -107,9 +106,9 @@ custom-forms section. Each produced a confident, wrong conclusion.
 ### 2. Selectors are behavioural
 
 ```js
-{ role: 'link', name: /records missing key fields/i }   // ✓ fails if a person couldn't use it
-{ text: /most recently synced records/ }                // ✓
-{ UNSAFE_testId: 'triage-loading', why: 'aria-hidden skeleton, no name to query' }  // last resort
+{ role: 'link', name: /have no community/i }            // ✓ fails if a person couldn't use it
+{ text: /last record arrived/i }                        // ✓
+{ UNSAFE_testId: 'dashboard-loading', why: 'aria-hidden skeleton, no name to query' }  // last resort
 ```
 
 `UNSAFE_testId` throws without a `why`, and every use is printed at the end of

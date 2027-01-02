@@ -13,12 +13,12 @@ const ROOT = path.join(__dirname, '..', '..');
 // entry. The user sees the raw key. That is the exact failure this repo's i18n
 // work exists to prevent, so it gets a test rather than a convention.
 const KEY_PREFIXES = [
-  'account_', 'action_', 'analytics_', 'billing_', 'breadcrumb_', 'context_',
-  'coverage_', 'dashboard_', 'data_curation_', 'divider_', 'error_', 'export_',
+  'account_', 'action_', 'analytics_', 'billing_', 'breadcrumb_',
+  'dashboard_', 'data_curation_', 'divider_', 'error_', 'export_',
   'field_', 'field_activity', 'footer_', 'form_creator_', 'form_manager_',
   'form_marketplace_', 'forgot_', 'inspector_', 'language', 'login_', 'nav_',
   'org_admin_', 'page_', 'pagination_', 'register_', 'select_', 'sign_in',
-  'stat_', 'sync_ribbon_', 'topbar_', 'triage_', 'your_forms',
+  'stat_', 'sync_ribbon_', 'topbar_', 'your_forms',
 ];
 
 const looksLikeKey = (s) => KEY_PREFIXES.some((p) => s.startsWith(p));

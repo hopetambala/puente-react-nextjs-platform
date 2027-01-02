@@ -1,10 +1,10 @@
 /**
  * Shared data-quality signal definitions.
  *
- * The single definition of what each data-quality signal means. The dashboard's
- * triage loader and the data-curation surface both read these, so a second copy
- * anywhere lets the two screens silently disagree — which is the bug this
- * module exists to prevent. Add definitions here, not next to a caller.
+ * The single definition of what each data-quality signal means. Data
+ * curation filters with these, and the dashboard's server-side counts
+ * (organizationDashboard in puente-node-cloudcode) follow the same rules, so a
+ * change here that is not made there lets the two screens disagree. Add definitions here, not next to a caller.
  */
 
 export const SURVEY_COMPLETENESS_FIELDS = [
@@ -53,6 +53,30 @@ export function unresolvedParentQuery({ Parse, orgValues = [] }) {
 }
 
 /**
+ * People registered with no community: the field is missing, null, or only
+ * spaces. The same rule the server counts with (organizationDashboard).
+ */
+export function noCommunityQuery({ Parse, orgValues = [] }) {
+  const scoped = () => new Parse.Query('SurveyData').containedIn('surveyingOrganization', orgValues);
+  // equalTo null matches a missing field as well as a null one.
+  return Parse.Query.or(
+    scoped().equalTo('communityname', null),
+    scoped().matches('communityname', /^\s*$/),
+  );
+}
+
+/**
+ * People who share a full name and date of birth with someone else. Grouping
+ * takes an aggregation the browser cannot run, so the server names the records
+ * (`loadRepeatedPeople`) and this fetches them.
+ */
+export function registeredTwiceQuery({ Parse, orgValues = [], ids = [] }) {
+  return new Parse.Query('SurveyData')
+    .containedIn('surveyingOrganization', orgValues)
+    .containedIn('objectId', ids);
+}
+
+/**
  * Duplicates — the "possible duplicates" queue.
  *
  * Same household, same day. Reduced client-side over rows the caller already
@@ -61,8 +85,7 @@ export function unresolvedParentQuery({ Parse, orgValues = [] }) {
  * server for it. Any count derived from this is therefore bounded by whatever
  * the caller fetched, and must be presented as approximate.
  *
- * Lives here rather than in the curation epic so the dashboard can reach it
- * without pulling React and CSS into its module graph.
+ * Lives here rather than in the curation epic so it stays free of React and CSS.
  */
 export function detectDuplicates(records) {
   const seen = {};

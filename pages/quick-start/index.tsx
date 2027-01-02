@@ -1,287 +1,203 @@
-import { summarizeCoverage } from 'app/epics/DashboardTriage/coverage';
-import CoverageRail from 'app/epics/DashboardTriage/CoverageRail';
-import { loadDashboardTriage } from 'app/epics/DashboardTriage/loadTriage';
-import NeedsAttention from 'app/epics/DashboardTriage/NeedsAttention';
-import SyncRibbon from 'app/epics/DashboardTriage/SyncRibbon';
-import { summarizeSyncState } from 'app/epics/DashboardTriage/syncState';
-import { buildTriageQueue, findUnavailableSignals } from 'app/epics/DashboardTriage/triageQueue';
-import { AppShell, Button, Skeleton } from 'app/impacto-design-system';
+import ActivityChart from 'app/epics/OrganizationDashboard/ActivityChart';
+import Communities from 'app/epics/OrganizationDashboard/Communities';
+import Fixes from 'app/epics/OrganizationDashboard/Fixes';
+import RecordTypes from 'app/epics/OrganizationDashboard/RecordTypes';
+import { summarizeActivity } from 'app/epics/OrganizationDashboard/summary';
+import {
+  AppShell, Button, EmptyState, PageHeader, Skeleton,
+} from 'app/impacto-design-system';
 import { settleWithin } from 'app/modules/async/settleWithin';
-import { loadOrganizationScope } from 'app/modules/organization';
+import { loadOrganizationDashboard } from 'app/modules/cloud-code/organization-dashboard';
+import { formatSyncTime } from 'app/modules/i18n/format';
 import { retrieveCurrentUserAsyncFunction } from 'app/modules/user';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import { Parse } from 'parse';
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 
 import styles from './index.module.scss';
 
-/**
- * Shape of the loader payload. Declared here because loadTriage is plain JS and
- * TypeScript cannot infer across the boundary. `exact` is the load-bearing
- * field: it decides whether the UI hedges the number.
- */
-type Signal = { count: number; exact: boolean } | null;
-
-type TriageData = {
-  accountsSynced: { count: number; exact: boolean; sampledFrom: number };
-  /** Org-wide record total — the denominator the queue counts are read against. */
-  totalRecords: number | null;
-  sync: { lastSyncAt: Date | null; lastSyncAvailable: boolean; recordsLast24h: number | null };
-  signals: {
-    missingKeyFields: Signal;
-    unresolvedParent: Signal;
-    possibleDuplicates: Signal;
-    possibleFormDrift: Signal;
-  };
-  coverage: { records: { community: string; syncedAt: Date }[]; sampleSize: number };
+/** One record type's (or form's) figures. */
+type Figures = {
+  total: number;
+  last30Days: number;
+  previous30Days: number;
+  lastSyncedAt: string | null;
 };
 
-/**
- * How the sync answer decides whether the organization has records to check.
- * Only these two statuses say anything about that; every other status describes
- * a sync that happened, which means records exist, so anything absent from this
- * map means 'some'.
- *
- * 'never' means the last-sync read RAN and found nothing, so there is no data
- * for the checks to have cleared. 'unknown' means that read FAILED, which
- * leaves us unable to tell an empty organization from a clean one; our own
- * broken request is not evidence about their fieldwork either way, so the page
- * forwards that uncertainty to the queue rather than resolving it — collapsing
- * it into 'some' would quietly license the all-clear.
- */
-const RECORD_STATE_BY_SYNC_STATUS: Record<string, 'none' | 'unknown'> = {
-  never: 'none',
-  unknown: 'unknown',
+/** What the server answers. null anywhere means "could not be read", not zero. */
+type DashboardData = {
+  organization: string;
+  asOf: string;
+  types: Record<string, Figures | null>;
+  months: { month: string; counts: Record<string, number | null> }[];
+  forms: (Figures & { formId: string; name: string })[] | null;
+  communities: {
+    total: number;
+    top: { name: string; people: number; spellings: number }[];
+  } | null;
+  fixes: Record<string, number | null>;
 };
 
+function Section({ id, title, note, children }: {
+  id: string; title: string; note?: string; children: ReactNode;
+}) {
+  return (
+    <section className={styles.section} aria-labelledby={id}>
+      <h2 id={id} className={styles.sectionTitle}>{title}</h2>
+      {note && <p className={styles.sectionNote}>{note}</p>}
+      {children}
+    </section>
+  );
+}
+
 /**
- * The dashboard is a DISPATCHER, not a scoreboard. Success is a click into
- * curation, not time spent here. So it carries exactly three things: whether
- * today's data can be trusted (the ribbon), what to do about it (the queue),
- * and where to send a team next (coverage). Totals are demoted to a footer
- * because they inform nothing on their own.
- *
- * Deliberately absent, each removed on purpose — a greeting, an activity feed,
- * a forms list, any chart. The greeting cost a row of vertical space on the
- * most-visited screen in the product and answered nothing; fifty rows of the
- * same sentence is a log, not awareness; a forms list is navigation, not
- * attention; and nothing here is a trend question yet. Before adding one back,
- * make it answer the only two questions this screen takes: does it tell you
- * whether to trust today's data, or does it hand you work?
+ * The first screen after signing in. It answers, in order: is our data
+ * arriving, is it more or less than usual, what is it, where is it from, and
+ * what needs fixing. Every figure covers every record type the organization
+ * collects, and every row leads to the records behind it.
  */
 export default function Dashboard() {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   const router = useRouter();
 
-  const [org, setOrg] = useState('');
+  const [org, setOrg] = useState<string | null>(null);
+  const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [data, setData] = useState<TriageData | null>(null);
-  // A load that failed or never answered (design review C7). Try again bumps
-  // `attempt`, which reruns both effects below.
   const [loadFailed, setLoadFailed] = useState(false);
+  // Bumped by Try again, which reruns the load below.
   const [attempt, setAttempt] = useState(0);
-  const retry = () => {
-    setLoadFailed(false);
-    setLoading(true);
-    setAttempt((n) => n + 1);
-  };
 
-  // Whether the account has been read yet. Without this the first render is
-  // indistinguishable from "this account has no organization", and the page
-  // would flash its empty state before the user is even known.
-  const [accountRead, setAccountRead] = useState(false);
   useEffect(() => {
     const user = retrieveCurrentUserAsyncFunction();
-    // A stored login with no Parse session can't query anything: every load
-    // would hang. Send the person to sign in (design review C7).
+    // A stored login with no Parse session can't load anything (design review
+    // C7): send the person to sign in.
     if (!user) {
       router.push('/account/login');
       return;
     }
     setOrg(user.get('organization') || '');
-    setAccountRead(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Every string this organization's records may carry. Resolved once, then
-  // every query below is scoped with containedIn instead of equalTo — records
-  // hold the string that was COLLECTED, and one organization's are spread
-  // across several. Measured in production: DR Missions has 11 rows under
-  // "DR Missions" and 611 under "DRMT", so equalTo showed that user 1% of
-  // their own data with no error and no way to tell.
-  const [orgValues, setOrgValues] = useState<string[]>([]);
   useEffect(() => {
-    if (!accountRead) return undefined;
-    // Nothing to scope a query with. Stop, rather than leaving the skeleton up
-    // forever waiting for data that can never be requested.
-    if (!org) { setLoading(false); return undefined; }
-
+    if (org === null) return undefined;
+    if (!org) {
+      setLoading(false);
+      return undefined;
+    }
     let ignore = false;
-    settleWithin(loadOrganizationScope(Parse, org))
-      .then((values: string[]) => {
+    setLoading(true);
+    setLoadFailed(false);
+    settleWithin(loadOrganizationDashboard())
+      .then((answer: DashboardData) => {
         if (ignore) return;
-        setOrgValues(values);
-        // Resolved, but to nothing to query. Same reasoning as above.
-        if (!values.length) setLoading(false);
+        // An answer in which nothing could be read is a failed load. Shown as
+        // data it would say this organization has collected nothing.
+        setLoadFailed(summarizeActivity(answer.types).isUnreadable);
+        setData(answer);
       })
-      // Scope resolution failed, so NO query below can be scoped correctly.
-      // Falling back to the raw organization name is not an option: a user whose
-      // organization is "puente" matches no records saying "Puente" and would
-      // see a fraction of their own data with no error, which is the documented
-      // live bug this resolver exists to fix. So the page stops loading and
-      // renders its "could not check" branches instead — which withhold the
-      // all-clear rather than implying the checks passed.
-      //
-      // Found by cutting the network in a browser: previously the effect below
-      // returned early on an empty orgValues, setLoading(false) was never
-      // reached, and the dashboard shimmered indefinitely. Slow and failing
-      // connections are this product's design case, not its edge case.
-      .catch(() => {
-        if (ignore) return;
-        setLoading(false);
-        setLoadFailed(true);
-      });
-
-    return () => { ignore = true; };
-  }, [org, accountRead, attempt]);
-
-  useEffect(() => {
-    if (!orgValues.length) return undefined;
-    let ignore = false;
-
-    // settleWithin: a load that never answers ends as a failure, not a
-    // skeleton forever (design review C7).
-    settleWithin(loadDashboardTriage({ Parse, orgValues, now: new Date() }))
-      .then((d) => { if (!ignore) setData(d); })
-      // A failed load must leave the page standing, not blank it.
-      .catch(() => {
-        if (ignore) return;
-        setData(null);
-        setLoadFailed(true);
-      })
+      .catch(() => { if (!ignore) setLoadFailed(true); })
       .finally(() => { if (!ignore) setLoading(false); });
-
     return () => { ignore = true; };
-  }, [orgValues, attempt]);
+  }, [org, attempt]);
 
-  const syncState = data ? summarizeSyncState({ ...data.sync, now: new Date() }) : null;
-  const queue = data ? buildTriageQueue(data.signals) : [];
-  // A check that could not run must not read as a check that passed.
-  const unavailable = data ? findUnavailableSignals(data.signals) : [];
-  const coverage = data
-    ? summarizeCoverage({ ...data.coverage, now: new Date() })
+  const loaded = data && !loading && !loadFailed
+    ? { ...data, summary: summarizeActivity(data.types) }
     : null;
-  // Read off the same sync answer the ribbon uses, so the queue and the ribbon
-  // cannot disagree about whether this organization has ever synced. A load that
-  // never returned is the strongest form of "we don't know" — nothing was
-  // checked at all — so it takes the same branch as an unreadable freshness
-  // query rather than defaulting to 'some' and licensing the all-clear.
-  const recordState = syncState
-    ? (RECORD_STATE_BY_SYNC_STATUS[syncState.status] || 'some')
-    : 'unknown';
+  const isEmpty = !!loaded && loaded.summary.total === 0 && !loaded.summary.isPartial;
+  const figures = isEmpty ? null : loaded;
 
-  // Said once the checks finish (WCAG 4.1.3). It never says "all clear": an
-  // empty queue can mean checks that could not run, which the queue explains.
-  let announcement = '';
-  if (!loading && !loadFailed) {
-    announcement = queue.length
-      ? t('dashboard_announce_attention', { count: queue.length })
-      : t('dashboard_announce_loaded');
-  }
+  const tryAgain = (
+    <Button isSmall text={t('action_try_again')} onClick={() => setAttempt((n) => n + 1)} />
+  );
+
+  const compare = ({ last30Days, previous30Days }: Pick<Figures, 'last30Days' | 'previous30Days'>) => {
+    const change = last30Days - previous30Days;
+    if (change === 0) return t('dashboard_compare_same');
+    return change > 0
+      ? t('dashboard_compare_more', { count: change })
+      : t('dashboard_compare_fewer', { count: -change });
+  };
 
   return (
     <AppShell breadcrumb={[t('breadcrumb_dashboard')]}>
-      {/* Three bands: trust, work, context. The wrapper exists so the middle
-          band can take the slack and the context strip anchors the bottom of
-          the frame, rather than the page ending in 400px of uncomposed grey. */}
-      <div className={styles.frame}>
-      {/* The page's name, matching the nav and breadcrumb (design review C10). */}
-      <h1 className={styles.pageTitle}>{t('breadcrumb_dashboard')}</h1>
-      <p className="sr-only" role="status" data-testid="triage-announcement">{announcement}</p>
-      {loadFailed && (
-        <div className={styles.loadFailed}>
-          <p role="alert">{t('dashboard_load_failed')}</p>
-          <Button isSmall text={t('action_try_again')} onClick={retry} />
+      <PageHeader
+        title={data?.organization || org || t('breadcrumb_dashboard')}
+        sub={loaded?.summary.lastSyncedAt ? t('dashboard_last_arrival', {
+          when: formatSyncTime(loaded.summary.lastSyncedAt, i18n?.language, new Date(loaded.asOf)),
+        }) : undefined}
+        actions={figures ? (
+          <>
+            <Button text={t('dashboard_export')} href="/forms/form-manager" />
+            <Button text={t('dashboard_review')} href="/data/data-curation" intent="primary" />
+          </>
+        ) : undefined}
+      />
+
+      {/* Said once the figures are in (WCAG 4.1.3). */}
+      <p className="sr-only" role="status">{loaded ? t('dashboard_announce_loaded') : ''}</p>
+
+      {loading && (
+        <div className={styles.loading} data-testid="dashboard-loading">
+          <Skeleton width="min(24rem, 80%)" height="2rem" />
+          <Skeleton width="min(18rem, 60%)" height="1rem" />
+          <Skeleton width="100%" height="14rem" />
+          <Skeleton width="100%" height="16rem" />
         </div>
       )}
-      <SyncRibbon state={syncState} loading={loading} />
 
-      <div className={styles.body}>
-        <section className={styles.queue}>
-          <h2 className={styles.panelTitle}>{t('dashboard_needs_attention')}</h2>
-          <NeedsAttention
-            rows={queue}
-            unavailable={unavailable}
-            recordState={recordState}
-            total={data ? data.totalRecords : null}
-            loading={loading}
-          />
-        </section>
+      {!loading && loadFailed && (
+        <div className={styles.notice}>
+          <p role="alert">{t('dashboard_load_failed')}</p>
+          {tryAgain}
+        </div>
+      )}
 
-        <aside className={styles.rail}>
-          <h2 className={styles.panelTitle}>{t('dashboard_coverage')}</h2>
-          <CoverageRail summary={coverage} loading={loading} />
-        </aside>
-      </div>
+      {!loading && org === '' && (
+        <EmptyState message={t('dashboard_no_organization')} sub={t('dashboard_no_organization_sub')} />
+      )}
 
-      {/* Totals live here, demoted, each carrying its own denominator.
-          The 24h sync volume used to sit here too and has been removed: the
-          ribbon already states it at the top of the same screen, so the footer
-          copy was the identical value under a different label — which reads as
-          two independent facts that happen to agree. */}
-      <footer className={styles.contextStrip} data-testid="context-strip">
-        {loading || !data ? (
-          /* A designed loading state, like every other region on this page.
-             Without it the value showed an honest em-dash while the label beside
-             it interpolated a sample size of 0 — "sampled from the last 0
-             records synced" — asserting a denominator nobody measured on the one
-             screen whose job is telling a coordinator what to trust. Skeletons
-             hold the strip's height so the page does not shift when data lands. */
-          <>
-            <span className={styles.contextItem} data-testid="context-strip-loading">
-              <Skeleton width={40} height={14} />
-              <Skeleton width="min(7.5rem, 30vw)" height={12} />
-            </span>
-            <span className={styles.contextItem}>
-              <Skeleton width={28} height={14} />
-              <Skeleton width="min(12.5rem, 50vw)" height={12} />
-            </span>
-          </>
-        ) : (
-          <>
-            <span className={styles.contextItem}>
-              {/* Formatted through i18next rather than emitted as a raw JS number.
-                  This is the SAME quantity the queue rows quote as their
-                  denominator, and the queue formats it — so unformatted here it
-                  rendered "43979" directly under a queue reading "12 of 43,979",
-                  which looks like two different figures. Spanish groups with '.',
-                  so the raw form was wrong, not merely inconsistent. */}
-              <span className={styles.contextValue}>
-                {data.totalRecords === null || data.totalRecords === undefined
-                  ? '\u2014'
-                  : t('number_value', { value: data.totalRecords })}
-              </span>
-              <span className={styles.contextLabel}>{t('context_records_total')}</span>
-            </span>
-            <span className={styles.contextItem}>
-              {/* The denominator moves INTO the label instead of trailing behind a
-                  prose caveat: this is a count of accounts seen in a sample, and
-                  "7" alone reads as the organization's entire staff. The figure is
-                  the rows actually read, not the sample cap — an org with 343
-                  records was never sampled from 1,000. */}
-              <span className={styles.contextValue}>
-                {t('number_value', { value: data.accountsSynced.count })}
-              </span>
-              <span className={styles.contextLabel}>
-                {t('context_accounts_synced_of', { count: data.accountsSynced.sampledFrom })}
-              </span>
-            </span>
-          </>
-        )}
-      </footer>
-      </div>
+      {isEmpty && <EmptyState message={t('dashboard_empty')} sub={t('dashboard_empty_sub')} />}
+
+      {figures && (
+        <div className={styles.body}>
+          {figures.summary.isPartial && (
+            <div className={styles.notice}>
+              <p role="alert">{t('dashboard_partial')}</p>
+              {tryAgain}
+            </div>
+          )}
+
+          <div>
+            <p className={styles.headline}>
+              {figures.summary.last30Days === 0
+                ? t('dashboard_headline_none')
+                : t('dashboard_headline', { count: figures.summary.last30Days })}
+            </p>
+            <p className={styles.headlineSub}>
+              {`${compare(figures.summary)} ${t('dashboard_total', { count: figures.summary.total })}`}
+            </p>
+          </div>
+
+          <Section id="dashboard-months" title={t('dashboard_chart_title')} note={t('dashboard_chart_note')}>
+            <ActivityChart months={figures.months} types={figures.types} />
+          </Section>
+
+          <Section id="dashboard-types" title={t('dashboard_types_title')}>
+            <RecordTypes types={figures.types} forms={figures.forms} asOf={figures.asOf} />
+          </Section>
+
+          <div className={styles.columns}>
+            <Section id="dashboard-communities" title={t('dashboard_communities_title')}>
+              <Communities communities={figures.communities} />
+            </Section>
+            <Section id="dashboard-fixes" title={t('dashboard_fixes_title')}>
+              <Fixes fixes={figures.fixes} />
+            </Section>
+          </div>
+        </div>
+      )}
     </AppShell>
   );
 }

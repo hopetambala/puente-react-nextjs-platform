@@ -16,6 +16,7 @@
  * the user from localStorage. Nothing here ever reaches Parse, so no suite using
  * it can write to any database.
  */
+import { STEADY } from './dashboard-answer.mjs';
 import { BASE } from './harness.mjs';
 import { SIGNED_OUT_PATHS } from './routes.mjs';
 
@@ -86,6 +87,8 @@ const parseAnswer = (url, body) => {
   if (url.includes('/functions/listOrganizationMembers')) return { result: MEMBERS };
   // Encoded as a Parse object, so the SDK decodes it and `.attributes` exists.
   if (url.includes('/functions/retrieveUserByObjectId')) return { result: { ...USER, __type: 'Object', className: '_User' } };
+  if (url.includes('/functions/organizationDashboard')) return { result: STEADY };
+  if (url.includes('/functions/organizationRepeatedPeople')) return { result: { ids: PEOPLE.map((p) => p.objectId), truncated: false } };
   if (url.includes('/functions/')) return { result: [] };
   const rows = classRows(url);
   return /"count"\s*:\s*(1|true)/.test(body) ? { results: [], count: rows.length } : { results: rows };

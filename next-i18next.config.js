@@ -13,4 +13,8 @@ module.exports = {
     locales: ['eng', 'spa', 'hat'],
   },
   localePath: path.resolve('./public/locales'),
+  // Replaces next-i18next's default block, whose `format` ignores "number" and
+  // printed every `{{count, number}}` ungrouped. Without one, i18next's own
+  // formatter runs. React escapes, so i18next must not.
+  interpolation: { escapeValue: false },
 };

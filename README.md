@@ -25,7 +25,7 @@ Puente Manage is built for:
 
 - **Form Creator** — Build custom forms from seven blocks: number, text, side label, single and multi select, header, geolocation
 - **Form Manager** — View, filter, and drill into submitted records with pagination
-- **Operational Dashboard** — A sync ribbon (when records last arrived), a needs-attention queue (missing key fields, duplicate households, renamed form fields, unresolved household links) that links into curation, and community coverage that surfaces quiet communities
+- **Operational Dashboard** — When records last arrived, how the last 30 days compare, records per month for a year, every record type and form with its counts, where people are registered, and a short list of problems to fix. Every row links into curation. One Cloud function (`organizationDashboard`) supplies the numbers
 - **Data Curation** — Quality metrics (completeness %), duplicate detection, anomaly flags, inline editing
 - **Account Management** — User roles, organization setup, profile settings
 

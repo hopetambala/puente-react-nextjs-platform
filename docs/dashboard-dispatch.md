@@ -1,5 +1,9 @@
 # Dashboard dispatch — delivery scope
 
+> **Superseded, January 2027.** The triage queue this scopes was replaced. See
+> [design-direction.md §11.0](design-direction.md). The `?signal=` links it added to
+> curation are still in use. File links below point at code that no longer exists.
+
 **Status:** proposed, 2026-08-27. Feeds `red-green-tdd`.
 **Covers:** finishing the dispatch the triage rebuild opened, plus the "no records yet"
 empty state that was specified for that surface and did not ship.

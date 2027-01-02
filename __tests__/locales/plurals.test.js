@@ -1,9 +1,8 @@
 /**
  * Counted strings must agree with their count in every shipped language.
  *
- * The catalogs had no `_one` forms, so the dashboard said "1 records missing key
- * fields" and "1 more communities", and the form-drift row said "3 form
- * renamed". This runs the real catalogs through real i18next, with the app's
+ * The catalogs once had no `_one` forms, so the dashboard said "1 records" and
+ * "1 more communities". This runs the real catalogs through real i18next, with the app's
  * three-letter locale codes, so it also proves `eng`/`spa`/`hat` resolve to
  * plural rules that have a "one" category.
  */
@@ -32,12 +31,12 @@ const t = (lng, key, count) => i18n.getFixedT(lng)(key, { count });
 
 describe('counted strings', () => {
   it.each([
-    ['eng', 'triage_missing_key_fields', 'record missing key fields', 'records missing key fields'],
-    ['eng', 'triage_possible_duplicates', 'possible duplicate household', 'possible duplicate households'],
-    ['eng', 'triage_form_drift', 'form renamed since its answers were collected', 'forms renamed since their answers were collected'],
-    ['eng', 'coverage_more', '1 more community not shown.', '3 more communities not shown.'],
-    ['spa', 'triage_missing_key_fields', 'registro al que le faltan campos clave', 'registros a los que les faltan campos clave'],
-    ['spa', 'coverage_unattributed', '1 registro no tenía ninguna comunidad registrada.', '3 registros no tenían ninguna comunidad registrada.'],
+    ['eng', 'dashboard_fix_no_community', '1 person has no community', '3 people have no community'],
+    ['eng', 'dashboard_more_communities', '1 more community', '3 more communities'],
+    ['eng', 'dashboard_more_forms', 'Show 1 more form', 'Show 3 more forms'],
+    ['spa', 'dashboard_fix_unresolved_parent', '1 persona no está vinculada a su hogar', '3 personas no están vinculadas a su hogar'],
+    ['spa', 'dashboard_more_communities', '1 comunidad más', '3 comunidades más'],
+    ['hat', 'dashboard_fix_unresolved_parent', '1 moun pa konekte ak kay li', '3 moun pa konekte ak kay yo'],
   ])('%s %s is singular for 1 and plural otherwise', (lng, key, one, other) => {
     expect(t(lng, key, 1)).toBe(one);
     expect(t(lng, key, 3)).toBe(other);

@@ -172,7 +172,7 @@ jobs:
       # failures): the earmarked e2e list in docs/responsive-a11y-overhaul.md.
       # Same synthetic world, so the same reasons it can block.
       - name: Interaction suites (stability gate)
-        run: node e2e/run-e2e.mjs auth-flows shell-overlays curation-forms --repeat 2
+        run: node e2e/run-e2e.mjs auth-flows shell-overlays curation-forms dashboard --repeat 2
 
       # Same reason as the e2e job: no artifact upload. The sweep's screenshots
       # are of synthetic data, but .e2e-artifacts/ is shared with suites that
@@ -261,7 +261,7 @@ jobs:
       # decides that a shared staging database should be mutated on every push.
       - name: Run E2E (read-only suites, stability gate)
         if: steps.creds.outputs.present == 'true'
-        run: node e2e/run-e2e.mjs sign-in dashboard craft features --repeat 2
+        run: node e2e/run-e2e.mjs sign-in features --repeat 2
         env:
           PARSE_USERNAME: ${{ secrets.E2E_PARSE_USERNAME || 'Test' }}
           PARSE_PASSWORD: ${{ secrets.E2E_PARSE_PASSWORD || 'test' }}

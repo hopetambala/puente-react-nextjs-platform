@@ -1,5 +1,6 @@
 import { Button, SegmentedControl, Skeleton } from 'app/impacto-design-system';
 import { settleWithin } from 'app/modules/async/settleWithin';
+import { loadRepeatedPeople } from 'app/modules/cloud-code/organization-dashboard';
 import {
   detectDuplicates,
   flagAnomalies,
@@ -11,7 +12,9 @@ import { retrieveCurrentUserAsyncFunction } from 'app/modules/user';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import { Parse } from 'parse';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useEffect, useMemo, useRef, useState,
+} from 'react';
 
 import CommunityAudit from './CommunityAudit';
 import DuplicateResolver from './DuplicateResolver';
@@ -20,17 +23,15 @@ import styles from './index.module.css';
 import RecordInspector from './RecordInspector';
 import { buildRecordsQuery } from './recordsQuery';
 import RecordsTable from './RecordsTable';
+import { sourceFromUrl, viewFromUrl } from './sources';
 import SourceSelector from './SourceSelector';
 
 // ─── Data-quality definitions ────────────────────────────────────────────────
 
 // None of these live here. app/modules/data-quality is the single definition of
-// what each data-quality signal means: the dashboard's triage loader scores
-// against the same completeness fields this screen does, and a second copy is
-// how the two screens would drift. The module also stays free of React and CSS
-// so the dashboard can reach it without pulling this epic's view layer in —
-// which is why RecordsTable imports its scoring from there directly rather than
-// from this file, breaking what was an import cycle.
+// what each data-quality signal means. The module also stays free of React and
+// CSS, which is why RecordsTable imports its scoring from there directly rather
+// than from this file, breaking what was an import cycle.
 //
 // Re-exported here so importers written against this epic keep resolving.
 export {
@@ -56,6 +57,8 @@ export {
 const SIGNAL_NOTICE_KEYS = Object.assign(Object.create(null), {
   'unresolved-parent': 'data_curation_filtered_unresolved-parent',
   'missing-key-fields': 'data_curation_filtered_missing-key-fields',
+  'no-community': 'data_curation_filtered_no-community',
+  'registered-twice': 'data_curation_filtered_registered-twice',
 });
 
 const EMPTY_FILTERS = {
@@ -67,8 +70,25 @@ const EMPTY_FILTERS = {
 export default function DataCurationManager() {
   const { t } = useTranslation('common');
 
-  const [view, setView] = useState('records');
-  const [source, setSource] = useState('survey-data');
+  const router = useRouter();
+  // The dashboard links here with ?source=<record type> and ?view=. They choose
+  // where the page opens; the controls on it take over from there. A link
+  // followed while already here (the sidebar's) changes the address without a
+  // new mount, so it is caught during render, before anything fetches the old
+  // record type again.
+  const linked = {
+    source: sourceFromUrl(router?.query?.source),
+    view: viewFromUrl(router?.query?.view),
+  };
+  const [followed, setFollowed] = useState(linked);
+  const [view, setView] = useState(linked.view);
+  const [source, setSource] = useState(linked.source);
+  if (followed.source !== linked.source || followed.view !== linked.view) {
+    setFollowed(linked);
+    setView(linked.view);
+    setSource(linked.source);
+  }
+
   const [formDefinition, setFormDefinition] = useState(null);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [records, setRecords] = useState([]);
@@ -95,7 +115,6 @@ export default function DataCurationManager() {
 
   const user = retrieveCurrentUserAsyncFunction();
   const org = user ? user.get('organization') : '';
-  const router = useRouter();
 
   // A stored login with no Parse session can't query anything, and the page
   // used to show skeletons forever. Send the person to sign in (design review
@@ -120,7 +139,7 @@ export default function DataCurationManager() {
     return () => { ignore = true; };
   }, [org]);
 
-  // The dashboard's needs-attention queue deep-links here as
+  // The dashboard's "To fix" list links here as
   // /data/data-curation?signal=<name>. Optional-chained: this component also
   // renders outside a router context.
   const signal = router?.query?.signal || '';
@@ -133,6 +152,18 @@ export default function DataCurationManager() {
   // screen to tell them. Derived once, so the fetch below and the notice above
   // the figures cannot disagree about which narrowing is in force.
   const activeSignal = resolveParseClass(source) === 'SurveyData' ? signal : '';
+  // The server stops naming repeated people at 500. True when it did.
+  const [isSignalCut, setIsSignalCut] = useState(false);
+  // That list is a scan of the whole organization, so it is asked for once and
+  // kept while the reader pages and filters. Try again, and settling a
+  // duplicate, ask for it afresh.
+  const repeatedPeople = useRef({ attempt: null, answer: null });
+  const loadRepeatedOnce = () => {
+    if (repeatedPeople.current.attempt !== attempt) {
+      repeatedPeople.current = { attempt, answer: loadRepeatedPeople() };
+    }
+    return repeatedPeople.current.answer;
+  };
 
   // Derive surveyor + community filter options from a sample of records.
   // (Parse `distinct()` requires the Master Key, unavailable to the client SDK,
@@ -176,18 +207,33 @@ export default function DataCurationManager() {
       return undefined;
     }
     setLoading(true);
-    const q = buildRecordsQuery({
-      Parse, source, filters, page, orgValues, signal: activeSignal,
-    });
-
     setLoadFailed(false);
     let ignore = false;
+
+    const load = async () => {
+      const repeated = activeSignal === 'registered-twice' ? await loadRepeatedOnce() : null;
+      const q = buildRecordsQuery({
+        Parse, source, filters, page, orgValues, signal: activeSignal, signalIds: repeated?.ids,
+      });
+      const [results, count] = await Promise.all([q.find(), q.count()]);
+      if (!repeated) return { results, count, isCut: false };
+      // The server lists repeats of one person side by side, whatever case the
+      // names were typed in. The database sorts "ana" far from "Ana".
+      const order = new Map(repeated.ids.map((id, i) => [id, i]));
+      return {
+        results: [...results].sort((a, b) => order.get(a.id) - order.get(b.id)),
+        count,
+        isCut: repeated.truncated,
+      };
+    };
+
     // settleWithin: a query that never answers ends as a failure, not a
     // skeleton forever (design review C7). A failure says so and offers Try
     // again; it no longer passes itself off as an empty organization.
-    settleWithin(Promise.all([q.find(), q.count()]))
-      .then(([results, count]) => {
+    settleWithin(load())
+      .then(({ results, count, isCut }) => {
         if (ignore) return;
+        setIsSignalCut(isCut);
         setRecords(results);
         setTotal(count);
         setDups(detectDuplicates(results));
@@ -276,11 +322,19 @@ export default function DataCurationManager() {
       {view === 'records' && (
         <>
           {/* Source selector */}
-          <SourceSelector source={source} orgValues={orgValues} onChange={handleSourceChange} />
+          <SourceSelector
+            source={source}
+            sourceName={formDefinition?.get('name')}
+            orgValues={orgValues}
+            onChange={handleSourceChange}
+          />
 
           {/* Active signal filter notice — sits directly above the figures it qualifies */}
           {SIGNAL_NOTICE_KEYS[activeSignal] && (
-            <p className={styles.signalNotice}>{t(SIGNAL_NOTICE_KEYS[activeSignal])}</p>
+            <p className={styles.signalNotice}>
+              {t(SIGNAL_NOTICE_KEYS[activeSignal])}
+              {isSignalCut && ` ${t('data_curation_filtered_cut')}`}
+            </p>
           )}
 
           {/* Summary bar. The total is the data set's count; the averages are

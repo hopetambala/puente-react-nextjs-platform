@@ -2,18 +2,8 @@ import { useTranslation } from 'next-i18next';
 import { Parse } from 'parse';
 import { useEffect, useMemo, useState } from 'react';
 
+import { FIXED_SOURCES } from '../sources';
 import styles from './index.module.css';
-
-// Value and catalog key only — the label is resolved inside the component, so
-// it follows the reader's locale rather than being frozen at import time.
-// Each value names the Parse class the source reads from: `survey-data` is
-// SurveyData, which holds people despite its name.
-export const FIXED_SOURCES = [
-  { value: 'survey-data',  key: 'data_curation_source_survey_data' },
-  { value: 'env-health',   key: 'data_curation_source_env_health' },
-  { value: 'eval-medical', key: 'data_curation_source_eval_medical' },
-  { value: 'vitals',       key: 'data_curation_source_vitals' },
-];
 
 /**
  * The organization's custom forms as sources, `form-results:<form id>`: the
@@ -29,7 +19,9 @@ export async function loadFormSources({ Parse: parse, orgValues }) {
   return forms.map((f) => ({ value: `form-results:${f.id}`, name: f.get('name') }));
 }
 
-export default function SourceSelector({ source, orgValues, onChange }) {
+export default function SourceSelector({
+  source, sourceName, orgValues, onChange,
+}) {
   const { t } = useTranslation('common');
   const [customForms, setCustomForms] = useState([]);
 
@@ -44,13 +36,17 @@ export default function SourceSelector({ source, orgValues, onChange }) {
     () => FIXED_SOURCES.map(({ value, key }) => ({ value, label: t(key) })),
     [t],
   );
-  const formOptions = useMemo(
-    () => customForms.map(({ value, name }) => ({
-      value,
-      label: name || t('data_curation_source_untitled_form'),
-    })),
-    [customForms, t],
-  );
+  // A link can open a form this list leaves out: one since removed, or shared
+  // by another organization. It is what the reader is looking at, so name it.
+  const formOptions = useMemo(() => {
+    const isUnlisted = source.startsWith('form-results:')
+      && !customForms.some(({ value }) => value === source);
+    return [...customForms, ...(isUnlisted ? [{ value: source, name: sourceName }] : [])]
+      .map(({ value, name }) => ({
+        value,
+        label: name || t('data_curation_source_untitled_form'),
+      }));
+  }, [customForms, source, sourceName, t]);
 
   const known = [...fixedOptions, ...formOptions].some((o) => o.value === source);
 
