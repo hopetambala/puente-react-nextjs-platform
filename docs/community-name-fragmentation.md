@@ -98,7 +98,7 @@ Every surface below was read, not assumed:
 | Surface | File | What fragmentation does |
 |---|---|---|
 | Curation filter dropdown | `app/epics/DataCurationManager/index.js:148-161` | Options are built from a **1000-row sample**, then `equalTo('communityname', filters.community)` at line 196. Six entries for one place, each returning a slice |
-| Dashboard coverage rail | `app/epics/DashboardTriage/coverage.js:33` | Groups on `(r.community \|\| '').trim()` — **trims but does not case-fold**, so `La Islita ` merges and `La islita` does not. One community shows up as several rows, each with its own "quiet for N days" |
+| Dashboard, "Where people are registered" | `organizationDashboard` in puente-node-cloudcode | Folds case, accents and spaces on the server with the organization resolver's own normalizer, and says how many ways each name is typed. Misspellings stay separate |
 | Completeness scoring | `app/modules/data-quality/index.js:12` | `communityname` is one of the eight `SURVEY_COMPLETENESS_FIELDS`. Unaffected by *which* spelling — presence is all it checks. Called out so nobody assumes it is broken too |
 | Community audit screen | `app/epics/DataCurationManager/CommunityAudit/index.js` | See §2a. This one is worse than doing nothing |
 | Collect home-screen counts | cloudcode `cloud/src/services/batch/batch.js:96-103` | `countService`'s `SurveyData` group key includes `$communityname`, so two spellings make one person into two "distinct" people. This is the number on Collect's header |

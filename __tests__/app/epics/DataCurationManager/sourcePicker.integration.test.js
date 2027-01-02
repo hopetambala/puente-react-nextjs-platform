@@ -9,7 +9,8 @@
  */
 
 const { initParse, Parse } = require('../../../integration/parseClient');
-const { FIXED_SOURCES, loadFormSources } = require('../../../../app/epics/DataCurationManager/SourceSelector');
+const { FIXED_SOURCES } = require('../../../../app/epics/DataCurationManager/sources');
+const { loadFormSources } = require('../../../../app/epics/DataCurationManager/SourceSelector');
 const { buildRecordsQuery } = require('../../../../app/epics/DataCurationManager/recordsQuery');
 
 const ORG = ['Example Health Trust'];

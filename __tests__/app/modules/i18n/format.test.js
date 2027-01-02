@@ -4,7 +4,9 @@
  * Intl.NumberFormat(undefined), so a Spanish interface on an English browser
  * showed US month/day dates in a country that reads day/month.
  */
-const { formatDate, formatDateTime, formatMoney } = require('app/modules/i18n/format');
+const {
+  formatDate, formatDateTime, formatMoney, formatMonth, formatSyncDay, formatSyncTime,
+} = require('app/modules/i18n/format');
 
 const NOV_9 = new Date(Date.UTC(2026, 10, 9, 15, 30));
 
@@ -41,5 +43,32 @@ describe('formatMoney', () => {
 
   it('treats a missing amount as zero and a missing currency as USD', () => {
     expect(formatMoney(undefined, undefined, 'eng')).toBe('$0.00');
+  });
+});
+
+// The dashboard counts months on Dominican Republic clocks (UTC-4 all year), so
+// it has to say times on those clocks too, whatever the browser's time zone.
+describe('Dominican Republic times', () => {
+  const NOW = new Date('2027-01-01T18:00:00Z');
+
+  it('says when a record arrived on Dominican Republic clocks', () => {
+    // 01:44 UTC on Jan 1 is still the evening of Dec 31 there.
+    expect(formatSyncTime('2027-01-01T01:44:00Z', 'eng', NOW)).toMatch(/^Dec 31,? .*9:44\sPM$/);
+    expect(formatSyncTime('2027-01-01T01:44:00Z', 'spa', NOW)).toMatch(/^31 dic.*21:44$/);
+    expect(formatSyncTime('2027-01-01T01:44:00Z', 'hat', NOW)).toMatch(/^31 des.*21:44$/);
+  });
+
+  it('adds the year only once the day is far enough back to be ambiguous', () => {
+    expect(formatSyncDay('2026-10-28T15:00:00Z', 'eng', NOW)).toBe('Oct 28');
+    expect(formatSyncDay('2025-10-28T15:00:00Z', 'eng', NOW)).toBe('Oct 28, 2025');
+    expect(formatSyncDay(null, 'eng', NOW)).toBe('—');
+  });
+
+  it('names a month in each language, in Creole words rather than French ones', () => {
+    expect(formatMonth('2026-02', 'eng')).toBe('Feb');
+    expect(formatMonth('2026-02', 'eng', { isLong: true })).toBe('February 2026');
+    expect(formatMonth('2026-02', 'spa', { isLong: true })).toBe('febrero de 2026');
+    expect(formatMonth('2026-02', 'hat')).toBe('fev');
+    expect(formatMonth('2026-02', 'hat', { isLong: true })).toBe('fevriye 2026');
   });
 });

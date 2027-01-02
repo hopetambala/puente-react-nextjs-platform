@@ -1,5 +1,7 @@
 import {
   missingKeyFieldsQuery,
+  noCommunityQuery,
+  registeredTwiceQuery,
   resolveParseClass,
   sourceHasClientPointer,
   unresolvedParentQuery,
@@ -20,7 +22,7 @@ import { createdAtRange } from './dateRange';
 
 export const PAGE_SIZE = 50;
 
-// The dashboard's needs-attention queue deep-links here with the signal name it
+// The dashboard's "To fix" list links here with the name of the problem it
 // counted; each one resolves to the shared predicate that produced that count,
 // so the number the user clicked and the rows they land on stay the same set.
 //
@@ -33,14 +35,17 @@ export const PAGE_SIZE = 50;
 export const SIGNAL_QUERIES = Object.assign(Object.create(null), {
   'unresolved-parent': unresolvedParentQuery,
   'missing-key-fields': missingKeyFieldsQuery,
+  'no-community': noCommunityQuery,
+  'registered-twice': registeredTwiceQuery,
 });
 
 /**
- * @param {{ Parse: any, source: string, filters: object, page: number, orgValues: string[], signal?: string }} args
+ * @param {{ Parse: any, source: string, filters: object, page: number, orgValues: string[], signal?: string, signalIds?: string[] }} args
+ *   `signalIds`: the records a signal names outright, when the server worked it out (`registered-twice`)
  * @returns a Parse.Query; call find() for the page and count() for the total
  */
 export function buildRecordsQuery({
-  Parse, source, filters, page, orgValues, signal = '',
+  Parse, source, filters, page, orgValues, signal = '', signalIds = [],
 }) {
   const parseClass = resolveParseClass(source);
   // Signal-scoped queues build off the shared predicates in
@@ -50,7 +55,7 @@ export function buildRecordsQuery({
   // one concurrent pair.
   const signalQuery = SIGNAL_QUERIES[signal];
   let q = signalQuery
-    ? signalQuery({ Parse, orgValues })
+    ? signalQuery({ Parse, orgValues, ids: signalIds })
     : new Parse.Query(parseClass).containedIn('surveyingOrganization', orgValues);
   // Search narrows the query itself (names, IDs, household), so count() and
   // every page describe the matches. It was set by the search box and never
@@ -75,6 +80,10 @@ export function buildRecordsQuery({
   const { start, end } = createdAtRange(filters);
   if (start) q.greaterThanOrEqualTo('createdAt', start);
   if (end) q.lessThan('createdAt', end);
-  q.descending('createdAt').limit(PAGE_SIZE).skip(page * PAGE_SIZE);
+  // Repeats of one person sit together, so they can be compared. Every other
+  // view is newest first.
+  if (signal === 'registered-twice') q.ascending('lname', 'fname').addDescending('createdAt');
+  else q.descending('createdAt');
+  q.limit(PAGE_SIZE).skip(page * PAGE_SIZE);
   return q;
 }

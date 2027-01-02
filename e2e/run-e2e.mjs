@@ -5,7 +5,7 @@
  *
  *   node e2e/run-e2e.mjs                 # all suites, 1 run
  *   node e2e/run-e2e.mjs --repeat 3      # stability gate
- *   node e2e/run-e2e.mjs craft --repeat 3
+ *   node e2e/run-e2e.mjs dashboard --repeat 3
  *
  * Why a gate: Shopify's mobile suite degraded until it blocked more good PRs
  * than bad ones and had to be pulled from CI. A single intermittent check is
@@ -24,7 +24,6 @@ import { parseRunArgs, summarizeRuns, verdict } from './lib/harness-lib.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SUITES = {
   dashboard: 'suites/dashboard.mjs',
-  craft: 'suites/craft.mjs',
   features: 'suites/dashboard-features.mjs',
   'sign-in': 'suites/sign-in.mjs',
   'sign-up': 'suites/sign-up.mjs',

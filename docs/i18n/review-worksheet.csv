@@ -31,29 +31,65 @@ common,billing_title,Billing,Facturación,Fakturasyon,,
 common,billing_unexpected_currency,An invoice is not in USD. It is excluded from the total above — open it in Stripe.,Una factura no está en USD. Queda excluida del total de arriba — ábrala en Stripe.,Gen yon fakti ki pa an USD. Li pa nan total anwo a — louvri l nan Stripe.,,
 common,billing_who_owes_what,Who owes what,Quién debe qué,Kiyès ki dwe kisa,,
 common,continue,Continue,Continuar,Kontinye,,Collect uses accountSettings.deleteUserConfirm
-common,coverage_empty,No community has synced yet,Ninguna comunidad se ha sincronizado todavía,Okenn kominote poko senkronize,,
-common,coverage_empty_sub,Communities appear here as field staff sync from the mobile app.,Las comunidades aparecen aquí a medida que el personal de campo sincroniza desde la aplicación móvil.,Kominote yo parèt isit la lè anplwaye sou teren an senkronize depi aplikasyon mobil la.,,
-common,coverage_more,{{count}} more communities not shown.,{{count}} comunidades más no se muestran.,{{count}} lòt kominote yo pa montre.,,
-common,coverage_more_one,{{count}} more community not shown.,{{count}} comunidad más no se muestra.,{{count}} lòt kominote yo pa montre.,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
-common,coverage_quiet_days,quiet {{count}}d,inactiva {{count}} d,trankil {{count}} j,,
-common,coverage_quiet_months,quiet {{count}}mo,inactiva {{count}} m,trankil {{count}} mwa,,
-common,coverage_quiet_today,synced today,sincronizado hoy,senkronize jodi a,,
-common,coverage_quiet_years,quiet {{count}}y,inactiva {{count}} a,trankil {{count}} an,,
-common,coverage_sampled,"Figures reduced from the most recent 1,000 records, so communities beyond that are not counted.","Las cifras se derivan de los 1.000 registros más recientes, por lo que no se cuentan las comunidades fuera de ese rango.","Chif yo soti nan 1,000 dosye ki pi resan yo, kidonk kominote ki depase sa yo pa konte.",,
-common,coverage_synced_days,synced {{count}}d ago,sincronizado hace {{count}} d,senkronize gen {{count}} j,,
-common,coverage_unattributed,{{count}} records had no community recorded.,{{count}} registros no tenían ninguna comunidad registrada.,{{count}} dosye pa te gen okenn kominote anrejistre.,,
-common,coverage_unattributed_one,{{count}} record had no community recorded.,{{count}} registro no tenía ninguna comunidad registrada.,{{count}} dosye pa te gen okenn kominote anrejistre.,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,create_account,Create account,Crear cuenta,Kreye yon kont,,
-common,dashboard_coverage,Community coverage,Cobertura comunitaria,Kouvèti kominote a,,
-common,dashboard_eyebrow_today,Today,Hoy,Jodi a,,Collect uses home.today
-common,dashboard_good_morning,"Good morning, {{name}}.","Buenos días, {{name}}.","Bonjou, {{name}}.",,
-common,dashboard_needs_attention,Needs attention,Requiere atención,Bezwen atansyon,,
-common,dashboard_announce_attention,{{count}} things need attention.,{{count}} cosas necesitan atención.,{{count}} bagay bezwen atansyon.,,"Dashboard announcement and load-failure alert (design review C7, WCAG 4.1.3). Spanish and Creole written by Claude: needs native review."
-common,dashboard_announce_attention_one,{{count}} thing needs attention.,{{count}} cosa necesita atención.,{{count}} bagay bezwen atansyon.,,"Dashboard announcement and load-failure alert (design review C7, WCAG 4.1.3). Spanish and Creole written by Claude: needs native review."
 common,dashboard_announce_loaded,Dashboard loaded.,Panel cargado.,Tablo a chaje.,,"Dashboard announcement and load-failure alert (design review C7, WCAG 4.1.3). Spanish and Creole written by Claude: needs native review."
-common,dashboard_load_failed,Some checks did not finish. Check your connection and try again.,Algunas verificaciones no terminaron. Revisa tu conexión e inténtalo de nuevo.,Kèk verifikasyon pa fini. Verifye koneksyon ou epi eseye ankò.,,"Dashboard announcement and load-failure alert (design review C7, WCAG 4.1.3). Spanish and Creole written by Claude: needs native review."
-common,dashboard_new_form,+ New form,+ Formulario nuevo,+ Nouvo fòm,,
-common,dashboard_sub,Here's what's moving.,Esto es lo que está pasando.,Men sa k ap pase.,,
+common,dashboard_load_failed,Your organization's numbers did not load. Check your connection and try again.,Las cifras de su organización no se cargaron. Revise su conexión e inténtelo de nuevo.,Chif òganizasyon ou a pa chaje. Verifye koneksyon ou epi eseye ankò.,,Dashboard load failure.
+common,dashboard_last_arrival,Last record arrived {{when}},Último registro recibido: {{when}},Dènye dosye a rive {{when}},,Newest record of any type to reach the server. `when` is a formatted day and time.
+common,dashboard_export,Export data,Exportar datos,Ekspòte done,,"Button to Form Manager, where exports are."
+common,dashboard_review,Review records,Revisar registros,Verifye dosye yo,,Button to data curation.
+common,dashboard_headline_one,"{{count, number}} record in the last 30 days","{{count, number}} registro en los últimos 30 días","{{count, number}} dosye nan 30 dènye jou yo",,
+common,dashboard_headline_other,"{{count, number}} records in the last 30 days","{{count, number}} registros en los últimos 30 días","{{count, number}} dosye nan 30 dènye jou yo",,
+common,dashboard_headline_none,No records in the last 30 days,Ningún registro en los últimos 30 días,Pa gen okenn dosye nan 30 dènye jou yo,,
+common,dashboard_compare_same,Same as the 30 days before.,Igual que en los 30 días anteriores.,Menm kantite ak 30 jou anvan yo.,,
+common,dashboard_compare_more,"{{count, number}} more than the 30 days before.","{{count, number}} más que en los 30 días anteriores.","{{count, number}} anplis pase 30 jou anvan yo.",,
+common,dashboard_compare_fewer,"{{count, number}} fewer than the 30 days before.","{{count, number}} menos que en los 30 días anteriores.","{{count, number}} mwens pase 30 jou anvan yo.",,
+common,dashboard_total,"{{count, number}} in total.","{{count, number}} en total.","{{count, number}} antou.",,Follows the comparison sentence.
+common,dashboard_partial,Some counts could not be read. The totals here leave them out.,No se pudieron leer algunas cifras. Los totales de esta página no las incluyen.,Nou pa t ka li kèk chif. Total ki sou paj sa a pa konte yo.,,
+common,dashboard_unreadable,Could not read,No se pudo leer,Nou pa t ka li l,,In place of a number.
+common,dashboard_chart_title,Records per month,Registros por mes,Dosye pa mwa,,
+common,dashboard_chart_note,"Counted in the month each record arrived, which can be later than the month it was collected.","Cada registro cuenta en el mes en que llegó, que puede ser posterior al mes en que se recolectó.","Nou konte chak dosye nan mwa li rive a, ki ka vin apre mwa yo te ranmase l la.",,
+common,dashboard_chart_empty,No records arrived in the last 12 months.,No llegó ningún registro en los últimos 12 meses.,Pa gen okenn dosye ki rive nan 12 dènye mwa yo.,,
+common,dashboard_chart_table,Show the numbers,Mostrar las cifras,Montre chif yo,,Opens the chart's numbers as a table.
+common,dashboard_chart_caption,Records per month by record type,Registros por mes y tipo de registro,Dosye pa mwa ak pa kalite dosye,,"Names the table, read by screen readers."
+common,dashboard_types_caption,Record types and forms,Tipos de registro y formularios,Kalite dosye ak fòm yo,,"Names the table, read by screen readers."
+common,dashboard_month,Month,Mes,Mwa,,Column header.
+common,dashboard_month_total,All records,Todos los registros,Tout dosye yo,,Column header.
+common,dashboard_month_so_far,{{month}} (so far),{{month}} (hasta ahora),{{month}} (jiska prezan),,"The current month, not over yet."
+common,dashboard_types_title,What your team is collecting,Lo que su equipo está recolectando,Sa ekip ou a ap ranmase,,
+common,dashboard_col_type,Record type,Tipo de registro,Kalite dosye,,Column header.
+common,dashboard_col_last30,Last 30 days,Últimos 30 días,30 dènye jou yo,,Column header.
+common,dashboard_col_total,All time,Desde el inicio,Depi nan kòmansman,,Column header.
+common,dashboard_col_last,Last arrived,Último recibido,Dènye ki rive,,Column header: the day.
+common,dashboard_form_row,Form: {{name}},Formulario: {{name}},Fòm: {{name}},,
+common,dashboard_more_forms_one,Show {{count}} more form,Mostrar {{count}} formulario más,Montre {{count}} lòt fòm,,
+common,dashboard_more_forms_other,Show {{count}} more forms,Mostrar {{count}} formularios más,Montre {{count}} lòt fòm,,
+common,dashboard_fewer_forms,Show fewer forms,Mostrar menos formularios,Montre mwens fòm,,
+common,dashboard_communities_title,Where people are registered,Dónde están registradas las personas,Ki kote moun yo anrejistre,,
+common,dashboard_people_one,"{{count, number}} person","{{count, number}} persona","{{count, number}} moun",,
+common,dashboard_people_other,"{{count, number}} people","{{count, number}} personas","{{count, number}} moun",,
+common,dashboard_spellings,typed {{count}} ways,escrito de {{count}} formas,ekri {{count}} jan,,How many spellings one community name has. Always 2 or more.
+common,dashboard_more_communities_one,"{{count, number}} more community","{{count, number}} comunidad más","{{count, number}} lòt kominote",,
+common,dashboard_more_communities_other,"{{count, number}} more communities","{{count, number}} comunidades más","{{count, number}} lòt kominote",,
+common,dashboard_check_communities,Check community names,Revisar nombres de comunidades,Verifye non kominote yo,,Link to the community audit.
+common,dashboard_communities_empty,No one is registered yet.,Todavía no hay personas registradas.,Poko gen moun ki anrejistre.,,
+common,dashboard_communities_failed,Communities could not be read.,No se pudieron leer las comunidades.,Nou pa t ka li kominote yo.,,
+common,dashboard_fixes_title,To fix,Por corregir,Pou korije,,
+common,dashboard_fixes_none,Nothing to fix.,No hay nada que corregir.,Pa gen anyen pou korije.,,Only when every check ran.
+common,dashboard_fix_no_community_one,"{{count, number}} person has no community","{{count, number}} persona no tiene comunidad","{{count, number}} moun pa gen kominote",,
+common,dashboard_fix_no_community_other,"{{count, number}} people have no community","{{count, number}} personas no tienen comunidad","{{count, number}} moun pa gen kominote",,
+common,dashboard_fix_no_community_unknown,Could not check for people with no community.,No se pudo comprobar si hay personas sin comunidad.,Nou pa t ka verifye si gen moun ki pa gen kominote.,,
+common,dashboard_fix_unresolved_parent_one,"{{count, number}} person is not linked to their household","{{count, number}} persona no está vinculada a su hogar","{{count, number}} moun pa konekte ak kay li",,
+common,dashboard_fix_unresolved_parent_other,"{{count, number}} people are not linked to their household","{{count, number}} personas no están vinculadas a su hogar","{{count, number}} moun pa konekte ak kay yo",,
+common,dashboard_fix_unresolved_parent_unknown,Could not check for people not linked to their household.,No se pudo comprobar si hay personas sin vínculo con su hogar.,Nou pa t ka verifye si gen moun ki pa konekte ak kay yo.,,
+common,dashboard_fix_registered_twice,"{{count, number}} people records share a name and date of birth","{{count, number}} registros de personas comparten nombre y fecha de nacimiento","{{count, number}} dosye moun gen menm non ak menm dat nesans",,Always 2 or more.
+common,dashboard_fix_registered_twice_unknown,Could not check for people registered more than once.,No se pudo comprobar si hay personas registradas más de una vez.,Nou pa t ka verifye si gen moun ki anrejistre plis pase yon fwa.,,
+common,dashboard_empty,No records yet,Todavía no hay registros,Poko gen dosye,,
+common,dashboard_empty_sub,Records appear here when field staff sync from the mobile app.,Los registros aparecen aquí cuando el personal de campo sincroniza desde la aplicación móvil.,Dosye yo parèt isit la lè anplwaye sou teren an senkronize depi aplikasyon mobil la.,,
+common,dashboard_no_organization,This account is not linked to an organization,Esta cuenta no está vinculada a ninguna organización,Kont sa a pa konekte ak okenn òganizasyon,,
+common,dashboard_no_organization_sub,Ask your organization's administrator to add you.,Pida a la persona que administra su organización que le agregue.,Mande administratè òganizasyon ou a pou l ajoute w.,,
+common,data_curation_filtered_no-community,"Showing only people with no community. The counts below describe this filtered set, not every record.","Mostrando solo las personas sin comunidad. Las cifras siguientes describen este conjunto filtrado, no todos los registros.","N ap montre sèlman moun ki pa gen kominote. Chif ki anba yo dekri ansanm filtre sa a, se pa tout dosye yo.",,
+common,data_curation_filtered_registered-twice,"Showing only people who share a name and date of birth with someone else. The counts below describe this filtered set, not every record.","Mostrando solo las personas que comparten nombre y fecha de nacimiento con otra. Las cifras siguientes describen este conjunto filtrado, no todos los registros.","N ap montre sèlman moun ki gen menm non ak menm dat nesans ak yon lòt. Chif ki anba yo dekri ansanm filtre sa a, se pa tout dosye yo.",,
+common,data_curation_filtered_cut,There are more: this is the first 500.,Hay más: estos son los primeros 500.,Gen plis toujou: sa yo se 500 premye yo.,,"After the notice above, when the list was cut short."
 common,data_curation_edit,Edit,Editar,Modifye,,Collect uses findRecordSettings.edit
 common,data_curation_empty,Data curation tools are coming soon.,Las herramientas de curación de datos estarán disponibles pronto.,Zouti kirasyon done yo ap disponib byento.,,
 common,data_curation_filtered_missing-key-fields,"Showing only records missing key fields. The counts below describe this filtered set, not every record.","Mostrando solo los registros a los que les faltan campos clave. Las cifras siguientes describen este conjunto filtrado, no todos los registros.","N ap montre sèlman dosye ki manke chan kle. Chif ki anba yo dekri ansanm filtre sa a, se pa tout dosye yo.",,
@@ -196,46 +232,7 @@ common,sign_in_to,Sign in to,Inicia sesión en,Konekte nan,,
 common,stat_active_surveyors,Active surveyors,Encuestadores activos,Ankètè aktif,,
 common,stat_records,Records,Registros,Dosye,,
 common,stat_window_30d,Last 30 days,Últimos 30 días,30 dènye jou yo,,Collect uses home.last30Days
-common,sync_ribbon_days_ago,{{count}}d ago,hace {{count}} d,gen {{count}} j,,
-common,sync_ribbon_hours_ago,{{count}}h ago,hace {{count}} h,gen {{count}} h,,
-common,sync_ribbon_records_24h,records in the last 24h,registros en las últimas 24 h,dosye nan 24 dènye èdtan yo,,
-common,sync_ribbon_region,Sync status,Estado de sincronización,Estati senkronizasyon,,
-common,sync_ribbon_status_aging,No sync in over a day,Sin sincronizar por más de un día,Pa gen senkronizasyon depi plis pase yon jou,,
-common,sync_ribbon_status_never,Nothing has synced yet,Todavía no se ha sincronizado nada,Anyen poko senkronize,,
-common,sync_ribbon_status_stale,No sync in over three days,Sin sincronizar por más de tres días,Pa gen senkronizasyon depi plis pase twa jou,,
-common,sync_ribbon_status_unknown,Last sync time unavailable,Hora de la última sincronización no disponible,Lè dènye senkronizasyon an pa disponib,,
 common,sync_ribbon_synced,Synced,Sincronizado,Senkronize,,
-common,triage_clear,Nothing needs attention,No hay nada que requiera atención,Anyen pa bezwen atansyon,,
-common,triage_clear_sub,Every record that synced passed the quality checks.,Todos los registros sincronizados pasaron los controles de calidad.,Tout dosye ki senkronize yo pase kontwòl kalite yo.,,
-common,triage_estimated,estimated,estimado,estime,,
-common,triage_form_drift,forms renamed since their answers were collected,formularios renombrados desde que se recolectaron sus respuestas,fòm yo chanje non depi yo te kolekte repons yo,,Now the plural form (count ≠ 1); the singular moved to the _one key.
-common,triage_form_drift_one,form renamed since its answers were collected,formulario renombrado desde que se recolectaron sus respuestas,fòm yo chanje non depi yo te kolekte repons yo,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
-common,triage_form_drift_approx,forms may have been renamed since their answers were collected,los formularios podrían haberse renombrado desde que se recolectaron sus respuestas,fòm nan ka chanje non depi yo te kolekte repons yo,,Now the plural form (count ≠ 1); the singular moved to the _one key.
-common,triage_form_drift_approx_one,form may have been renamed since its answers were collected,el formulario podría haberse renombrado desde que se recolectaron sus respuestas,fòm nan ka chanje non depi yo te kolekte repons yo,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
-common,triage_missing_key_fields,records missing key fields,registros a los que les faltan campos clave,dosye ki manke chan kle,,
-common,triage_missing_key_fields_one,record missing key fields,registro al que le faltan campos clave,dosye ki manke chan kle,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
-common,triage_missing_key_fields_approx,records may be missing key fields,registros a los que podrían faltarles campos clave,dosye ki ka manke chan kle,,
-common,triage_missing_key_fields_approx_one,record may be missing key fields,registro al que podrían faltarle campos clave,dosye ki ka manke chan kle,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
-common,triage_no_records,No records yet,Todavía no hay registros,Pa gen dosye ankò,,
-common,triage_no_records_sub,Records appear here when field staff sync from the mobile app.,Los registros aparecen aquí cuando el personal de campo sincroniza desde la aplicación móvil.,Dosye yo parèt isit la lè anplwaye sou teren an senkronize depi aplikasyon mobil la.,,
-common,triage_partial,Nothing found — but not everything could be checked,"No se encontró nada, pero no se pudo verificar todo",Nou pa jwenn anyen — men nou pa t ka tcheke tout bagay,,
-common,triage_partial_sub,"Treat this as incomplete, not as a clean bill of health.","Considera esto como incompleto, no como un resultado sin problemas.","Konsidere sa a kòm enkonplè, pa kòm yon rezilta san pwoblèm.",,
-common,triage_possible_duplicates,possible duplicate households,posibles hogares duplicados,kay ki ka an doub,,
-common,triage_possible_duplicates_one,possible duplicate household,posible hogar duplicado,kay ki ka an doub,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
-common,triage_possible_duplicates_approx,possible duplicate households,posibles hogares duplicados,kay ki ka an doub,,
-common,triage_possible_duplicates_approx_one,possible duplicate household,posible hogar duplicado,kay ki ka an doub,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
-common,triage_severity_critical,Blocks exports,Bloquea las exportaciones,Bloke ekspòtasyon yo,,
-common,triage_severity_high,Needs repair,Necesita reparación,Bezwen reparasyon,,
-common,triage_severity_medium,Fixable,Corregible,Ka repare,,
-common,triage_unavailable_form-drift,renamed form fields,campos de formulario renombrados,chan fòm yo ki chanje non,,
-common,triage_unavailable_intro,Could not check:,No se pudo verificar:,Nou pa t ka tcheke:,,
-common,triage_unavailable_missing-key-fields,missing key fields,campos clave faltantes,chan kle ki manke,,
-common,triage_unavailable_possible-duplicates,duplicate households,hogares duplicados,kay an doub,,
-common,triage_unavailable_unresolved-parent,unresolved household links,vínculos de hogar sin resolver,lyen kay ki poko rezoud,,
-common,triage_unresolved_parent,records with an unresolved household link,registros con un vínculo de hogar sin resolver,dosye ki gen yon lyen kay ki poko rezoud,,
-common,triage_unresolved_parent_one,record with an unresolved household link,registro con un vínculo de hogar sin resolver,dosye ki gen yon lyen kay ki poko rezoud,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
-common,triage_unresolved_parent_approx,records may have an unresolved household link,registros podrían tener un vínculo de hogar sin resolver,dosye ki ka gen yon lyen kay ki poko rezoud,,
-common,triage_unresolved_parent_approx_one,record may have an unresolved household link,registro que podría tener un vínculo de hogar sin resolver,dosye ki ka gen yon lyen kay ki poko rezoud,,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,your_forms,Your forms,Tus formularios,Fòm ou yo,,
 common,export_empty,This form has no records to export yet.,Este formulario todavía no tiene registros para exportar.,Fòm sa a poko gen okenn dosye pou ekspòte.,,
 common,export_failed,The export could not be completed. Please try again.,"No se pudo completar la descarga. Por favor, inténtelo de nuevo.",Nou pa t kapab fini ekspòtasyon an. Tanpri eseye ankò.,,
@@ -514,13 +511,6 @@ saas-landing,pricing_title,Pricing & Plan,Precios y planes,Pri ak plan,,
 saas-landing,see_detail,See Detail,Ver detalles,Gade detay,,
 saas-landing,testi_title,What Our Customers,Lo que dicen nuestros clientes,Sa kliyan nou yo di,,
 saas-landing,testi_titlestrong,Testimonial,Testimonios,Temwayaj,,
-common,triage_count_of_total,"{{count}} of {{total, number}}","{{count}} de {{total, number}}","{{count}} sou {{total, number}}",,
-common,triage_count_of_unknown,{{count}} of an unknown total,{{count}} de un total desconocido,{{count}} sou yon total nou pa konnen,,
-common,coverage_denominator,"of the {{count, number}} most recently synced records","de los {{count, number}} registros sincronizados más recientes","nan {{count, number}} dosye ki pi resan yo senkronize",,
-common,coverage_denominator_one,"of the {{count, number}} most recently synced record","del {{count, number}} registro sincronizado más reciente","nan {{count, number}} dosye ki pi resan yo senkronize",,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
-common,context_records_total,records synced in total,registros sincronizados en total,dosye senkronize antou,,
-common,context_accounts_synced_of,"accounts · sampled from the last {{count, number}} records synced, not people who collected","cuentas · muestreado de los {{count, number}} registros más recientes sincronizados; cuenta las cuentas que sincronizaron, no las personas que recolectaron","kont · chwazi nan {{count, number}} dosye ki pi resan yo senkronize; li konte kont ki senkronize, pa moun ki te kolekte",,
-common,context_accounts_synced_of_one,"accounts · sampled from the last {{count, number}} record synced, not people who collected","cuentas · muestreado del {{count, number}} registro sincronizado más reciente; cuenta las cuentas que sincronizaron, no las personas que recolectaron","kont · chwazi nan {{count, number}} dosye ki pi resan yo senkronize; li konte kont ki senkronize, pa moun ki te kolekte",,"Singular, shown when the count is 1. Creole keeps the plural wording because the noun does not change for number: please confirm it reads naturally with ""1""."
 common,number_value,"{{value, number}}","{{value, number}}","{{value, number}}",,number format only — ICU renders each locale's grouping separator; no prose to translate
 common,export_research_button,Export research file,Exportar archivo de investigación,Ekspòte fichye rechèch,,Research export (vision clinic study)
 common,export_full_records_button,Export full records,Exportar registros completos,Ekspòte dosye konplè yo,,Research export (vision clinic study)
