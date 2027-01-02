@@ -26,7 +26,7 @@ const COMPANION_FEATURES = [
   { icon: '⌁', title: 'Offline by default', desc: 'Forms and records are saved on the phone. Send them when there is signal.' },
   { icon: '⏚', title: 'Your own forms', desc: 'Publish a form in Puente Manage, and it appears on your team\'s phones.' },
   { icon: '◉', title: 'Locations', desc: 'Save where a household is, and link it to its records.' },
-  { icon: '⛨', title: 'Consent on record', desc: 'Ask for GDPR consent at each household, and keep the answer with the record.' },
+  { icon: '⛨', title: 'Consent first', desc: 'Show each resident a consent form before you start.' },
 ];
 
 const USE_CASES = [
